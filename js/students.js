@@ -92,6 +92,8 @@ document
             referredBy:
             document.getElementById("referredBy").value,
 
+            status: "Active",
+
             admissionDate:
             new Date().toISOString(),
 
