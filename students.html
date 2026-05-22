@@ -159,13 +159,25 @@ html += `
 <button
 class="btn btn-info btn-sm me-1"
 onclick="viewStudent('${student.firebaseId}')">
+
 View
+
 </button>
+
+<a
+href="edit-student.html?id=${student.firebaseId}"
+class="btn btn-warning btn-sm me-1">
+
+Edit
+
+</a>
 
 <button
 class="btn btn-danger btn-sm"
 onclick="deleteStudent('${student.firebaseId}')">
+
 Delete
+
 </button>
 
 </td>
