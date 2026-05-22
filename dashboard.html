@@ -4,10 +4,29 @@
 <head>
 
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Dashboard</title>
+<title>Milestone Dashboard</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#f5f7fa;
+}
+
+.card{
+    border:none;
+    box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+.dashboard-title{
+    color:#0b1f4d;
+    font-weight:bold;
+}
+
+</style>
 
 </head>
 
@@ -15,55 +34,125 @@
 
 <div class="container mt-4">
 
-<h2>Milestone Dashboard</h2>
+<h2 class="dashboard-title mb-4">
+Milestone Digital Learning Centre
+</h2>
 
-<div class="row mt-4">
+<div class="row">
 
-<div class="col-md-3">
+<div class="col-md-3 mb-3">
+
 <div class="card">
+
 <div class="card-body">
-<h5>Total Students</h5>
+
+<h6>Total Students</h6>
+
 <h2 id="totalStudents">0</h2>
-</div>
-</div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
 <div class="card">
+
 <div class="card-body">
-<h5>Total Collection</h5>
-<h2 id="collection">0</h2>
-</div>
-</div>
+
+<h6>Class 7</h6>
+
+<h2 id="class7">0</h2>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
 <div class="card">
+
 <div class="card-body">
-<h5>Total Due</h5>
-<h2 id="due">0</h2>
-</div>
-</div>
+
+<h6>Class 8</h6>
+
+<h2 id="class8">0</h2>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
 <div class="card">
+
 <div class="card-body">
-<h5>New Admissions</h5>
-<h2 id="admission">0</h2>
-</div>
-</div>
-</div>
+
+<h6>Class 9</h6>
+
+<h2 id="class9">0</h2>
 
 </div>
 
 </div>
 
-<div class="mt-4">
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+
+<div class="card-body">
+
+<h6>Class 10</h6>
+
+<h2 id="class10">0</h2>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+
+<div class="card-body">
+
+<h6>Total Collection</h6>
+
+<h2 id="totalCollection">0</h2>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<h4 class="mb-3">
+Quick Actions
+</h4>
+
+<div class="d-flex flex-wrap gap-2">
 
 <a
 href="add-student.html"
-class="btn btn-primary me-2">
+class="btn btn-primary">
 
 Add Student
 
@@ -71,7 +160,7 @@ Add Student
 
 <a
 href="students.html"
-class="btn btn-info me-2">
+class="btn btn-info">
 
 Student Management
 
@@ -79,7 +168,7 @@ Student Management
 
 <a
 href="fees.html"
-class="btn btn-success me-2">
+class="btn btn-success">
 
 Fee Collection
 
@@ -87,5 +176,97 @@ Fee Collection
 
 </div>
 
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+async function loadDashboard(){
+
+const studentSnapshot =
+await getDocs(
+collection(db,"students")
+);
+
+const feeSnapshot =
+await getDocs(
+collection(db,"fees")
+);
+
+let totalStudents = 0;
+
+let class7 = 0;
+let class8 = 0;
+let class9 = 0;
+let class10 = 0;
+
+studentSnapshot.forEach(doc => {
+
+const student = doc.data();
+
+totalStudents++;
+
+if(student.studentClass === "07"){
+class7++;
+}
+
+if(student.studentClass === "08"){
+class8++;
+}
+
+if(student.studentClass === "09"){
+class9++;
+}
+
+if(student.studentClass === "10"){
+class10++;
+}
+
+});
+
+let totalCollection = 0;
+
+feeSnapshot.forEach(doc => {
+
+const fee = doc.data();
+
+totalCollection +=
+Number(fee.amount || 0);
+
+});
+
+document.getElementById("totalStudents").innerText =
+totalStudents;
+
+document.getElementById("class7").innerText =
+class7;
+
+document.getElementById("class8").innerText =
+class8;
+
+document.getElementById("class9").innerText =
+class9;
+
+document.getElementById("class10").innerText =
+class10;
+
+document.getElementById("totalCollection").innerText =
+totalCollection;
+
+}
+
+loadDashboard();
+
+</script>
+
 </body>
+
 </html>
