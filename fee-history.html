@@ -10,42 +10,97 @@
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+<style>
+
+body{
+    background:#f5f7fa;
+}
+
+.card{
+    border:none;
+    box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+#searchResults{
+    position:absolute;
+    width:100%;
+    z-index:1000;
+}
+
+.search-item{
+    cursor:pointer;
+}
+
+.search-item:hover{
+    background:#f1f1f1;
+}
+
+</style>
+
 </head>
 
 <body>
 
 <div class="container mt-4">
 
-<h2>Fee History</h2>
+<div class="card">
 
-<div class="row mb-3">
+<div class="card-body">
 
-<div class="col-md-6">
+<h2 class="mb-4">
+Fee History
+</h2>
+
+<div class="position-relative mb-4">
+
+<label class="mb-2">
+Search Student
+</label>
 
 <input
 type="text"
-id="studentId"
+id="searchInput"
 class="form-control"
-placeholder="Enter Student ID">
+placeholder="Student ID, Name or Mobile Number">
 
-</div>
-
-<div class="col-md-6">
-
-<button
-id="searchBtn"
-class="btn btn-primary">
-
-Search
-
-</button>
-
+<div
+id="searchResults"
+class="list-group">
 </div>
 
 </div>
 
-<div id="summary" class="mb-3">
+<div
+id="studentCard"
+style="display:none;">
 
+<div class="row mb-3">
+
+<div class="col-md-3">
+<strong>ID</strong>
+<div id="studentId"></div>
+</div>
+
+<div class="col-md-3">
+<strong>Name</strong>
+<div id="studentName"></div>
+</div>
+
+<div class="col-md-3">
+<strong>Class</strong>
+<div id="studentClass"></div>
+</div>
+
+<div class="col-md-3">
+<strong>Monthly Fee</strong>
+<div id="monthlyFee"></div>
+</div>
+
+</div>
+
+<div
+id="summary"
+class="alert alert-success">
 </div>
 
 <table class="table table-bordered">
@@ -71,6 +126,12 @@ Search
 
 </div>
 
+</div>
+
+</div>
+
+</div>
+
 <script type="module">
 
 import { db }
@@ -84,77 +145,198 @@ where
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-document
-.getElementById("searchBtn")
-.addEventListener(
-"click",
-async function(){
+let students = [];
 
-const studentId =
-document
-.getElementById("studentId")
-.value;
+async function loadStudents(){
 
-const q =
-query(
-collection(db,"fees"),
-where("studentId","==",studentId)
-);
+    const snapshot =
+    await getDocs(
+        collection(db,"students")
+    );
 
-const snapshot =
-await getDocs(q);
+    students = [];
 
-let html = "";
+    snapshot.forEach(doc => {
 
-let totalPaid = 0;
+        students.push(doc.data());
 
-snapshot.forEach(doc => {
+    });
 
-const fee =
-doc.data();
+}
 
-totalPaid +=
-Number(fee.amount);
+await loadStudents();
 
-html += `
-<tr>
+const searchInput =
+document.getElementById("searchInput");
 
-<td>${fee.month}</td>
+searchInput.addEventListener(
+"input",
+function(){
 
-<td>${fee.year}</td>
+    const value =
+    this.value
+    .toLowerCase()
+    .trim();
 
-<td>${fee.amount}</td>
+    const results =
+    document.getElementById(
+        "searchResults"
+    );
 
-<td>${new Date(
-fee.paymentDate
-).toLocaleDateString()}</td>
+    results.innerHTML = "";
 
-</tr>
-`;
+    if(value.length < 1){
+        return;
+    }
 
-});
+    const matches =
+    students.filter(student =>
 
-document
-.getElementById("feeTable")
-.innerHTML =
-html;
+        (student.studentName || "")
+        .toLowerCase()
+        .includes(value)
 
-document
-.getElementById("summary")
-.innerHTML =
-`
-<div class="alert alert-success">
+        ||
 
-Total Paid:
-<strong>
-${totalPaid}
-</strong>
+        (student.studentId || "")
+        .toLowerCase()
+        .includes(value)
 
-</div>
-`;
+        ||
+
+        (student.guardianMobile || "")
+        .toLowerCase()
+        .includes(value)
+
+    ).slice(0,10);
+
+    matches.forEach(student => {
+
+        const item =
+        document.createElement("a");
+
+        item.className =
+        "list-group-item list-group-item-action search-item";
+
+        item.textContent =
+        `${student.studentId} - ${student.studentName}`;
+
+        item.onclick = () => {
+            selectStudent(student.studentId);
+        };
+
+        results.appendChild(item);
+
+    });
 
 }
 );
+
+async function selectStudent(studentId){
+
+    document
+    .getElementById("searchResults")
+    .innerHTML = "";
+
+    const student =
+    students.find(
+        s => s.studentId === studentId
+    );
+
+    if(!student){
+        return;
+    }
+
+    document
+    .getElementById("studentCard")
+    .style.display =
+    "block";
+
+    document
+    .getElementById("studentId")
+    .innerText =
+    student.studentId || "";
+
+    document
+    .getElementById("studentName")
+    .innerText =
+    student.studentName || "";
+
+    document
+    .getElementById("studentClass")
+    .innerText =
+    student.studentClass || "";
+
+    document
+    .getElementById("monthlyFee")
+    .innerText =
+    student.monthlyFee || "";
+
+    const feeQuery =
+    query(
+        collection(db,"fees"),
+        where(
+            "studentId",
+            "==",
+            student.studentId
+        )
+    );
+
+    const feeSnapshot =
+    await getDocs(
+        feeQuery
+    );
+
+    let totalPaid = 0;
+
+    let html = "";
+
+    feeSnapshot.forEach(doc => {
+
+        const fee =
+        doc.data();
+
+        totalPaid +=
+        Number(
+            fee.amount || 0
+        );
+
+        html += `
+        <tr>
+
+        <td>${fee.month}</td>
+
+        <td>${fee.year}</td>
+
+        <td>${fee.amount}</td>
+
+        <td>
+        ${new Date(
+            fee.paymentDate
+        ).toLocaleDateString()}
+        </td>
+
+        </tr>
+        `;
+
+    });
+
+    document
+    .getElementById("feeTable")
+    .innerHTML =
+    html;
+
+    document
+    .getElementById("summary")
+    .innerHTML =
+    `
+    Total Paid:
+    <strong>
+    ${totalPaid}
+    </strong>
+    `;
+
+}
 
 </script>
 
