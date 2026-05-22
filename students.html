@@ -13,12 +13,12 @@
 <style>
 
 body{
-background:#f5f7fa;
+    background:#f5f7fa;
 }
 
 .card{
-border:none;
-box-shadow:0 0 15px rgba(0,0,0,.08);
+    border:none;
+    box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
 </style>
@@ -33,9 +33,21 @@ box-shadow:0 0 15px rgba(0,0,0,.08);
 
 <div class="card-body">
 
-<h2 class="mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<h2>
 Student Management
 </h2>
+
+<a
+href="add-student.html"
+class="btn btn-success">
+
++ Add Student
+
+</a>
+
+</div>
 
 <div class="row mb-3">
 
@@ -52,8 +64,10 @@ placeholder="Search by ID, Name or Mobile">
 <div class="col-md-6 text-end">
 
 <span class="badge bg-primary p-2">
+
 Total Students:
 <span id="studentCount">0</span>
+
 </span>
 
 </div>
@@ -68,11 +82,12 @@ Total Students:
 
 <tr>
 
-<th>ID</th>
+<th>Student ID</th>
 <th>Name</th>
 <th>Class</th>
+<th>Group</th>
 <th>Mobile</th>
-<th>Fee</th>
+<th>Monthly Fee</th>
 <th>Action</th>
 
 </tr>
@@ -110,104 +125,106 @@ let allStudents = [];
 
 async function loadStudents(){
 
-const snapshot =
-await getDocs(
-collection(db,"students")
-);
+    const snapshot =
+    await getDocs(
+        collection(db,"students")
+    );
 
-allStudents = [];
+    allStudents = [];
 
-snapshot.forEach(d => {
+    snapshot.forEach(d => {
 
-allStudents.push({
-firebaseId:d.id,
-...d.data()
-});
+        allStudents.push({
+            firebaseId:d.id,
+            ...d.data()
+        });
 
-});
+    });
 
-document
-.getElementById("studentCount")
-.innerText =
-allStudents.length;
+    document
+    .getElementById("studentCount")
+    .innerText =
+    allStudents.length;
 
-renderStudents(allStudents);
+    renderStudents(allStudents);
 
 }
 
 function renderStudents(students){
 
-let html = "";
+    let html = "";
 
-students.forEach(student => {
+    students.forEach(student => {
 
-html += `
-<tr>
+        html += `
+        <tr>
 
-<td>${student.studentId || ""}</td>
+        <td>${student.studentId || ""}</td>
 
-<td>${student.studentName || ""}</td>
+        <td>${student.studentName || ""}</td>
 
-<td>${student.studentClass || ""}</td>
+        <td>${student.studentClass || ""}</td>
 
-<td>${student.guardianMobile || ""}</td>
+        <td>${student.group || ""}</td>
 
-<td>${student.monthlyFee || ""}</td>
+        <td>${student.guardianMobile || ""}</td>
 
-<td>
+        <td>${student.monthlyFee || ""}</td>
 
-<button
-class="btn btn-info btn-sm me-1"
-onclick="viewStudent('${student.firebaseId}')">
+        <td>
 
-View
+        <button
+        class="btn btn-info btn-sm me-1"
+        onclick="viewStudent('${student.firebaseId}')">
 
-</button>
+        View
 
-<a
-href="edit-student.html?id=${student.firebaseId}"
-class="btn btn-warning btn-sm me-1">
+        </button>
 
-Edit
+        <a
+        href="edit-student.html?id=${student.firebaseId}"
+        class="btn btn-warning btn-sm me-1">
 
-</a>
+        Edit
 
-<button
-class="btn btn-danger btn-sm"
-onclick="deleteStudent('${student.firebaseId}')">
+        </a>
 
-Delete
+        <button
+        class="btn btn-danger btn-sm"
+        onclick="deleteStudent('${student.firebaseId}')">
 
-</button>
+        Delete
 
-</td>
+        </button>
 
-</tr>
-`;
+        </td>
 
-});
+        </tr>
+        `;
 
-document
-.getElementById("studentTable")
-.innerHTML =
-html;
+    });
+
+    document
+    .getElementById("studentTable")
+    .innerHTML =
+    html;
 
 }
 
 window.viewStudent = function(firebaseId){
 
-let student =
-allStudents.find(
-s => s.firebaseId === firebaseId
-);
+    let student =
+    allStudents.find(
+        s => s.firebaseId === firebaseId
+    );
 
-if(!student) return;
+    if(!student) return;
 
-alert(
+    alert(
 
-`Student ID: ${student.studentId}
+`Student ID: ${student.studentId || ""}
 
-Name: ${student.studentName}
+Name: ${student.studentName || ""}
 
 Guardian: ${student.guardianName || ""}
 
@@ -229,29 +246,29 @@ Monthly Fee: ${student.monthlyFee || ""}
 
 Referred By: ${student.referredBy || ""}`
 
-);
+    );
 
 };
 
 window.deleteStudent =
 async function(firebaseId){
 
-let confirmDelete =
-confirm(
-"Delete this student?"
-);
+    let confirmDelete =
+    confirm(
+        "Delete this student?"
+    );
 
-if(!confirmDelete) return;
+    if(!confirmDelete) return;
 
-await deleteDoc(
-doc(
-db,
-"students",
-firebaseId
-)
-);
+    await deleteDoc(
+        doc(
+            db,
+            "students",
+            firebaseId
+        )
+    );
 
-loadStudents();
+    loadStudents();
 
 };
 
@@ -261,31 +278,31 @@ document
 "keyup",
 function(){
 
-let value =
-this.value.toLowerCase();
+    let value =
+    this.value.toLowerCase();
 
-let filtered =
-allStudents.filter(student =>
+    let filtered =
+    allStudents.filter(student =>
 
-(student.studentName || "")
-.toLowerCase()
-.includes(value)
+    (student.studentName || "")
+    .toLowerCase()
+    .includes(value)
 
-||
+    ||
 
-(student.studentId || "")
-.toLowerCase()
-.includes(value)
+    (student.studentId || "")
+    .toLowerCase()
+    .includes(value)
 
-||
+    ||
 
-(student.guardianMobile || "")
-.toLowerCase()
-.includes(value)
+    (student.guardianMobile || "")
+    .toLowerCase()
+    .includes(value)
 
-);
+    );
 
-renderStudents(filtered);
+    renderStudents(filtered);
 
 }
 );
