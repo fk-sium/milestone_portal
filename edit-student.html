@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Edit Student</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<h2>Edit Student</h2>
+
+<form id="editForm">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Student Name</label>
+<input type="text" id="studentName" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Guardian Name</label>
+<input type="text" id="guardianName" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Relation</label>
+<input type="text" id="guardianRelation" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Guardian Mobile</label>
+<input type="text" id="guardianMobile" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Class</label>
+
+<select id="studentClass" class="form-control">
+
+<option value="07">Class 7</option>
+<option value="08">Class 8</option>
+<option value="09">Class 9</option>
+<option value="10">Class 10</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Group</label>
+
+<select id="group" class="form-control">
+
+<option value="">N/A</option>
+<option>Science</option>
+<option>Business Studies</option>
+<option>Humanities</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Shift</label>
+
+<select id="shift" class="form-control">
+
+<option>Morning</option>
+<option>Day</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 mb-3">
+<label>School Name</label>
+<input type="text" id="schoolName" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>School Roll</label>
+<input type="text" id="schoolRoll" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Monthly Fee</label>
+<input type="number" id="monthlyFee" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Referred By</label>
+<input type="text" id="referredBy" class="form-control">
+</div>
+
+</div>
+
+<button
+class="btn btn-success"
+type="submit">
+
+Update Student
+
+</button>
+
+</form>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+doc,
+getDoc,
+updateDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const studentId =
+params.get("id");
+
+const studentRef =
+doc(
+db,
+"students",
+studentId
+);
+
+async function loadStudent(){
+
+const snap =
+await getDoc(studentRef);
+
+const student =
+snap.data();
+
+document.getElementById("studentName").value =
+student.studentName || "";
+
+document.getElementById("guardianName").value =
+student.guardianName || "";
+
+document.getElementById("guardianRelation").value =
+student.guardianRelation || "";
+
+document.getElementById("guardianMobile").value =
+student.guardianMobile || "";
+
+document.getElementById("studentClass").value =
+student.studentClass || "";
+
+document.getElementById("group").value =
+student.group || "";
+
+document.getElementById("shift").value =
+student.shift || "";
+
+document.getElementById("schoolName").value =
+student.schoolName || "";
+
+document.getElementById("schoolRoll").value =
+student.schoolRoll || "";
+
+document.getElementById("monthlyFee").value =
+student.monthlyFee || "";
+
+document.getElementById("referredBy").value =
+student.referredBy || "";
+
+}
+
+loadStudent();
+
+document
+.getElementById("editForm")
+.addEventListener(
+"submit",
+async function(e){
+
+e.preventDefault();
+
+await updateDoc(
+studentRef,
+{
+
+studentName:
+document.getElementById("studentName").value,
+
+guardianName:
+document.getElementById("guardianName").value,
+
+guardianRelation:
+document.getElementById("guardianRelation").value,
+
+guardianMobile:
+document.getElementById("guardianMobile").value,
+
+studentClass:
+document.getElementById("studentClass").value,
+
+group:
+document.getElementById("group").value,
+
+shift:
+document.getElementById("shift").value,
+
+schoolName:
+document.getElementById("schoolName").value,
+
+schoolRoll:
+document.getElementById("schoolRoll").value,
+
+monthlyFee:
+document.getElementById("monthlyFee").value,
+
+referredBy:
+document.getElementById("referredBy").value
+
+}
+);
+
+alert("Student Updated");
+
+window.location.href =
+"students.html";
+
+}
+);
+
+</script>
+
+</body>
+</html>
