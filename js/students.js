@@ -152,6 +152,27 @@ async function(e){
             )
             .value,
 
+            admissionFee:
+            document
+            .getElementById(
+                "admissionFee"
+            )
+            .value,
+
+            admissionDiscount:
+            document
+            .getElementById(
+                "admissionDiscount"
+            )
+            .value,
+
+            remarks:
+            document
+            .getElementById(
+                "remarks"
+            )
+            .value,
+
             referredBy:
             document
             .getElementById(
@@ -180,7 +201,7 @@ async function(e){
         );
 
         alert(
-            "Student Saved Successfully\nID: " +
+            "Student Saved Successfully\n\nStudent ID: " +
             studentId
         );
 
