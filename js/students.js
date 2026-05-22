@@ -7,21 +7,42 @@ getDocs
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-function generateStudentId(studentClass, count){
+async function generateStudentId(studentClass){
+
+const snapshot =
+await getDocs(
+collection(db,"students")
+);
+
+let classStudents = [];
+
+snapshot.forEach(doc => {
+
+const data = doc.data();
+
+if(data.studentClass === studentClass){
+
+classStudents.push(data);
+
+}
+
+});
 
 let today = new Date();
 
-let year = today.getFullYear();
+let year =
+today.getFullYear();
 
 let month =
-String(today.getMonth() + 1)
+String(today.getMonth()+1)
 .padStart(2,"0");
 
 let roll =
-String(count + 1)
+String(classStudents.length + 1)
 .padStart(2,"0");
 
 return `${year}${month}${studentClass}${roll}`;
+
 }
 
 document
@@ -32,16 +53,11 @@ e.preventDefault();
 
 try{
 
-const snapshot =
-await getDocs(collection(db,"students"));
-
-const count = snapshot.size;
-
 let studentClass =
 document.getElementById("studentClass").value;
 
 let studentId =
-generateStudentId(studentClass,count);
+await generateStudentId(studentClass);
 
 let student = {
 
@@ -88,9 +104,7 @@ catch(error){
 
 console.error(error);
 
-alert(
-"Error Saving Student"
-);
+alert("Error Saving Student");
 
 }
 
