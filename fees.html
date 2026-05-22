@@ -18,23 +18,86 @@
 
 <h2>Fee Collection</h2>
 
-<form id="feeForm">
+<div class="card">
+
+<div class="card-body">
 
 <div class="row">
 
-<div class="col-md-6 mb-3">
+<div class="col-md-6">
 
 <label>Student ID</label>
 
 <input
 type="text"
 id="studentId"
-class="form-control"
-required>
+class="form-control">
 
 </div>
 
-<div class="col-md-6 mb-3">
+<div class="col-md-6 d-flex align-items-end">
+
+<button
+id="searchBtn"
+class="btn btn-primary">
+
+Search Student
+
+</button>
+
+</div>
+
+</div>
+
+<hr>
+
+<div id="studentInfo" style="display:none;">
+
+<div class="row">
+
+<div class="col-md-4">
+
+<label>Student Name</label>
+
+<input
+type="text"
+id="studentName"
+class="form-control"
+readonly>
+
+</div>
+
+<div class="col-md-4">
+
+<label>Class</label>
+
+<input
+type="text"
+id="studentClass"
+class="form-control"
+readonly>
+
+</div>
+
+<div class="col-md-4">
+
+<label>Monthly Fee</label>
+
+<input
+type="text"
+id="monthlyFee"
+class="form-control"
+readonly>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="row">
+
+<div class="col-md-6">
 
 <label>Month</label>
 
@@ -59,7 +122,7 @@ class="form-control">
 
 </div>
 
-<div class="col-md-6 mb-3">
+<div class="col-md-6">
 
 <label>Year</label>
 
@@ -71,29 +134,21 @@ value="2026">
 
 </div>
 
-<div class="col-md-6 mb-3">
-
-<label>Amount Paid</label>
-
-<input
-type="number"
-id="amount"
-class="form-control"
-required>
-
-</div>
-
 </div>
 
 <button
-type="submit"
-class="btn btn-success">
+id="collectBtn"
+class="btn btn-success mt-3">
 
 Collect Fee
 
 </button>
 
-</form>
+</div>
+
+</div>
+
+</div>
 
 </div>
 
@@ -104,24 +159,99 @@ from "./js/firebase-config.js";
 
 import {
 collection,
+getDocs,
+query,
+where,
 addDoc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-document
-.getElementById("feeForm")
-.addEventListener(
-"submit",
-async function(e){
+let currentStudent = null;
 
-e.preventDefault();
+document
+.getElementById("searchBtn")
+.addEventListener(
+"click",
+async function(){
+
+const studentId =
+document
+.getElementById("studentId")
+.value;
+
+const q =
+query(
+collection(db,"students"),
+where("studentId","==",studentId)
+);
+
+const snapshot =
+await getDocs(q);
+
+if(snapshot.empty){
+
+alert("Student Not Found");
+
+return;
+
+}
+
+snapshot.forEach(doc => {
+
+currentStudent =
+doc.data();
+
+});
+
+document
+.getElementById("studentInfo")
+.style.display =
+"block";
+
+document
+.getElementById("studentName")
+.value =
+currentStudent.studentName;
+
+document
+.getElementById("studentClass")
+.value =
+currentStudent.studentClass;
+
+document
+.getElementById("monthlyFee")
+.value =
+currentStudent.monthlyFee;
+
+}
+);
+
+document
+.getElementById("collectBtn")
+.addEventListener(
+"click",
+async function(){
+
+if(!currentStudent){
+
+alert("Search Student First");
+
+return;
+
+}
 
 await addDoc(
 collection(db,"fees"),
 {
 
 studentId:
-document.getElementById("studentId").value,
+currentStudent.studentId,
+
+studentName:
+currentStudent.studentName,
+
+studentClass:
+currentStudent.studentClass,
 
 month:
 document.getElementById("month").value,
@@ -130,7 +260,7 @@ year:
 document.getElementById("year").value,
 
 amount:
-document.getElementById("amount").value,
+currentStudent.monthlyFee,
 
 paymentDate:
 new Date().toISOString()
@@ -141,8 +271,6 @@ new Date().toISOString()
 alert(
 "Fee Collected Successfully"
 );
-
-this.reset();
 
 }
 );
