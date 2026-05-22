@@ -9,121 +9,122 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 async function generateStudentId(studentClass){
 
-const snapshot =
-await getDocs(
-collection(db,"students")
-);
+    const snapshot =
+    await getDocs(
+        collection(db,"students")
+    );
 
-let classStudents = [];
+    let classStudents = [];
 
-snapshot.forEach(doc => {
+    snapshot.forEach(doc => {
 
-const data = doc.data();
+        const data = doc.data();
 
-if(data.studentClass === studentClass){
+        if(data.studentClass === studentClass){
+            classStudents.push(data);
+        }
 
-classStudents.push(data);
+    });
 
-}
+    let today = new Date();
 
-});
+    let year =
+    today.getFullYear();
 
-let today = new Date();
+    let month =
+    String(today.getMonth() + 1)
+    .padStart(2,"0");
 
-let year =
-today.getFullYear();
+    let roll =
+    String(classStudents.length + 1)
+    .padStart(2,"0");
 
-let month =
-String(today.getMonth()+1)
-.padStart(2,"0");
-
-let roll =
-String(classStudents.length + 1)
-.padStart(2,"0");
-
-return `${year}${month}${studentClass}${roll}`;
-
+    return `${year}${month}${studentClass}${roll}`;
 }
 
 document
 .getElementById("studentForm")
 ?.addEventListener("submit", async function(e){
 
-e.preventDefault();
+    e.preventDefault();
 
-try{
+    try{
 
-let studentClass =
-document.getElementById("studentClass").value;
+        let studentClass =
+        document.getElementById("studentClass").value;
 
-let studentId =
-await generateStudentId(studentClass);
+        let studentId =
+        await generateStudentId(studentClass);
 
-let student = {
+        let student = {
 
-studentId,
+            studentId,
 
-studentName:
-document.getElementById("studentName").value,
+            studentName:
+            document.getElementById("studentName").value,
 
-guardianName:
-document.getElementById("guardianName").value,
+            guardianName:
+            document.getElementById("guardianName").value,
 
-guardianRelation:
-document.getElementById("guardianRelation").value,
+            guardianRelation:
+            document.getElementById("guardianRelation").value,
 
-guardianMobile:
-document.getElementById("guardianMobile").value,
+            guardianMobile:
+            document.getElementById("guardianMobile").value,
 
-studentClass,
+            studentClass,
 
-group:
-document.getElementById("group").value,
+            group:
+            document.getElementById("group").value,
 
-shift:
-document.getElementById("shift").value,
+            shift:
+            document.getElementById("shift").value,
 
-schoolName:
-document.getElementById("schoolName").value,
+            schoolName:
+            document.getElementById("schoolName").value,
 
-schoolRoll:
-document.getElementById("schoolRoll").value,
+            schoolRoll:
+            document.getElementById("schoolRoll").value,
 
-monthlyFee:
-document.getElementById("monthlyFee").value,
+            monthlyFee:
+            document.getElementById("monthlyFee").value,
 
-referredBy:
-document.getElementById("referredBy").value,
+            referredBy:
+            document.getElementById("referredBy").value,
 
-admissionDate:
-new Date().toISOString(),
+            admissionDate:
+            new Date().toISOString(),
 
-createdAt:
-new Date()
+            createdAt:
+            new Date()
 
-};
+        };
 
-await addDoc(
-collection(db,"students"),
-student
-);
+        console.log(student);
 
-alert(
-"Student Saved Successfully\nID: " +
-studentId
-);
+        await addDoc(
+            collection(db,"students"),
+            student
+        );
 
-document
-.getElementById("studentForm")
-.reset();
+        alert(
+            "Student Saved Successfully\nID: " +
+            studentId
+        );
 
-}
-catch(error){
+        document
+        .getElementById("studentForm")
+        .reset();
 
-console.error(error);
+    }
+    catch(error){
 
-alert("Error Saving Student");
+        console.error(error);
 
-}
+        alert(
+            "Error Saving Student"
+        );
+
+    }
 
 });
