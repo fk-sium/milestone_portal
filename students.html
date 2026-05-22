@@ -1,12 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
 
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Students</title>
+<title>Student Management</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+</style>
 
 </head>
 
@@ -14,24 +29,52 @@
 
 <div class="container mt-4">
 
-<h2>Student List</h2>
+<div class="card">
+
+<div class="card-body">
+
+<h2 class="mb-3">
+Student Management
+</h2>
+
+<div class="row mb-3">
+
+<div class="col-md-6">
 
 <input
 type="text"
-id="search"
-class="form-control mb-3"
-placeholder="Search Student">
+id="searchBox"
+class="form-control"
+placeholder="Search by ID, Name or Mobile">
 
-<table class="table table-bordered">
+</div>
+
+<div class="col-md-6 text-end">
+
+<span class="badge bg-primary p-2">
+Total Students:
+<span id="studentCount">0</span>
+</span>
+
+</div>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-striped">
 
 <thead>
 
 <tr>
+
 <th>ID</th>
 <th>Name</th>
 <th>Class</th>
 <th>Mobile</th>
 <th>Fee</th>
+<th>Action</th>
+
 </tr>
 
 </thead>
@@ -44,6 +87,12 @@ placeholder="Search Student">
 
 </div>
 
+</div>
+
+</div>
+
+</div>
+
 <script type="module">
 
 import { db }
@@ -51,9 +100,13 @@ from "./js/firebase-config.js";
 
 import {
 collection,
-getDocs
+getDocs,
+deleteDoc,
+doc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let allStudents = [];
 
 async function loadStudents(){
 
@@ -62,19 +115,61 @@ await getDocs(
 collection(db,"students")
 );
 
+allStudents = [];
+
+snapshot.forEach(d => {
+
+allStudents.push({
+firebaseId:d.id,
+...d.data()
+});
+
+});
+
+document
+.getElementById("studentCount")
+.innerText =
+allStudents.length;
+
+renderStudents(allStudents);
+
+}
+
+function renderStudents(students){
+
 let html = "";
 
-snapshot.forEach(doc => {
-
-const student = doc.data();
+students.forEach(student => {
 
 html += `
 <tr>
-<td>${student.studentId}</td>
-<td>${student.studentName}</td>
-<td>${student.studentClass}</td>
-<td>${student.guardianMobile}</td>
-<td>${student.monthlyFee}</td>
+
+<td>${student.studentId || ""}</td>
+
+<td>${student.studentName || ""}</td>
+
+<td>${student.studentClass || ""}</td>
+
+<td>${student.guardianMobile || ""}</td>
+
+<td>${student.monthlyFee || ""}</td>
+
+<td>
+
+<button
+class="btn btn-info btn-sm me-1"
+onclick="viewStudent('${student.firebaseId}')">
+View
+</button>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="deleteStudent('${student.firebaseId}')">
+Delete
+</button>
+
+</td>
+
 </tr>
 `;
 
@@ -82,13 +177,111 @@ html += `
 
 document
 .getElementById("studentTable")
-.innerHTML = html;
+.innerHTML =
+html;
 
 }
+
+window.viewStudent = function(firebaseId){
+
+let student =
+allStudents.find(
+s => s.firebaseId === firebaseId
+);
+
+if(!student) return;
+
+alert(
+
+`Student ID: ${student.studentId}
+
+Name: ${student.studentName}
+
+Guardian: ${student.guardianName || ""}
+
+Relation: ${student.guardianRelation || ""}
+
+Mobile: ${student.guardianMobile || ""}
+
+Class: ${student.studentClass || ""}
+
+Group: ${student.group || ""}
+
+Shift: ${student.shift || ""}
+
+School: ${student.schoolName || ""}
+
+School Roll: ${student.schoolRoll || ""}
+
+Monthly Fee: ${student.monthlyFee || ""}
+
+Referred By: ${student.referredBy || ""}`
+
+);
+
+};
+
+window.deleteStudent =
+async function(firebaseId){
+
+let confirmDelete =
+confirm(
+"Delete this student?"
+);
+
+if(!confirmDelete) return;
+
+await deleteDoc(
+doc(
+db,
+"students",
+firebaseId
+)
+);
+
+loadStudents();
+
+};
+
+document
+.getElementById("searchBox")
+.addEventListener(
+"keyup",
+function(){
+
+let value =
+this.value.toLowerCase();
+
+let filtered =
+allStudents.filter(student =>
+
+(student.studentName || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(student.studentId || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(student.guardianMobile || "")
+.toLowerCase()
+.includes(value)
+
+);
+
+renderStudents(filtered);
+
+}
+);
 
 loadStudents();
 
 </script>
 
 </body>
+
 </html>
