@@ -66,6 +66,12 @@ studentId,
 studentName:
 document.getElementById("studentName").value,
 
+guardianName:
+document.getElementById("guardianName").value,
+
+guardianRelation:
+document.getElementById("guardianRelation").value,
+
 guardianMobile:
 document.getElementById("guardianMobile").value,
 
@@ -77,8 +83,20 @@ document.getElementById("group").value,
 shift:
 document.getElementById("shift").value,
 
+schoolName:
+document.getElementById("schoolName").value,
+
+schoolRoll:
+document.getElementById("schoolRoll").value,
+
 monthlyFee:
 document.getElementById("monthlyFee").value,
+
+referredBy:
+document.getElementById("referredBy").value,
+
+admissionDate:
+new Date().toISOString(),
 
 createdAt:
 new Date()
