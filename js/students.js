@@ -14,14 +14,30 @@ async function generateStudentId(studentClass){
         collection(db,"students")
     );
 
-    let classStudents = [];
+    let highestRoll = 0;
 
     snapshot.forEach(doc => {
 
         const data = doc.data();
 
         if(data.studentClass === studentClass){
-            classStudents.push(data);
+
+            const studentId =
+            data.studentId || "";
+
+            const rollPart =
+            studentId.slice(-2);
+
+            const roll =
+            parseInt(rollPart);
+
+            if(
+                !isNaN(roll) &&
+                roll > highestRoll
+            ){
+                highestRoll = roll;
+            }
+
         }
 
     });
@@ -32,80 +48,134 @@ async function generateStudentId(studentClass){
     today.getFullYear();
 
     let month =
-    String(today.getMonth() + 1)
-    .padStart(2,"0");
+    String(
+        today.getMonth() + 1
+    ).padStart(2,"0");
 
-    let roll =
-    String(classStudents.length + 1)
-    .padStart(2,"0");
+    let nextRoll =
+    String(
+        highestRoll + 1
+    ).padStart(2,"0");
 
-    return `${year}${month}${studentClass}${roll}`;
+    return `${year}${month}${studentClass}${nextRoll}`;
+
 }
 
 document
 .getElementById("studentForm")
-?.addEventListener("submit", async function(e){
+?.addEventListener(
+"submit",
+async function(e){
 
     e.preventDefault();
 
     try{
 
         let studentClass =
-        document.getElementById("studentClass").value;
+        document
+        .getElementById(
+            "studentClass"
+        )
+        .value;
 
         let studentId =
-        await generateStudentId(studentClass);
+        await generateStudentId(
+            studentClass
+        );
 
         let student = {
 
             studentId,
 
             studentName:
-            document.getElementById("studentName").value,
+            document
+            .getElementById(
+                "studentName"
+            )
+            .value,
 
             guardianName:
-            document.getElementById("guardianName").value,
+            document
+            .getElementById(
+                "guardianName"
+            )
+            .value,
 
             guardianRelation:
-            document.getElementById("guardianRelation").value,
+            document
+            .getElementById(
+                "guardianRelation"
+            )
+            .value,
 
             guardianMobile:
-            document.getElementById("guardianMobile").value,
+            document
+            .getElementById(
+                "guardianMobile"
+            )
+            .value,
 
             studentClass,
 
             group:
-            document.getElementById("group").value,
+            document
+            .getElementById(
+                "group"
+            )
+            .value,
 
             shift:
-            document.getElementById("shift").value,
+            document
+            .getElementById(
+                "shift"
+            )
+            .value,
 
             schoolName:
-            document.getElementById("schoolName").value,
+            document
+            .getElementById(
+                "schoolName"
+            )
+            .value,
 
             schoolRoll:
-            document.getElementById("schoolRoll").value,
+            document
+            .getElementById(
+                "schoolRoll"
+            )
+            .value,
 
             monthlyFee:
-            document.getElementById("monthlyFee").value,
+            document
+            .getElementById(
+                "monthlyFee"
+            )
+            .value,
 
             referredBy:
-            document.getElementById("referredBy").value,
+            document
+            .getElementById(
+                "referredBy"
+            )
+            .value,
 
-            status: "Active",
+            status:
+            "Active",
 
             admissionDate:
-            new Date().toISOString(),
+            new Date()
+            .toISOString(),
 
             createdAt:
             new Date()
 
         };
 
-        console.log(student);
-
         await addDoc(
-            collection(db,"students"),
+            collection(
+                db,
+                "students"
+            ),
             student
         );
 
@@ -115,13 +185,17 @@ document
         );
 
         document
-        .getElementById("studentForm")
+        .getElementById(
+            "studentForm"
+        )
         .reset();
 
     }
     catch(error){
 
-        console.error(error);
+        console.error(
+            error
+        );
 
         alert(
             "Error Saving Student"
