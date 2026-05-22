@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -12,12 +13,12 @@
 <style>
 
 body{
-background:#f5f7fa;
+    background:#f5f7fa;
 }
 
 .card{
-border:none;
-box-shadow:0 0 20px rgba(0,0,0,.08);
+    border:none;
+    box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
 </style>
@@ -26,14 +27,14 @@ box-shadow:0 0 20px rgba(0,0,0,.08);
 
 <body>
 
-<div class="container mt-4 mb-5">
+<div class="container mt-4">
 
 <div class="card">
 
 <div class="card-body">
 
 <h2 class="mb-4">
-Student Admission Form
+Add New Student
 </h2>
 
 <form id="studentForm">
@@ -42,44 +43,27 @@ Student Admission Form
 
 <div class="col-md-6 mb-3">
 <label>Student Name</label>
-<input type="text"
-id="studentName"
-class="form-control"
-required>
+<input type="text" id="studentName" class="form-control" required>
 </div>
 
 <div class="col-md-6 mb-3">
 <label>Guardian Name</label>
-<input type="text"
-id="guardianName"
-class="form-control"
-required>
+<input type="text" id="guardianName" class="form-control" required>
 </div>
 
 <div class="col-md-6 mb-3">
-<label>Relation With Student</label>
-<input type="text"
-id="guardianRelation"
-class="form-control"
-placeholder="Father / Mother / Brother"
-required>
+<label>Guardian Relation</label>
+<input type="text" id="guardianRelation" class="form-control" required>
 </div>
 
 <div class="col-md-6 mb-3">
 <label>Guardian Mobile</label>
-<input type="text"
-id="guardianMobile"
-class="form-control"
-required>
+<input type="text" id="guardianMobile" class="form-control" required>
 </div>
 
 <div class="col-md-6 mb-3">
 <label>Class</label>
-
-<select
-id="studentClass"
-class="form-control"
-required>
+<select id="studentClass" class="form-control" required>
 
 <option value="">
 Select Class
@@ -102,16 +86,11 @@ Class 10
 </option>
 
 </select>
-
 </div>
 
 <div class="col-md-6 mb-3">
-
 <label>Group</label>
-
-<select
-id="group"
-class="form-control">
+<select id="group" class="form-control">
 
 <option value="">
 N/A
@@ -130,16 +109,11 @@ Humanities
 </option>
 
 </select>
-
 </div>
 
 <div class="col-md-6 mb-3">
-
 <label>Shift</label>
-
-<select
-id="shift"
-class="form-control">
+<select id="shift" class="form-control">
 
 <option>
 Morning
@@ -150,52 +124,41 @@ Day
 </option>
 
 </select>
-
 </div>
 
 <div class="col-md-6 mb-3">
-
 <label>School Name</label>
-
-<input
-type="text"
-id="schoolName"
-class="form-control">
-
+<input type="text" id="schoolName" class="form-control">
 </div>
 
 <div class="col-md-6 mb-3">
-
 <label>School Roll</label>
-
-<input
-type="text"
-id="schoolRoll"
-class="form-control">
-
+<input type="text" id="schoolRoll" class="form-control">
 </div>
 
 <div class="col-md-6 mb-3">
-
 <label>Monthly Fee</label>
-
-<input
-type="number"
-id="monthlyFee"
-class="form-control"
-required>
-
+<input type="number" id="monthlyFee" class="form-control" required>
 </div>
 
 <div class="col-md-6 mb-3">
+<label>Admission Fee</label>
+<input type="number" id="admissionFee" class="form-control" value="0">
+</div>
 
+<div class="col-md-6 mb-3">
+<label>Admission Discount</label>
+<input type="number" id="admissionDiscount" class="form-control" value="0">
+</div>
+
+<div class="col-md-6 mb-3">
 <label>Referred By</label>
+<input type="text" id="referredBy" class="form-control">
+</div>
 
-<input
-type="text"
-id="referredBy"
-class="form-control">
-
+<div class="col-md-12 mb-3">
+<label>Remarks</label>
+<textarea id="remarks" class="form-control" rows="3"></textarea>
 </div>
 
 </div>
@@ -214,21 +177,6 @@ Save Student
 
 </div>
 
-</div>
-
-<div class="col-md-6 mb-3">
-<label>Admission Fee</label>
-<input type="number" id="admissionFee" class="form-control" value="0">
-</div>
-
-<div class="col-md-6 mb-3">
-<label>Admission Discount</label>
-<input type="number" id="admissionDiscount" class="form-control" value="0">
-</div>
-
-<div class="col-md-12 mb-3">
-<label>Remarks</label>
-<textarea id="remarks" class="form-control" rows="3"></textarea>
 </div>
 
 <script type="module" src="js/students.js"></script>
