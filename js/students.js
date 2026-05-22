@@ -1,5 +1,8 @@
 import { db } from "./firebase-config.js";
 
+import { generateAdmissionPDF }
+from "./pdf-generator.js";
+
 import {
 collection,
 addDoc,
@@ -197,6 +200,10 @@ async function(e){
                 db,
                 "students"
             ),
+            student
+        );
+
+        await generateAdmissionPDF(
             student
         );
 
