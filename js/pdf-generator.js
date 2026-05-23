@@ -70,7 +70,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "M I L E S T O N E",
-    125,
+    110,
     16,
     {align:"center"}
     );
@@ -82,7 +82,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "A DIGITAL LEARNING CENTRE",
-    125,
+    110,
     23,
     {align:"center"}
     );
@@ -91,7 +91,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "ADMISSION FORM & MONEY RECEIPT",
-    125,
+    110,
     30,
     {align:"center"}
     );
@@ -146,7 +146,7 @@ y += 10;
 
     /* RECEIPT BOX */
 
-    y += 6;
+    y += 5;
 
     doc.setDrawColor(120);
 
@@ -220,7 +220,7 @@ y += 8;
         110,
         y,
         85,
-        48,
+        55,
         "F"
     );
 
@@ -264,7 +264,7 @@ y += 8;
         y + 50
     );
 
-    y += 52;
+    y += 58;
 
     /* FINANCIAL BOX */
 
@@ -406,7 +406,7 @@ y += 8;
         y + 36
     );
 
-    y += 40;
+    y += 58;
 
     /* SIGNATURES */
 
