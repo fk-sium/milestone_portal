@@ -4,7 +4,7 @@ async function loadLogo() {
 
         const img = new Image();
 
-        img.src = "image/logo.png";
+        img.src = "images/logo.png";
 
         img.onload = () => {
 
@@ -48,78 +48,110 @@ export async function generateAdmissionPDF(student) {
 
     /* HEADER */
 
-    doc.setFillColor(15,32,80);
-    doc.rect(0,0,210,38,"F");
-
     if(logo){
 
-        doc.addImage(
-            logo,
-            "PNG",
-            10,
-            5,
-            26,
-            26
-        );
+     doc.addImage(
+    logo,
+    "PNG",
+    15,
+    8,
+    30,
+    30
+    );
 
     }
 
-    doc.setTextColor(255,255,255);
+    doc.setTextColor(15,32,80);
 
-    doc.setFontSize(24);
+    doc.setFontSize(28);
+
+    doc.setFont("times","bold");
+    doc.setFontSize(30);
 
     doc.text(
-        "MILESTONE",
-        105,
-        15,
-        {align:"center"}
+    "M I L E S T O N E",
+    120,
+    18,
+    {align:"center"}
     );
 
     doc.setFontSize(11);
 
-    doc.text(
-        "A DIGITAL LEARNING CENTRE",
-        105,
-        23,
-        {align:"center"}
-    );
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(11);
 
     doc.text(
-        "ADMISSION FORM & MONEY RECEIPT",
-        105,
-        31,
-        {align:"center"}
+    "A DIGITAL LEARNING CENTRE",
+    120,
+    26,
+    {align:"center"}
+    );
+
+    doc.setFontSize(12);
+
+    doc.text(
+    "ADMISSION FORM & MONEY RECEIPT",
+    120,
+    33,
+    {align:"center"}
     );
 
     doc.setTextColor(0,0,0);
+    
+    doc.setDrawColor(
+    15,
+    32,
+    80
+    );
 
+    doc.setLineWidth(0.6);
+
+    doc.line(
+    15,
+    40,
+    195,
+    40
+    );
     /* INSTITUTE INFO */
 
     let y = 48;
 
     doc.setFontSize(9);
 
-    doc.text(
-        "Academy Road, Feni",
-        15,
-        y
-    );
+    doc.rect(
+    15,
+    y - 3,
+    180,
+    22
+);
 
-    y += 5;
+doc.setFontSize(9);
 
-    doc.text(
-        "Mobile: 01650-105437 | 01622-383714",
-        15,
-        y
-    );
+doc.text(
+    "Address: 2nd Floor, A.R Point (Opposite of Walton Plaza)",
+    20,
+    y + 3
+);
 
-    y += 5;
+doc.text(
+    "Godown Quarter, Academy Road, Feni",
+    20,
+    y + 8
+);
 
-    doc.text(
-        "Email: milestone.adigitalcentre@gmail.com",
-        15,
-        y
-    );
+doc.text(
+    "Mobile: 01650-105437 | 01622-383714",
+    20,
+    y + 13
+);
+
+doc.text(
+    "Email: milestone.adigitalcentre@gmail.com",
+    20,
+    y + 18
+);
+
+y += 30;
 
     /* RECEIPT BOX */
 
@@ -248,7 +280,7 @@ export async function generateAdmissionPDF(student) {
         y + 50
     );
 
-    y += 68;
+    y += 60;
 
     /* FINANCIAL BOX */
 
@@ -305,7 +337,7 @@ export async function generateAdmissionPDF(student) {
         y + 30
     );
 
-    y += 55;
+    y += 48;
 
     /* REMARKS */
 
@@ -334,7 +366,7 @@ export async function generateAdmissionPDF(student) {
             y + 15
         );
 
-        y += 30;
+        y += 24;
 
     }
 
@@ -346,7 +378,7 @@ export async function generateAdmissionPDF(student) {
         15,
         y,
         180,
-        35,
+        42,
         "F"
     );
 
@@ -358,7 +390,7 @@ export async function generateAdmissionPDF(student) {
         y + 8
     );
 
-    doc.setFontSize(8);
+    doc.setFontSize(9);
 
     doc.text(
         "1. Monthly fee must be paid within the first week of every month.",
@@ -384,42 +416,72 @@ export async function generateAdmissionPDF(student) {
         y + 31
     );
 
+    doc.text(
+        "5. The authority may revise schedules, policies, academic procedures or institutional policies whenever necessary.",
+        20,
+        y + 36
+    );
+
     y += 50;
 
     /* SIGNATURES */
 
-    doc.line(25,y,75,y);
+    doc.line(
+    15,
+    y,
+    65,
+    y
+);
 
-    doc.line(125,y,185,y);
+doc.line(
+    145,
+    y,
+    195,
+    y
+);
 
-    y += 6;
+y += 8;
 
-    doc.text(
-        "Office Admin",
-        32,
-        y
-    );
+doc.setFontSize(10);
 
-    doc.text(
-        "Nurul Abshar (Sabik)",
-        125,
-        y
-    );
+doc.text(
+    "Prepared By",
+    40,
+    y,
+    { align:"center" }
+);
 
-    y += 5;
+doc.text(
+    "Approved By",
+    170,
+    y,
+    { align:"center" }
+);
 
-    doc.text(
-        "Prepared By",
-        35,
-        y
-    );
+y += 6;
 
-    doc.text(
-        "Founder & CEO",
-        138,
-        y
-    );
+doc.text(
+    "Office Admin",
+    40,
+    y,
+    { align:"center" }
+);
 
+doc.text(
+    "Nurul Abshar (Sabik)",
+    170,
+    y,
+    { align:"center" }
+);
+
+y += 5;
+
+doc.text(
+    "Founder & CEO",
+    170,
+    y,
+    { align:"center" }
+);
     /* FOOTER */
 
     doc.setFontSize(8);
