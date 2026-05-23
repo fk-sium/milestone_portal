@@ -54,9 +54,9 @@ export async function generateAdmissionPDF(student) {
     logo,
     "PNG",
     15,
-    8,
-    30,
-    30
+    5,
+    35,
+    35
     );
 
     }
@@ -66,12 +66,12 @@ export async function generateAdmissionPDF(student) {
     doc.setFontSize(28);
 
     doc.setFont("times","bold");
-    doc.setFontSize(30);
+    doc.setFontSize(26);
 
     doc.text(
     "M I L E S T O N E",
-    120,
-    18,
+    115,
+    16,
     {align:"center"}
     );
 
@@ -82,8 +82,8 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "A DIGITAL LEARNING CENTRE",
-    120,
-    26,
+    115,
+    23,
     {align:"center"}
     );
 
@@ -91,8 +91,8 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "ADMISSION FORM & MONEY RECEIPT",
-    120,
-    33,
+    115,
+    30,
     {align:"center"}
     );
 
@@ -114,73 +114,58 @@ export async function generateAdmissionPDF(student) {
     );
     /* INSTITUTE INFO */
 
-    let y = 48;
+    let y = 32;
 
     doc.setFontSize(9);
 
-    doc.rect(
-    15,
-    y - 3,
-    180,
-    22
-);
 
 doc.setFontSize(9);
 
 doc.text(
-    "Address: 2nd Floor, A.R Point (Opposite of Walton Plaza)",
-    20,
-    y + 3
+"2nd Floor, A.R Point (Opposite of Walton Plaza)",
+15,
+y
 );
+
+y += 4;
 
 doc.text(
-    "Godown Quarter, Academy Road, Feni",
-    20,
-    y + 8
+"Godown Quarter, Academy Road, Feni",
+15,
+y
 );
+
+y += 4;
 
 doc.text(
-    "Mobile: 01650-105437 | 01622-383714",
-    20,
-    y + 13
+"01650-105437 | 01622-383714 | milestone.adigitalcentre@gmail.com",
+15,
+y
 );
 
-doc.text(
-    "Email: milestone.adigitalcentre@gmail.com",
-    20,
-    y + 18
-);
-
-y += 30;
+y += 8;
 
     /* RECEIPT BOX */
 
-    y += 10;
+    y += 6;
 
     doc.setDrawColor(120);
 
-    doc.rect(
-        15,
-        y,
-        180,
-        18
-    );
+    doc.setFontSize(8);
 
-    doc.setFontSize(11);
+doc.text(
+    `Receipt No: MS-${student.studentId}`,
+    15,
+    y
+);
 
-    doc.text(
-        `Receipt No: MS-${student.studentId}`,
-        20,
-        y + 11
-    );
+doc.text(
+    `Admission Date: ${new Date().toLocaleDateString()}`,
+    120,
+    y
+);
 
-    doc.text(
-        `Date: ${new Date().toLocaleDateString()}`,
-        135,
-        y + 11
-    );
-
-    y += 28;
+y += 8;
 
     /* LEFT BOX */
 
@@ -236,7 +221,7 @@ y += 30;
         110,
         y,
         85,
-        55,
+        45,
         "F"
     );
 
@@ -280,7 +265,7 @@ y += 30;
         y + 50
     );
 
-    y += 60;
+    y += 48;
 
     /* FINANCIAL BOX */
 
@@ -299,7 +284,7 @@ y += 30;
         15,
         y,
         180,
-        42,
+        30,
         "F"
     );
 
