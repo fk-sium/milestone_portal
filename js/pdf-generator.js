@@ -4,150 +4,98 @@ async function loadLogo() {
 
         const img = new Image();
 
-        img.src = "images/logo.png";
+        img.src = "image/logo.png";
 
         img.onload = () => {
 
             const canvas =
             document.createElement("canvas");
 
-            canvas.width =
-            img.width;
-
-            canvas.height =
-            img.height;
+            canvas.width = img.width;
+            canvas.height = img.height;
 
             const ctx =
             canvas.getContext("2d");
 
-            ctx.drawImage(
-                img,
-                0,
-                0
-            );
+            ctx.drawImage(img, 0, 0);
 
             resolve(
-                canvas.toDataURL(
-                    "image/png"
-                )
+                canvas.toDataURL("image/png")
             );
 
         };
 
-        img.onerror =
-        reject;
+        img.onerror = reject;
 
     });
 
 }
 
-export async function generateAdmissionPDF(student){
+export async function generateAdmissionPDF(student) {
 
-    const { jsPDF } =
-    window.jspdf;
+    const { jsPDF } = window.jspdf;
 
-    const doc =
-    new jsPDF();
+    const doc = new jsPDF();
 
-    const logo =
-    await loadLogo();
+    let logo = null;
 
-    let y = 20;
+    try {
+        logo = await loadLogo();
+    }
+    catch(err){
+        console.log(err);
+    }
 
-    /* WATERMARK */
+    /* HEADER */
 
-    try{
+    doc.setFillColor(15,32,80);
+    doc.rect(0,0,210,38,"F");
+
+    if(logo){
 
         doc.addImage(
             logo,
             "PNG",
-            45,
-            80,
-            120,
-            120
+            10,
+            5,
+            26,
+            26
         );
 
     }
-    catch(err){
 
-        console.log(err);
+    doc.setTextColor(255,255,255);
 
-    }
-
-    /* HEADER LOGO */
-
-    doc.addImage(
-        logo,
-        "PNG",
-        15,
-        10,
-        25,
-        25
-    );
-
-    doc.setFillColor(
-        15,
-        32,
-        80
-    );
-
-    doc.rect(
-        0,
-        0,
-        210,
-        40,
-        "F"
-    );
-
-    doc.addImage(
-        logo,
-        "PNG",
-        10,
-        5,
-        30,
-        30
-    );
-
-    doc.setTextColor(
-        255,
-        255,
-        255
-    );
-
-    doc.setFontSize(22);
+    doc.setFontSize(24);
 
     doc.text(
         "MILESTONE",
         105,
         15,
-        { align:"center" }
+        {align:"center"}
     );
 
-    doc.setFontSize(10);
+    doc.setFontSize(11);
 
     doc.text(
         "A DIGITAL LEARNING CENTRE",
         105,
         23,
-        { align:"center" }
+        {align:"center"}
     );
 
     doc.text(
         "ADMISSION FORM & MONEY RECEIPT",
         105,
         31,
-        { align:"center" }
+        {align:"center"}
     );
 
-    doc.setTextColor(
-        0,
-        0,
-        0
-    );
+    doc.setTextColor(0,0,0);
 
-    y = 50;
+    /* INSTITUTE INFO */
 
-    /* INSTITUTION INFO */
+    let y = 48;
 
     doc.setFontSize(9);
 
@@ -160,7 +108,7 @@ export async function generateAdmissionPDF(student){
     y += 5;
 
     doc.text(
-        "Mobile: 01650-105437, 01622-383714",
+        "Mobile: 01650-105437 | 01622-383714",
         15,
         y
     );
@@ -173,54 +121,44 @@ export async function generateAdmissionPDF(student){
         y
     );
 
+    /* RECEIPT BOX */
+
     y += 10;
 
-    doc.setDrawColor(
-        15,
-        32,
-        80
-    );
-
-    doc.line(
-        15,
-        y,
-        195,
-        y
-    );
-
-    y += 8;
-
-    /* RECEIPT INFO */
-
-    doc.setFontSize(11);
-
-    doc.text(
-        `Receipt No: MS-${student.studentId}`,
-        15,
-        y
-    );
-
-    doc.text(
-        `Date: ${new Date().toLocaleDateString()}`,
-        140,
-        y
-    );
-
-    y += 12;
-
-    /* STUDENT BOX */
-
-    doc.setFillColor(
-        230,
-        235,
-        250
-    );
+    doc.setDrawColor(120);
 
     doc.rect(
         15,
         y,
         180,
-        45,
+        18
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+        `Receipt No: MS-${student.studentId}`,
+        20,
+        y + 11
+    );
+
+    doc.text(
+        `Date: ${new Date().toLocaleDateString()}`,
+        135,
+        y + 11
+    );
+
+    y += 28;
+
+    /* LEFT BOX */
+
+    doc.setFillColor(242,245,255);
+
+    doc.rect(
+        15,
+        y,
+        85,
+        55,
         "F"
     );
 
@@ -235,45 +173,46 @@ export async function generateAdmissionPDF(student){
     doc.setFontSize(10);
 
     doc.text(
-        `Student Name: ${student.studentName}`,
+        `Name: ${student.studentName}`,
         20,
         y + 18
     );
 
     doc.text(
-        `Guardian Name: ${student.guardianName}`,
+        `Guardian: ${student.guardianName}`,
         20,
-        y + 25
+        y + 26
     );
 
     doc.text(
         `Relation: ${student.guardianRelation}`,
         20,
-        y + 32
+        y + 34
     );
 
     doc.text(
         `Mobile: ${student.guardianMobile}`,
         20,
-        y + 39
+        y + 42
     );
 
-    y += 55;
+    /* RIGHT BOX */
 
-    /* ACADEMIC BOX */
+    doc.setFillColor(250,250,250);
 
     doc.rect(
-        15,
+        110,
         y,
-        180,
-        40
+        85,
+        55,
+        "F"
     );
 
     doc.setFontSize(12);
 
     doc.text(
         "Academic Information",
-        20,
+        115,
         y + 8
     );
 
@@ -281,62 +220,54 @@ export async function generateAdmissionPDF(student){
 
     doc.text(
         `Class: ${student.studentClass}`,
-        20,
+        115,
         y + 18
     );
 
     doc.text(
         `Group: ${student.group || "N/A"}`,
-        20,
-        y + 25
+        115,
+        y + 26
     );
 
     doc.text(
         `Shift: ${student.shift}`,
-        20,
-        y + 32
+        115,
+        y + 34
     );
 
     doc.text(
-        `School: ${student.schoolName || ""}`,
-        100,
-        y + 18
+        `School: ${student.schoolName || "-"}`,
+        115,
+        y + 42
     );
 
     doc.text(
-        `School Roll: ${student.schoolRoll || ""}`,
-        100,
-        y + 25
+        `Roll: ${student.schoolRoll || "-"}`,
+        115,
+        y + 50
     );
 
-    y += 50;
+    y += 68;
 
     /* FINANCIAL BOX */
 
     const admissionFee =
-    Number(
-        student.admissionFee || 0
-    );
+    Number(student.admissionFee || 0);
 
     const discount =
-    Number(
-        student.admissionDiscount || 0
-    );
+    Number(student.admissionDiscount || 0);
 
     const netFee =
     admissionFee - discount;
 
-    doc.setFillColor(
-        240,
-        255,
-        240
-    );
+    doc.setFillColor(236,248,236);
 
     doc.rect(
         15,
         y,
         180,
-        40,
+        42,
         "F"
     );
 
@@ -353,28 +284,28 @@ export async function generateAdmissionPDF(student){
     doc.text(
         `Admission Fee: ${admissionFee} BDT`,
         20,
-        y + 18
+        y + 20
     );
 
     doc.text(
         `Discount: ${discount} BDT`,
         20,
-        y + 25
+        y + 30
     );
 
     doc.text(
         `Net Admission Fee: ${netFee} BDT`,
-        20,
-        y + 32
+        110,
+        y + 20
     );
 
     doc.text(
         `Monthly Fee: ${student.monthlyFee} BDT`,
         110,
-        y + 18
+        y + 30
     );
 
-    y += 50;
+    y += 55;
 
     /* REMARKS */
 
@@ -409,73 +340,69 @@ export async function generateAdmissionPDF(student){
 
     /* RULES */
 
+    doc.setFillColor(248,248,248);
+
+    doc.rect(
+        15,
+        y,
+        180,
+        35,
+        "F"
+    );
+
     doc.setFontSize(11);
 
     doc.text(
         "Rules & Conditions",
-        15,
-        y
+        20,
+        y + 8
     );
-
-    y += 8;
-
-    const rules = [
-
-        "1. Monthly fee must be paid within the first week of every month.",
-
-        "2. Students are expected to attend classes regularly.",
-
-        "3. Guardians are requested to preserve this receipt.",
-
-        "4. Milestone reserves the right to take any decision or take any action necessary for the institution.",
-
-        "5. The authority may revise schedules, policies, academic procedures or institutional policies whenever necessary."
-
-    ];
 
     doc.setFontSize(8);
 
-    rules.forEach(rule => {
+    doc.text(
+        "1. Monthly fee must be paid within the first week of every month.",
+        20,
+        y + 16
+    );
 
-        doc.text(
-            rule,
-            20,
-            y
-        );
+    doc.text(
+        "2. Students are expected to attend classes regularly.",
+        20,
+        y + 21
+    );
 
-        y += 5;
+    doc.text(
+        "3. Guardians should preserve this receipt.",
+        20,
+        y + 26
+    );
 
-    });
+    doc.text(
+        "4. Milestone reserves the right to take any necessary action.",
+        20,
+        y + 31
+    );
 
-    y += 15;
+    y += 50;
 
     /* SIGNATURES */
 
-    doc.line(
-        20,
-        y,
-        70,
-        y
-    );
+    doc.line(25,y,75,y);
 
-    doc.line(
-        120,
-        y,
-        180,
-        y
-    );
+    doc.line(125,y,185,y);
 
     y += 6;
 
     doc.text(
         "Office Admin",
-        25,
+        32,
         y
     );
 
     doc.text(
         "Nurul Abshar (Sabik)",
-        120,
+        125,
         y
     );
 
@@ -483,13 +410,13 @@ export async function generateAdmissionPDF(student){
 
     doc.text(
         "Prepared By",
-        27,
+        35,
         y
     );
 
     doc.text(
         "Founder & CEO",
-        128,
+        138,
         y
     );
 
@@ -498,10 +425,10 @@ export async function generateAdmissionPDF(student){
     doc.setFontSize(8);
 
     doc.text(
-        "Computer Generated Document",
+        "Computer Generated Admission Receipt",
         105,
-        285,
-        { align:"center" }
+        287,
+        {align:"center"}
     );
 
     doc.save(
