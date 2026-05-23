@@ -70,7 +70,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "M I L E S T O N E",
-    115,
+    125,
     16,
     {align:"center"}
     );
@@ -82,7 +82,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "A DIGITAL LEARNING CENTRE",
-    115,
+    125,
     23,
     {align:"center"}
     );
@@ -91,7 +91,7 @@ export async function generateAdmissionPDF(student) {
 
     doc.text(
     "ADMISSION FORM & MONEY RECEIPT",
-    115,
+    125,
     30,
     {align:"center"}
     );
@@ -108,13 +108,13 @@ export async function generateAdmissionPDF(student) {
 
     doc.line(
     15,
-    40,
+    38,
     195,
-    40
+    38
     );
     /* INSTITUTE INFO */
 
-    let y = 32;
+    let y = 44;
 
     doc.setFontSize(9);
 
@@ -122,28 +122,27 @@ export async function generateAdmissionPDF(student) {
 doc.setFontSize(9);
 
 doc.text(
-"2nd Floor, A.R Point (Opposite of Walton Plaza)",
+"2nd Floor, A.R Point (Opposite of Walton Plaza), Godown Quarter, Academy Road, Feni",
 15,
 y
 );
 
-y += 4;
+y += 5;
 
 doc.text(
-"Godown Quarter, Academy Road, Feni",
+"Phone: 01650-105437 | 01622-383714",
 15,
 y
 );
 
-y += 4;
+y += 5;
 
 doc.text(
-"01650-105437 | 01622-383714 | milestone.adigitalcentre@gmail.com",
+"Email: milestone.adigitalcentre@gmail.com",
 15,
 y
 );
-
-y += 8;
+y += 10;
 
     /* RECEIPT BOX */
 
@@ -151,7 +150,7 @@ y += 8;
 
     doc.setDrawColor(120);
 
-    doc.setFontSize(8);
+    doc.setFontSize(10);
 
 doc.text(
     `Receipt No: MS-${student.studentId}`,
@@ -175,7 +174,7 @@ y += 8;
         15,
         y,
         85,
-        55,
+        48,
         "F"
     );
 
@@ -221,7 +220,7 @@ y += 8;
         110,
         y,
         85,
-        45,
+        48,
         "F"
     );
 
@@ -265,7 +264,7 @@ y += 8;
         y + 50
     );
 
-    y += 48;
+    y += 52;
 
     /* FINANCIAL BOX */
 
@@ -284,7 +283,7 @@ y += 8;
         15,
         y,
         180,
-        30,
+        35,
         "F"
     );
 
@@ -301,25 +300,25 @@ y += 8;
     doc.text(
         `Admission Fee: ${admissionFee} BDT`,
         20,
-        y + 20
+        y + 18
     );
 
     doc.text(
         `Discount: ${discount} BDT`,
         20,
-        y + 30
+        y + 26
     );
 
     doc.text(
         `Net Admission Fee: ${netFee} BDT`,
         110,
-        y + 20
+        y + 18
     );
 
     doc.text(
         `Monthly Fee: ${student.monthlyFee} BDT`,
         110,
-        y + 30
+        y + 26
     );
 
     y += 48;
@@ -407,7 +406,7 @@ y += 8;
         y + 36
     );
 
-    y += 50;
+    y += 40;
 
     /* SIGNATURES */
 
