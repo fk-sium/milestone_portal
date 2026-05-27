@@ -251,7 +251,7 @@ from "./js/fee-receipt-generator.js";
 
 let currentStudent = null;
 
-/* SEARCH STUDENT */
+/* SEARCH */
 
 document
 .getElementById("searchBtn")
@@ -306,9 +306,7 @@ foundStudent = student;
 
 if(!foundStudent){
 
-alert(
-"Student Not Found"
-);
+alert("Student Not Found");
 
 return;
 
@@ -337,43 +335,51 @@ document
 .value =
 currentStudent.monthlyFee;
 
-/* LOAD PREVIOUS DUE */
+/* GET LATEST TRANSACTION ONLY */
 
-const allFeesSnapshot =
+const feeSnapshot =
 await getDocs(
 query(
 collection(db,"fees"),
-
 where(
 "studentId",
 "==",
 currentStudent.studentId
 )
-
 )
 );
 
-let previousDue = 0;
+let latestFee = null;
 
-/* ONLY KEEP LATEST ACTIVE DUE */
-
-allFeesSnapshot.forEach(doc => {
+feeSnapshot.forEach(doc => {
 
 const fee =
 doc.data();
 
-const due =
-Number(
-fee.currentDue || 0
-);
+if(
+!latestFee
+||
+new Date(fee.paymentDate)
+>
+new Date(latestFee.paymentDate)
+){
 
-if(due > 0){
-
-previousDue = due;
+latestFee = fee;
 
 }
 
 });
+
+let previousDue = 0;
+
+if(latestFee){
+
+previousDue =
+Number(
+latestFee.currentDue || 0
+);
+
+}
 
 const monthlyFee =
 Number(
@@ -401,7 +407,7 @@ totalPayable;
 }
 );
 
-/* COLLECT FEE */
+/* COLLECT */
 
 document
 .getElementById("collectBtn")
@@ -445,12 +451,8 @@ Number(
 document.getElementById("paidAmount").value || 0
 );
 
-/* FIXED DUE LOGIC */
-
 let currentDue =
 totalPayable - paidAmount;
-
-/* NEGATIVE PROTECTION */
 
 if(currentDue < 0){
 
@@ -492,14 +494,26 @@ duplicateQuery
 if(!duplicateSnapshot.empty){
 
 alert(
-"This month's fee has already been collected."
+"This month's fee already collected."
 );
 
 return;
 
 }
 
-/* RECEIPT NUMBER */
+/* STATUS */
+
+let paymentStatus =
+"Paid";
+
+if(currentDue > 0){
+
+paymentStatus =
+"Partial";
+
+}
+
+/* RECEIPT */
 
 const receiptNo =
 `FR-${Date.now()}`;
@@ -536,6 +550,8 @@ paidAmount,
 
 currentDue,
 
+paymentStatus,
+
 paymentDate:
 new Date().toISOString()
 
@@ -570,15 +586,15 @@ previousDue,
 
 paidAmount,
 
-currentDue
+currentDue,
+
+paymentStatus
 
 });
 
 alert(
 "Fee Collected Successfully"
 );
-
-/* AUTO REFRESH */
 
 window.location.reload();
 
