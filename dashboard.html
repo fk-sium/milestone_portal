@@ -13,17 +13,29 @@
 <style>
 
 body{
-    background:#f5f7fa;
+background:#f5f7fa;
 }
 
 .card{
-    border:none;
-    box-shadow:0 0 15px rgba(0,0,0,.08);
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-3px);
 }
 
 .dashboard-title{
-    color:#0b1f4d;
-    font-weight:bold;
+color:#0b1f4d;
+font-weight:bold;
+}
+
+.big-number{
+font-size:30px;
+font-weight:bold;
+margin-top:10px;
 }
 
 </style>
@@ -48,7 +60,13 @@ Milestone A Digital Learning Centre
 
 <h6>Total Students</h6>
 
-<h2 id="totalStudents">0</h2>
+<div
+id="totalStudents"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -64,7 +82,13 @@ Milestone A Digital Learning Centre
 
 <h6>Class 7</h6>
 
-<h2 id="class7">0</h2>
+<div
+id="class7"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -80,7 +104,13 @@ Milestone A Digital Learning Centre
 
 <h6>Class 8</h6>
 
-<h2 id="class8">0</h2>
+<div
+id="class8"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -96,7 +126,13 @@ Milestone A Digital Learning Centre
 
 <h6>Class 9</h6>
 
-<h2 id="class9">0</h2>
+<div
+id="class9"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -116,7 +152,13 @@ Milestone A Digital Learning Centre
 
 <h6>Class 10</h6>
 
-<h2 id="class10">0</h2>
+<div
+id="class10"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -132,7 +174,57 @@ Milestone A Digital Learning Centre
 
 <h6>Total Collection</h6>
 
-<h2 id="totalCollection">0</h2>
+<div
+id="totalCollection"
+class="big-number">
+
+0 BDT
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+
+<div class="card-body">
+
+<h6>Total Due</h6>
+
+<div
+id="totalDue"
+class="big-number text-danger">
+
+0 BDT
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+
+<div class="card-body">
+
+<h6>Total Transactions</h6>
+
+<div
+id="totalTransactions"
+class="big-number">
+
+0
+
+</div>
 
 </div>
 
@@ -208,6 +300,46 @@ Collection Summary
 
 </div>
 
+<hr class="my-4">
+
+<div class="card">
+
+<div class="card-body">
+
+<h4 class="mb-3">
+Recent Transactions
+</h4>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
+
+<tr>
+
+<th>Date</th>
+<th>Student</th>
+<th>Month</th>
+<th>Paid Amount</th>
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="recentTransactions">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
 </div>
 
 <script type="module">
@@ -240,6 +372,8 @@ let class8 = 0;
 let class9 = 0;
 let class10 = 0;
 
+/* STUDENT COUNTS */
+
 studentSnapshot.forEach(doc => {
 
 const student = doc.data();
@@ -264,34 +398,177 @@ class10++;
 
 });
 
+/* COLLECTION */
+
 let totalCollection = 0;
+let totalDue = 0;
+let totalTransactions = 0;
+
+let transactions = [];
 
 feeSnapshot.forEach(doc => {
 
 const fee = doc.data();
 
-totalCollection +=
-Number(fee.amount || 0);
+/* OLD + NEW SUPPORT */
+
+const amount =
+Number(
+fee.paidAmount ||
+fee.amount ||
+0
+);
+
+const due =
+Number(
+fee.currentDue || 0
+);
+
+totalCollection += amount;
+
+if(due > 0){
+
+totalDue += due;
+
+}
+
+totalTransactions++;
+
+transactions.push({
+
+...fee,
+
+displayAmount:
+amount,
+
+displayDue:
+due
 
 });
 
-document.getElementById("totalStudents").innerText =
+});
+
+/* SORT LATEST */
+
+transactions.sort(
+
+(a,b)=>
+
+new Date(
+b.paymentDate
+)
+
+-
+
+new Date(
+a.paymentDate
+)
+
+);
+
+/* TABLE */
+
+let html = "";
+
+transactions
+.slice(0,10)
+.forEach(fee => {
+
+html += `
+
+<tr>
+
+<td>
+${new Date(
+fee.paymentDate
+).toLocaleDateString()}
+</td>
+
+<td>
+${fee.studentName}
+</td>
+
+<td>
+${fee.month || "-"} ${fee.year || ""}
+</td>
+
+<td>
+${fee.displayAmount} BDT
+</td>
+
+<td>
+
+${
+fee.displayDue > 0
+
+?
+
+`<span class="badge bg-danger">
+Due: ${fee.displayDue} BDT
+</span>`
+
+:
+
+`<span class="badge bg-success">
+Paid
+</span>`
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+/* UPDATE DASHBOARD */
+
+document
+.getElementById("totalStudents")
+.innerText =
 totalStudents;
 
-document.getElementById("class7").innerText =
+document
+.getElementById("class7")
+.innerText =
 class7;
 
-document.getElementById("class8").innerText =
+document
+.getElementById("class8")
+.innerText =
 class8;
 
-document.getElementById("class9").innerText =
+document
+.getElementById("class9")
+.innerText =
 class9;
 
-document.getElementById("class10").innerText =
+document
+.getElementById("class10")
+.innerText =
 class10;
 
-document.getElementById("totalCollection").innerText =
-totalCollection;
+document
+.getElementById("totalCollection")
+.innerText =
+totalCollection + " BDT";
+
+document
+.getElementById("totalDue")
+.innerText =
+totalDue + " BDT";
+
+document
+.getElementById("totalTransactions")
+.innerText =
+totalTransactions;
+
+document
+.getElementById("recentTransactions")
+.innerHTML =
+html;
 
 }
 
