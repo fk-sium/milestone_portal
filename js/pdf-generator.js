@@ -451,5 +451,3 @@ doc.text(
     doc.save(
         `${student.studentId}_${student.studentName}_Admission_Receipt.pdf`
     );
-
-}
