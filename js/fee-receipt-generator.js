@@ -63,10 +63,10 @@ export async function generateFeeReceipt(data) {
         doc.addImage(
             logo,
             "PNG",
-            12,
+            18,
             8,
-            22,
-            22
+            30,
+            30
         );
 
     }
@@ -79,7 +79,7 @@ export async function generateFeeReceipt(data) {
 
     doc.text(
         "M I L E S T O N E",
-        85,
+        80,
         15,
         { align:"center" }
     );
@@ -92,7 +92,7 @@ export async function generateFeeReceipt(data) {
 
     doc.text(
         "A DIGITAL LEARNING CENTRE",
-        85,
+        80,
         22,
         { align:"center" }
     );
@@ -101,7 +101,7 @@ export async function generateFeeReceipt(data) {
 
     doc.text(
         "MONTHLY FEE RECEIPT",
-        85,
+        80,
         29,
         { align:"center" }
     );
@@ -317,7 +317,7 @@ export async function generateFeeReceipt(data) {
     doc.setFontSize(8);
 
     doc.text(
-        "This is a computer generated receipt.",
+        "  .",
         74,
         200,
         { align:"center" }
