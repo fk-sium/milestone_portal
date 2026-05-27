@@ -323,8 +323,6 @@ y += 8;
 
     y += 42;
 
-    }
-
     /* RULES */
 
     doc.setFillColor(248,248,248);
