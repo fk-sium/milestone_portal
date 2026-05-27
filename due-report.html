@@ -18,6 +18,7 @@ background:#f5f7fa;
 
 .card{
 border:none;
+border-radius:16px;
 box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
@@ -33,6 +34,16 @@ cursor:pointer;
 
 .search-item:hover{
 background:#f1f1f1;
+}
+
+.info-box{
+background:#f8f9fa;
+padding:12px;
+border-radius:10px;
+}
+
+.table{
+vertical-align:middle;
 }
 
 </style>
@@ -53,7 +64,7 @@ Due Report
 
 <div class="position-relative mb-4">
 
-<label>
+<label class="mb-2">
 Search Student
 </label>
 
@@ -74,26 +85,54 @@ class="list-group">
 id="studentCard"
 style="display:none;">
 
-<div class="row mb-3">
+<div class="row mb-4">
 
-<div class="col-md-3">
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>ID</strong>
+
 <div id="studentId"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Name</strong>
+
 <div id="studentName"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Class</strong>
+
 <div id="studentClass"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Monthly Fee</strong>
+
 <div id="monthlyFee"></div>
+
+</div>
+
 </div>
 
 </div>
@@ -103,14 +142,19 @@ id="summary"
 class="alert alert-warning">
 </div>
 
-<table class="table table-bordered">
+<div class="table-responsive">
 
-<thead>
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
 
 <tr>
 
 <th>Month</th>
+<th>Paid Amount</th>
+<th>Current Due</th>
 <th>Status</th>
+<th>Payment Date</th>
 
 </tr>
 
@@ -145,23 +189,6 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let students = [];
 
-const monthNames = [
-
-"January",
-"February",
-"March",
-"April",
-"May",
-"June",
-"July",
-"August",
-"September",
-"October",
-"November",
-"December"
-
-];
-
 async function loadStudents(){
 
 const snapshot =
@@ -173,13 +200,17 @@ students = [];
 
 snapshot.forEach(doc => {
 
-students.push(doc.data());
+students.push(
+doc.data()
+);
 
 });
 
 }
 
 await loadStudents();
+
+/* LIVE SEARCH */
 
 document
 .getElementById("searchInput")
@@ -234,8 +265,22 @@ document.createElement("a");
 item.className =
 "list-group-item list-group-item-action search-item";
 
-item.textContent =
-`${student.studentId} - ${student.studentName}`;
+item.innerHTML = `
+
+<strong>
+${student.studentId}
+</strong>
+
+-
+${student.studentName}
+
+<br>
+
+<small>
+${student.guardianMobile || ""}
+</small>
+
+`;
 
 item.onclick = () => {
 
@@ -252,6 +297,8 @@ results.appendChild(item);
 }
 );
 
+/* DUE REPORT */
+
 async function showDueReport(student){
 
 document
@@ -266,6 +313,8 @@ document
 )
 .style.display =
 "block";
+
+/* STUDENT INFO */
 
 document
 .getElementById(
@@ -293,16 +342,20 @@ document
 "monthlyFee"
 )
 .innerText =
-student.monthlyFee;
+student.monthlyFee + " BDT";
+
+/* FEES */
 
 const feeQuery =
 query(
 collection(db,"fees"),
+
 where(
 "studentId",
 "==",
 student.studentId
 )
+
 );
 
 const feeSnapshot =
@@ -310,109 +363,172 @@ await getDocs(
 feeQuery
 );
 
-let paidMonths = [];
+let fees = [];
+
+let totalDue = 0;
+let totalPaid = 0;
 
 feeSnapshot.forEach(doc => {
 
 const fee =
 doc.data();
 
-paidMonths.push(
-`${fee.month}-${fee.year}`
+const paidAmount =
+Number(
+fee.paidAmount ||
+fee.amount ||
+0
 );
+
+const currentDue =
+Number(
+fee.currentDue || 0
+);
+
+totalPaid +=
+paidAmount;
+
+if(currentDue > 0){
+
+totalDue +=
+currentDue;
+
+}
+
+fees.push({
+
+...fee,
+
+displayPaid:
+paidAmount,
+
+displayDue:
+currentDue
 
 });
 
-const admissionDate =
+});
+
+/* SORT */
+
+fees.sort(
+
+(a,b)=>
+
 new Date(
-student.admissionDate
+b.paymentDate
+)
+
+-
+
+new Date(
+a.paymentDate
+)
+
 );
 
-const currentDate =
-new Date();
+/* TABLE */
 
 let html = "";
 
-let dueCount = 0;
-
-for(
-
-let year =
-admissionDate.getFullYear();
-
-year <= currentDate.getFullYear();
-
-year++
-
-){
-
-let startMonth = 0;
-
-let endMonth = 11;
-
-if(
-year ===
-admissionDate.getFullYear()
-){
-
-startMonth =
-admissionDate.getMonth();
-
-}
-
-if(
-year ===
-currentDate.getFullYear()
-){
-
-endMonth =
-currentDate.getMonth();
-
-}
-
-for(
-let month =
-startMonth;
-
-month <= endMonth;
-
-month++
-){
-
-const monthName =
-monthNames[month];
-
-const key =
-`${monthName}-${year}`;
-
-const paid =
-paidMonths.includes(
-key
-);
-
-if(!paid){
-
-dueCount++;
-
-}
+fees.forEach(fee => {
 
 html += `
 
 <tr>
 
 <td>
-${monthName} ${year}
+${fee.month || "-"} ${fee.year || ""}
+</td>
+
+<td>
+
+<span class="badge bg-success">
+
+${fee.displayPaid} BDT
+
+</span>
+
 </td>
 
 <td>
 
 ${
-paid
+fee.displayDue > 0
+
 ?
-'<span class="badge bg-success">PAID</span>'
+
+`<span class="badge bg-danger">
+${fee.displayDue} BDT
+</span>`
+
 :
-'<span class="badge bg-danger">DUE</span>'
+
+`<span class="badge bg-success">
+0 BDT
+</span>`
+
 }
+
+</td>
+
+<td>
+
+${
+fee.displayDue > 0
+
+?
+
+`<span class="badge bg-danger">
+Due
+</span>`
+
+:
+
+`<span class="badge bg-success">
+Paid
+</span>`
+
+}
+
+</td>
+
+<td>
+
+${
+fee.paymentDate
+
+?
+
+new Date(
+fee.paymentDate
+).toLocaleDateString()
+
+:
+
+"-"
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+/* EMPTY */
+
+if(fees.length === 0){
+
+html = `
+
+<tr>
+
+<td colspan="5" class="text-center">
+
+No Fee History Found
 
 </td>
 
@@ -422,20 +538,7 @@ paid
 
 }
 
-}
-
-document
-.getElementById(
-"dueTable"
-)
-.innerHTML =
-html;
-
-const totalDue =
-dueCount *
-Number(
-student.monthlyFee || 0
-);
+/* SUMMARY */
 
 document
 .getElementById(
@@ -444,18 +547,54 @@ document
 .innerHTML =
 
 `
-Total Due Months:
+
+<div class="row">
+
+<div class="col-md-4">
+
+Total Paid:
 <strong>
-${dueCount}
+
+${totalPaid} BDT
+
 </strong>
 
-<br>
+</div>
 
-Total Due Amount:
-<strong>
-${totalDue}
+<div class="col-md-4">
+
+Current Due:
+<strong class="text-danger">
+
+${totalDue} BDT
+
 </strong>
+
+</div>
+
+<div class="col-md-4">
+
+Transactions:
+<strong>
+
+${fees.length}
+
+</strong>
+
+</div>
+
+</div>
+
 `;
+
+/* TABLE */
+
+document
+.getElementById(
+"dueTable"
+)
+.innerHTML =
+html;
 
 }
 
@@ -464,7 +603,6 @@ ${totalDue}
 <script src="js/navbar.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 
 </body>
 
