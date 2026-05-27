@@ -53,7 +53,7 @@ export async function generateAdmissionPDF(student) {
      doc.addImage(
     logo,
     "PNG",
-    20,
+    30,
     5,
     40,
     40
@@ -350,7 +350,7 @@ y += 8;
             y + 15
         );
 
-        y += 20;
+        y += 15;
 
     }
 
