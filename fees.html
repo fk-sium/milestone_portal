@@ -57,7 +57,7 @@ placeholder="Enter Student ID, Name or Mobile Number">
 
 <button
 id="searchBtn"
-class="btn btn-primary">
+class="btn btn-primary w-100">
 
 Search Student
 
@@ -164,6 +164,53 @@ value="2026">
 
 </div>
 
+<div class="row">
+
+<div class="col-md-4 mb-3">
+
+<label>
+Previous Due
+</label>
+
+<input
+type="text"
+id="previousDue"
+class="form-control"
+readonly
+value="0">
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>
+Total Payable
+</label>
+
+<input
+type="text"
+id="totalPayable"
+class="form-control"
+readonly
+value="0">
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>
+Paid Amount
+</label>
+
+<input
+type="number"
+id="paidAmount"
+class="form-control">
+
+</div>
+
+</div>
+
 <button
 id="collectBtn"
 class="btn btn-success">
@@ -180,6 +227,8 @@ Collect Fee
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
 <script type="module">
 
 import { db }
@@ -193,6 +242,11 @@ where,
 addDoc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+generateFeeReceipt
+}
+from "./js/fee-receipt-generator.js";
 
 let currentStudent = null;
 
@@ -280,6 +334,56 @@ document
 .value =
 currentStudent.monthlyFee;
 
+/* PREVIOUS DUE CALCULATION */
+
+const allFeesSnapshot =
+await getDocs(
+query(
+collection(db,"fees"),
+where(
+"studentId",
+"==",
+currentStudent.studentId
+)
+)
+);
+
+let previousDue = 0;
+
+allFeesSnapshot.forEach(doc => {
+
+const fee = doc.data();
+
+previousDue +=
+Number(
+fee.currentDue || 0
+);
+
+});
+
+const monthlyFee =
+Number(
+currentStudent.monthlyFee || 0
+);
+
+const totalPayable =
+monthlyFee + previousDue;
+
+document
+.getElementById("previousDue")
+.value =
+previousDue;
+
+document
+.getElementById("totalPayable")
+.value =
+totalPayable;
+
+document
+.getElementById("paidAmount")
+.value =
+totalPayable;
+
 }
 );
 
@@ -305,24 +409,53 @@ document.getElementById("month").value;
 const year =
 document.getElementById("year").value;
 
+const monthlyFee =
+Number(
+currentStudent.monthlyFee || 0
+);
+
+const previousDue =
+Number(
+document.getElementById("previousDue").value || 0
+);
+
+const totalPayable =
+Number(
+document.getElementById("totalPayable").value || 0
+);
+
+const paidAmount =
+Number(
+document.getElementById("paidAmount").value || 0
+);
+
+const currentDue =
+totalPayable - paidAmount;
+
+/* DUPLICATE CHECK */
+
 const duplicateQuery =
 query(
 collection(db,"fees"),
+
 where(
 "studentId",
 "==",
 currentStudent.studentId
 ),
+
 where(
 "month",
 "==",
 month
 ),
+
 where(
 "year",
 "==",
 year
 )
+
 );
 
 const duplicateSnapshot =
@@ -340,9 +473,18 @@ return;
 
 }
 
+/* RECEIPT NUMBER */
+
+const receiptNo =
+`FR-${Date.now()}`;
+
+/* SAVE TO FIREBASE */
+
 await addDoc(
 collection(db,"fees"),
 {
+
+receiptNo,
 
 studentId:
 currentStudent.studentId,
@@ -353,18 +495,58 @@ currentStudent.studentName,
 studentClass:
 currentStudent.studentClass,
 
+guardianMobile:
+currentStudent.guardianMobile,
+
 month,
 
 year,
 
-amount:
-currentStudent.monthlyFee,
+monthlyFee,
+
+previousDue,
+
+paidAmount,
+
+currentDue,
 
 paymentDate:
 new Date().toISOString()
 
 }
 );
+
+/* GENERATE PDF */
+
+await generateFeeReceipt({
+
+receiptNo,
+
+studentId:
+currentStudent.studentId,
+
+studentName:
+currentStudent.studentName,
+
+studentClass:
+currentStudent.studentClass,
+
+guardianMobile:
+currentStudent.guardianMobile,
+
+month,
+
+year,
+
+monthlyFee,
+
+previousDue,
+
+paidAmount,
+
+currentDue
+
+});
 
 alert(
 "Fee Collected Successfully"
@@ -378,7 +560,6 @@ alert(
 <script src="js/navbar.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 
 </body>
 
