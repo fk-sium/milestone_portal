@@ -18,7 +18,17 @@ background:#f5f7fa;
 
 .card{
 border:none;
+border-radius:16px;
 box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+.big-number{
+font-size:26px;
+font-weight:bold;
+}
+
+.table{
+vertical-align:middle;
 }
 
 </style>
@@ -39,26 +49,45 @@ Global Due List
 
 <div class="row mb-3">
 
-<div class="col-md-4">
+<div class="col-md-4 mb-3">
 
 <div class="alert alert-danger">
 
 Total Due Amount:
 <strong id="grandTotalDue">
-0
+
+0 BDT
+
 </strong>
 
 </div>
 
 </div>
 
-<div class="col-md-4">
+<div class="col-md-4 mb-3">
 
 <div class="alert alert-warning">
 
 Students With Due:
 <strong id="studentDueCount">
+
 0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<div class="alert alert-info">
+
+Total Due Transactions:
+<strong id="dueTransactions">
+
+0
+
 </strong>
 
 </div>
@@ -69,9 +98,9 @@ Students With Due:
 
 <div class="table-responsive">
 
-<table class="table table-bordered table-striped">
+<table class="table table-bordered table-hover table-striped">
 
-<thead>
+<thead class="table-light">
 
 <tr>
 
@@ -80,8 +109,9 @@ Students With Due:
 <th>Mobile</th>
 <th>Class</th>
 <th>Monthly Fee</th>
-<th>Due Months</th>
-<th>Total Due</th>
+<th>Previous Due</th>
+<th>Current Due</th>
+<th>Status</th>
 
 </tr>
 
@@ -112,23 +142,6 @@ getDocs
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const monthNames = [
-
-"January",
-"February",
-"March",
-"April",
-"May",
-"June",
-"July",
-"August",
-"September",
-"October",
-"November",
-"December"
-
-];
-
 async function loadDueList(){
 
 const studentsSnapshot =
@@ -141,6 +154,8 @@ await getDocs(
 collection(db,"fees")
 );
 
+/* ALL FEES */
+
 let allFees = [];
 
 feesSnapshot.forEach(doc => {
@@ -151,115 +166,63 @@ doc.data()
 
 });
 
+/* REPORT */
+
 let report = [];
+
+let grandTotal = 0;
+
+let dueTransactions = 0;
 
 studentsSnapshot.forEach(doc => {
 
 const student =
 doc.data();
 
+/* SKIP DROPPED */
+
 if(
-student.status ===
-"Dropped"
+student.status === "Dropped"
 ){
 return;
 }
 
-let paidMonths = [];
+/* STUDENT FEES */
 
-allFees.forEach(fee => {
+const studentFees =
+allFees.filter(fee =>
 
-if(
 fee.studentId ===
 student.studentId
-){
 
-paidMonths.push(
-`${fee.month}-${fee.year}`
 );
+
+/* TOTAL DUE */
+
+let totalDue = 0;
+
+studentFees.forEach(fee => {
+
+const due =
+Number(
+fee.currentDue || 0
+);
+
+if(due > 0){
+
+totalDue += due;
+
+dueTransactions++;
 
 }
 
 });
 
-const admissionDate =
-new Date(
-student.admissionDate
-);
+/* ONLY DUE STUDENTS */
 
-const currentDate =
-new Date();
+if(totalDue > 0){
 
-let dueCount = 0;
-
-for(
-
-let year =
-admissionDate.getFullYear();
-
-year <=
-currentDate.getFullYear();
-
-year++
-
-){
-
-let startMonth = 0;
-let endMonth = 11;
-
-if(
-year ===
-admissionDate.getFullYear()
-){
-
-startMonth =
-admissionDate.getMonth();
-
-}
-
-if(
-year ===
-currentDate.getFullYear()
-){
-
-endMonth =
-currentDate.getMonth();
-
-}
-
-for(
-let month =
-startMonth;
-month <= endMonth;
-month++
-){
-
-const key =
-`${monthNames[month]}-${year}`;
-
-if(
-!paidMonths.includes(
-key
-)
-){
-
-dueCount++;
-
-}
-
-}
-
-}
-
-const totalDue =
-dueCount *
-Number(
-student.monthlyFee || 0
-);
-
-if(
-dueCount > 0
-){
+grandTotal += totalDue;
 
 report.push({
 
@@ -278,9 +241,22 @@ student.studentClass,
 monthlyFee:
 student.monthlyFee,
 
-dueMonths:
-dueCount,
+previousDue:
+studentFees.length > 0
 
+?
+
+Number(
+studentFees[
+studentFees.length - 1
+].previousDue || 0
+)
+
+:
+
+0,
+
+currentDue:
 totalDue
 
 });
@@ -289,20 +265,19 @@ totalDue
 
 });
 
+/* SORT */
+
 report.sort(
 (a,b)=>
-b.totalDue -
-a.totalDue
+b.currentDue -
+a.currentDue
 );
+
+/* TABLE */
 
 let html = "";
 
-let grandTotal = 0;
-
 report.forEach(student => {
-
-grandTotal +=
-student.totalDue;
 
 html += `
 
@@ -317,7 +292,7 @@ ${student.studentName}
 </td>
 
 <td>
-${student.mobile}
+${student.mobile || "-"}
 </td>
 
 <td>
@@ -325,15 +300,37 @@ ${student.studentClass}
 </td>
 
 <td>
-${student.monthlyFee}
+${student.monthlyFee} BDT
 </td>
 
 <td>
-${student.dueMonths}
+
+<span class="badge bg-warning text-dark">
+
+${student.previousDue} BDT
+
+</span>
+
 </td>
 
 <td>
-${student.totalDue}
+
+<span class="badge bg-danger">
+
+${student.currentDue} BDT
+
+</span>
+
+</td>
+
+<td>
+
+<span class="badge bg-danger">
+
+Due Pending
+
+</span>
+
 </td>
 
 </tr>
@@ -341,6 +338,28 @@ ${student.totalDue}
 `;
 
 });
+
+/* EMPTY */
+
+if(report.length === 0){
+
+html = `
+
+<tr>
+
+<td colspan="8" class="text-center">
+
+No Due Found
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+/* UPDATE UI */
 
 document
 .getElementById(
@@ -354,7 +373,7 @@ document
 "grandTotalDue"
 )
 .innerText =
-grandTotal;
+grandTotal + " BDT";
 
 document
 .getElementById(
@@ -362,6 +381,13 @@ document
 )
 .innerText =
 report.length;
+
+document
+.getElementById(
+"dueTransactions"
+)
+.innerText =
+dueTransactions;
 
 }
 
@@ -372,7 +398,6 @@ loadDueList();
 <script src="js/navbar.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 
 </body>
 
