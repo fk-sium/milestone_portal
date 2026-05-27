@@ -18,12 +18,26 @@ background:#f5f7fa;
 
 .card{
 border:none;
+border-radius:16px;
 box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
 .big-number{
-font-size:28px;
+font-size:30px;
 font-weight:bold;
+margin-top:10px;
+}
+
+.dashboard-card{
+transition:.3s;
+}
+
+.dashboard-card:hover{
+transform:translateY(-3px);
+}
+
+.table{
+vertical-align:middle;
 }
 
 </style>
@@ -42,7 +56,7 @@ Collection Summary Dashboard
 
 <div class="col-md-3 mb-3">
 
-<div class="card">
+<div class="card dashboard-card">
 
 <div class="card-body">
 
@@ -52,7 +66,7 @@ Collection Summary Dashboard
 id="todayCollection"
 class="big-number">
 
-0
+0 BDT
 
 </div>
 
@@ -64,7 +78,7 @@ class="big-number">
 
 <div class="col-md-3 mb-3">
 
-<div class="card">
+<div class="card dashboard-card">
 
 <div class="card-body">
 
@@ -74,7 +88,7 @@ class="big-number">
 id="monthCollection"
 class="big-number">
 
-0
+0 BDT
 
 </div>
 
@@ -86,7 +100,7 @@ class="big-number">
 
 <div class="col-md-3 mb-3">
 
-<div class="card">
+<div class="card dashboard-card">
 
 <div class="card-body">
 
@@ -96,7 +110,7 @@ class="big-number">
 id="totalCollection"
 class="big-number">
 
-0
+0 BDT
 
 </div>
 
@@ -108,7 +122,7 @@ class="big-number">
 
 <div class="col-md-3 mb-3">
 
-<div class="card">
+<div class="card dashboard-card">
 
 <div class="card-body">
 
@@ -147,6 +161,21 @@ Students Paid This Month:
 
 </div>
 
+<div class="col-md-4 mb-3">
+
+<div class="alert alert-danger">
+
+Total Outstanding Due:
+<strong id="totalDue">
+
+0 BDT
+
+</strong>
+
+</div>
+
+</div>
+
 </div>
 
 <div class="card">
@@ -159,16 +188,17 @@ Recent Payments
 
 <div class="table-responsive">
 
-<table class="table table-bordered">
+<table class="table table-bordered table-hover">
 
-<thead>
+<thead class="table-light">
 
 <tr>
 
 <th>Date</th>
 <th>Student</th>
 <th>Month</th>
-<th>Amount</th>
+<th>Paid Amount</th>
+<th>Status</th>
 
 </tr>
 
@@ -209,6 +239,7 @@ collection(db,"fees")
 let todayTotal = 0;
 let monthTotal = 0;
 let grandTotal = 0;
+let totalDue = 0;
 
 let paidStudents =
 new Set();
@@ -223,19 +254,44 @@ snapshot.forEach(doc => {
 const fee =
 doc.data();
 
+/* OLD + NEW SUPPORT */
+
 const amount =
 Number(
-fee.paidAmount || 0
+fee.paidAmount ||
+fee.amount ||
+0
+);
+
+const due =
+Number(
+fee.currentDue || 0
 );
 
 grandTotal += amount;
+
+if(due > 0){
+
+totalDue += due;
+
+}
 
 const paymentDate =
 new Date(
 fee.paymentDate
 );
 
-transactions.push(fee);
+transactions.push({
+
+...fee,
+
+displayAmount:
+amount,
+
+displayDue:
+due
+
+});
 
 if(
 
@@ -283,6 +339,8 @@ fee.studentId
 
 });
 
+/* SORT */
+
 transactions.sort(
 
 (a,b)=>
@@ -298,6 +356,8 @@ a.paymentDate
 )
 
 );
+
+/* TABLE */
 
 let html = "";
 
@@ -320,11 +380,32 @@ ${fee.studentName}
 </td>
 
 <td>
-${fee.month}
+${fee.month} ${fee.year || ""}
 </td>
 
 <td>
-${fee.amount}
+${fee.displayAmount} BDT
+</td>
+
+<td>
+
+${
+fee.displayDue > 0
+
+?
+
+`<span class="badge bg-danger">
+Due: ${fee.displayDue} BDT
+</span>`
+
+:
+
+`<span class="badge bg-success">
+Paid
+</span>`
+
+}
+
 </td>
 
 </tr>
@@ -333,26 +414,28 @@ ${fee.amount}
 
 });
 
+/* UPDATE UI */
+
 document
 .getElementById(
 "todayCollection"
 )
 .innerText =
-todayTotal;
+todayTotal + " BDT";
 
 document
 .getElementById(
 "monthCollection"
 )
 .innerText =
-monthTotal;
+monthTotal + " BDT";
 
 document
 .getElementById(
 "totalCollection"
 )
 .innerText =
-grandTotal;
+grandTotal + " BDT";
 
 document
 .getElementById(
@@ -367,6 +450,13 @@ document
 )
 .innerText =
 paidStudents.size;
+
+document
+.getElementById(
+"totalDue"
+)
+.innerText =
+totalDue + " BDT";
 
 document
 .getElementById(
