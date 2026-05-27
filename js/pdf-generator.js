@@ -321,36 +321,7 @@ y += 8;
         y + 26
     );
 
-    y += 35;
-
-    /* REMARKS */
-
-    if(student.remarks){
-
-        doc.rect(
-            15,
-            y,
-            180,
-            20
-        );
-
-        doc.setFontSize(11);
-
-        doc.text(
-            "Remarks",
-            20,
-            y + 7
-        );
-
-        doc.setFontSize(9);
-
-        doc.text(
-            student.remarks,
-            20,
-            y + 15
-        );
-
-        y += 12;
+    y += 38;
 
     }
 
