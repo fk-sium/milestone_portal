@@ -13,26 +13,37 @@
 <style>
 
 body{
-    background:#f5f7fa;
+background:#f5f7fa;
 }
 
 .card{
-    border:none;
-    box-shadow:0 0 15px rgba(0,0,0,.08);
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
 #searchResults{
-    position:absolute;
-    width:100%;
-    z-index:1000;
+position:absolute;
+width:100%;
+z-index:1000;
 }
 
 .search-item{
-    cursor:pointer;
+cursor:pointer;
 }
 
 .search-item:hover{
-    background:#f1f1f1;
+background:#f1f1f1;
+}
+
+.info-box{
+background:#f8f9fa;
+padding:12px;
+border-radius:10px;
+}
+
+.table{
+vertical-align:middle;
 }
 
 </style>
@@ -74,26 +85,54 @@ class="list-group">
 id="studentCard"
 style="display:none;">
 
-<div class="row mb-3">
+<div class="row mb-4">
 
-<div class="col-md-3">
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>ID</strong>
+
 <div id="studentId"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Name</strong>
+
 <div id="studentName"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Class</strong>
+
 <div id="studentClass"></div>
+
 </div>
 
-<div class="col-md-3">
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
 <strong>Monthly Fee</strong>
+
 <div id="monthlyFee"></div>
+
+</div>
+
 </div>
 
 </div>
@@ -103,15 +142,19 @@ id="summary"
 class="alert alert-success">
 </div>
 
-<table class="table table-bordered">
+<div class="table-responsive">
 
-<thead>
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
 
 <tr>
 
+<th>Receipt No</th>
 <th>Month</th>
-<th>Year</th>
-<th>Amount</th>
+<th>Paid Amount</th>
+<th>Current Due</th>
+<th>Status</th>
 <th>Payment Date</th>
 
 </tr>
@@ -147,24 +190,30 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let students = [];
 
+/* LOAD STUDENTS */
+
 async function loadStudents(){
 
-    const snapshot =
-    await getDocs(
-        collection(db,"students")
-    );
+const snapshot =
+await getDocs(
+collection(db,"students")
+);
 
-    students = [];
+students = [];
 
-    snapshot.forEach(doc => {
+snapshot.forEach(doc => {
 
-        students.push(doc.data());
+students.push(
+doc.data()
+);
 
-    });
+});
 
 }
 
 await loadStudents();
+
+/* LIVE SEARCH */
 
 const searchInput =
 document.getElementById("searchInput");
@@ -173,168 +222,389 @@ searchInput.addEventListener(
 "input",
 function(){
 
-    const value =
-    this.value
-    .toLowerCase()
-    .trim();
+const value =
+this.value
+.toLowerCase()
+.trim();
 
-    const results =
-    document.getElementById(
-        "searchResults"
-    );
+const results =
+document.getElementById(
+"searchResults"
+);
 
-    results.innerHTML = "";
+results.innerHTML = "";
 
-    if(value.length < 1){
-        return;
-    }
+if(value.length < 1){
+return;
+}
 
-    const matches =
-    students.filter(student =>
+const matches =
+students.filter(student =>
 
-        (student.studentName || "")
-        .toLowerCase()
-        .includes(value)
+(student.studentName || "")
+.toLowerCase()
+.includes(value)
 
-        ||
+||
 
-        (student.studentId || "")
-        .toLowerCase()
-        .includes(value)
+(student.studentId || "")
+.toLowerCase()
+.includes(value)
 
-        ||
+||
 
-        (student.guardianMobile || "")
-        .toLowerCase()
-        .includes(value)
+(student.guardianMobile || "")
+.toLowerCase()
+.includes(value)
 
-    ).slice(0,10);
+).slice(0,10);
 
-    matches.forEach(student => {
+matches.forEach(student => {
 
-        const item =
-        document.createElement("a");
+const item =
+document.createElement("a");
 
-        item.className =
-        "list-group-item list-group-item-action search-item";
+item.className =
+"list-group-item list-group-item-action search-item";
 
-        item.textContent =
-        `${student.studentId} - ${student.studentName}`;
+item.innerHTML = `
 
-        item.onclick = () => {
-            selectStudent(student.studentId);
-        };
+<strong>
+${student.studentId}
+</strong>
 
-        results.appendChild(item);
+-
+${student.studentName}
 
-    });
+<br>
+
+<small>
+${student.guardianMobile || ""}
+</small>
+
+`;
+
+item.onclick = () => {
+
+selectStudent(
+student.studentId
+);
+
+};
+
+results.appendChild(item);
+
+});
 
 }
 );
 
+/* SELECT STUDENT */
+
 async function selectStudent(studentId){
 
-    document
-    .getElementById("searchResults")
-    .innerHTML = "";
+document
+.getElementById("searchResults")
+.innerHTML = "";
 
-    const student =
-    students.find(
-        s => s.studentId === studentId
-    );
+const student =
+students.find(
+s => s.studentId === studentId
+);
 
-    if(!student){
-        return;
-    }
+if(!student){
+return;
+}
 
-    document
-    .getElementById("studentCard")
-    .style.display =
-    "block";
+/* SHOW CARD */
 
-    document
-    .getElementById("studentId")
-    .innerText =
-    student.studentId || "";
+document
+.getElementById("studentCard")
+.style.display =
+"block";
 
-    document
-    .getElementById("studentName")
-    .innerText =
-    student.studentName || "";
+/* STUDENT INFO */
 
-    document
-    .getElementById("studentClass")
-    .innerText =
-    student.studentClass || "";
+document
+.getElementById("studentId")
+.innerText =
+student.studentId || "";
 
-    document
-    .getElementById("monthlyFee")
-    .innerText =
-    student.monthlyFee || "";
+document
+.getElementById("studentName")
+.innerText =
+student.studentName || "";
 
-    const feeQuery =
-    query(
-        collection(db,"fees"),
-        where(
-            "studentId",
-            "==",
-            student.studentId
-        )
-    );
+document
+.getElementById("studentClass")
+.innerText =
+student.studentClass || "";
 
-    const feeSnapshot =
-    await getDocs(
-        feeQuery
-    );
+document
+.getElementById("monthlyFee")
+.innerText =
+(student.monthlyFee || 0)
++ " BDT";
 
-    let totalPaid = 0;
+/* FEES */
 
-    let html = "";
+const feeQuery =
+query(
+collection(db,"fees"),
 
-    feeSnapshot.forEach(doc => {
+where(
+"studentId",
+"==",
+student.studentId
+)
 
-        const fee =
-        doc.data();
+);
 
-        totalPaid +=
-        Number(
-            fee.amount || 0
-        );
+const feeSnapshot =
+await getDocs(
+feeQuery
+);
 
-        html += `
-        <tr>
+let totalPaid = 0;
+let totalDue = 0;
 
-        <td>${fee.month}</td>
+let fees = [];
 
-        <td>${fee.year}</td>
+feeSnapshot.forEach(doc => {
 
-        <td>${fee.amount}</td>
+const fee =
+doc.data();
 
-        <td>
-        ${new Date(
-            fee.paymentDate
-        ).toLocaleDateString()}
-        </td>
+/* OLD + NEW SUPPORT */
 
-        </tr>
-        `;
+const paidAmount =
+Number(
+fee.paidAmount ||
+fee.amount ||
+0
+);
 
-    });
+const currentDue =
+Number(
+fee.currentDue || 0
+);
 
-    document
-    .getElementById("feeTable")
-    .innerHTML =
-    html;
+totalPaid +=
+paidAmount;
 
-    document
-    .getElementById("summary")
-    .innerHTML =
-    `
-    Total Paid:
-    <strong>
-    ${totalPaid}
-    </strong>
-    `;
+if(currentDue > 0){
+
+totalDue +=
+currentDue;
+
+}
+
+fees.push({
+
+...fee,
+
+displayPaid:
+paidAmount,
+
+displayDue:
+currentDue
+
+});
+
+});
+
+/* SORT */
+
+fees.sort(
+
+(a,b)=>
+
+new Date(
+b.paymentDate
+)
+
+-
+
+new Date(
+a.paymentDate
+)
+
+);
+
+/* TABLE */
+
+let html = "";
+
+fees.forEach(fee => {
+
+html += `
+
+<tr>
+
+<td>
+
+${fee.receiptNo || "-"}
+
+</td>
+
+<td>
+
+${fee.month || "-"} ${fee.year || ""}
+
+</td>
+
+<td>
+
+<span class="badge bg-success">
+
+${fee.displayPaid} BDT
+
+</span>
+
+</td>
+
+<td>
+
+${
+fee.displayDue > 0
+
+?
+
+`<span class="badge bg-danger">
+${fee.displayDue} BDT
+</span>`
+
+:
+
+`<span class="badge bg-success">
+0 BDT
+</span>`
+
+}
+
+</td>
+
+<td>
+
+${
+fee.displayDue > 0
+
+?
+
+`<span class="badge bg-danger">
+Due
+</span>`
+
+:
+
+`<span class="badge bg-success">
+Paid
+</span>`
+
+}
+
+</td>
+
+<td>
+
+${
+fee.paymentDate
+
+?
+
+new Date(
+fee.paymentDate
+).toLocaleDateString()
+
+:
+
+"-"
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+/* EMPTY */
+
+if(fees.length === 0){
+
+html = `
+
+<tr>
+
+<td colspan="6" class="text-center">
+
+No Fee History Found
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+/* SUMMARY */
+
+document
+.getElementById(
+"summary"
+)
+.innerHTML =
+
+`
+
+<div class="row">
+
+<div class="col-md-4">
+
+Total Paid:
+<strong>
+
+${totalPaid} BDT
+
+</strong>
+
+</div>
+
+<div class="col-md-4">
+
+Current Due:
+<strong class="text-danger">
+
+${totalDue} BDT
+
+</strong>
+
+</div>
+
+<div class="col-md-4">
+
+Transactions:
+<strong>
+
+${fees.length}
+
+</strong>
+
+</div>
+
+</div>
+
+`;
+
+/* TABLE */
+
+document
+.getElementById("feeTable")
+.innerHTML =
+html;
 
 }
 
@@ -343,7 +613,6 @@ async function selectStudent(studentId){
 <script src="js/navbar.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 
 </body>
 
