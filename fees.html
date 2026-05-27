@@ -18,6 +18,7 @@ background:#f5f7fa;
 
 .card{
 border:none;
+border-radius:16px;
 box-shadow:0 0 15px rgba(0,0,0,.08);
 }
 
@@ -250,6 +251,8 @@ from "./js/fee-receipt-generator.js";
 
 let currentStudent = null;
 
+/* SEARCH STUDENT */
+
 document
 .getElementById("searchBtn")
 .addEventListener(
@@ -334,30 +337,41 @@ document
 .value =
 currentStudent.monthlyFee;
 
-/* PREVIOUS DUE CALCULATION */
+/* LOAD PREVIOUS DUE */
 
 const allFeesSnapshot =
 await getDocs(
 query(
 collection(db,"fees"),
+
 where(
 "studentId",
 "==",
 currentStudent.studentId
 )
+
 )
 );
 
 let previousDue = 0;
 
+/* ONLY KEEP LATEST ACTIVE DUE */
+
 allFeesSnapshot.forEach(doc => {
 
-const fee = doc.data();
+const fee =
+doc.data();
 
-previousDue +=
+const due =
 Number(
 fee.currentDue || 0
 );
+
+if(due > 0){
+
+previousDue = due;
+
+}
 
 });
 
@@ -386,6 +400,8 @@ totalPayable;
 
 }
 );
+
+/* COLLECT FEE */
 
 document
 .getElementById("collectBtn")
@@ -429,8 +445,18 @@ Number(
 document.getElementById("paidAmount").value || 0
 );
 
-const currentDue =
+/* FIXED DUE LOGIC */
+
+let currentDue =
 totalPayable - paidAmount;
+
+/* NEGATIVE PROTECTION */
+
+if(currentDue < 0){
+
+currentDue = 0;
+
+}
 
 /* DUPLICATE CHECK */
 
@@ -478,7 +504,7 @@ return;
 const receiptNo =
 `FR-${Date.now()}`;
 
-/* SAVE TO FIREBASE */
+/* SAVE */
 
 await addDoc(
 collection(db,"fees"),
@@ -516,7 +542,7 @@ new Date().toISOString()
 }
 );
 
-/* GENERATE PDF */
+/* PDF */
 
 await generateFeeReceipt({
 
@@ -551,6 +577,10 @@ currentDue
 alert(
 "Fee Collected Successfully"
 );
+
+/* AUTO REFRESH */
+
+window.location.reload();
 
 }
 );
