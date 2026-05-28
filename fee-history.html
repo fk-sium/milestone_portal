@@ -213,7 +213,7 @@ doc.data()
 
 await loadStudents();
 
-/* LIVE SEARCH */
+/* SEARCH */
 
 const searchInput =
 document.getElementById("searchInput");
@@ -316,8 +316,6 @@ if(!student){
 return;
 }
 
-/* SHOW CARD */
-
 document
 .getElementById("studentCard")
 .style.display =
@@ -366,7 +364,6 @@ feeQuery
 );
 
 let totalPaid = 0;
-let totalDue = 0;
 
 let fees = [];
 
@@ -375,13 +372,9 @@ feeSnapshot.forEach(doc => {
 const fee =
 doc.data();
 
-/* OLD + NEW SUPPORT */
-
 const paidAmount =
 Number(
-fee.paidAmount ||
-fee.amount ||
-0
+fee.paidAmount || 0
 );
 
 const currentDue =
@@ -389,15 +382,7 @@ Number(
 fee.currentDue || 0
 );
 
-totalPaid +=
-paidAmount;
-
-if(currentDue > 0){
-
-totalDue +=
-currentDue;
-
-}
+totalPaid += paidAmount;
 
 fees.push({
 
@@ -413,23 +398,30 @@ currentDue
 
 });
 
-/* SORT */
+/* SORT LATEST */
 
 fees.sort(
 
 (a,b)=>
 
-new Date(
-b.paymentDate
-)
-
+new Date(b.paymentDate)
 -
-
-new Date(
-a.paymentDate
-)
+new Date(a.paymentDate)
 
 );
+
+/* ONLY LATEST ACTIVE DUE */
+
+let latestDue = 0;
+
+if(fees.length > 0){
+
+latestDue =
+Number(
+fees[0].displayDue || 0
+);
+
+}
 
 /* TABLE */
 
@@ -578,7 +570,7 @@ ${totalPaid} BDT
 Current Due:
 <strong class="text-danger">
 
-${totalDue} BDT
+${latestDue} BDT
 
 </strong>
 
@@ -598,8 +590,6 @@ ${fees.length}
 </div>
 
 `;
-
-/* TABLE */
 
 document
 .getElementById("feeTable")
