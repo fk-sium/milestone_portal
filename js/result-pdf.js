@@ -466,30 +466,44 @@ y += 7;
 
 doc.setFontSize(10);
 
+doc.line(25, y, 75, y);
+
 doc.text(
-"Prepared By",
-40,
-y
+"Checked By",
+35,
+y + 6
 );
 
 doc.text(
-"Approved By",
+"Guardian Signature",
+25,
+y + 12
+);
+
+doc.line(130, y, 180, y);
+
+doc.text(
+"Authorized By",
 142,
-y
+y + 6
 );
 
-y += 6;
-
 doc.text(
-"Office Admin",
-38,
-y
+"Nurul Abshar (Sabik)",
+132,
+y + 12
 );
 
 doc.text(
 "Founder & CEO",
-138,
-y
+142,
+y + 18
+);
+
+doc.text(
+"Milestone A Digital Learning Centre",
+118,
+y + 24
 );
 
 /* FOOTER */
