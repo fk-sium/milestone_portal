@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Result History</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+#searchResults{
+position:absolute;
+width:100%;
+z-index:1000;
+}
+
+.search-item{
+cursor:pointer;
+}
+
+.search-item:hover{
+background:#f1f1f1;
+}
+
+.info-box{
+background:#f8f9fa;
+padding:12px;
+border-radius:10px;
+}
+
+.table{
+vertical-align:middle;
+}
+
+.big-number{
+font-size:22px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<div class="card">
+
+<div class="card-body">
+
+<h2 class="mb-4">
+Result History
+</h2>
+
+<!-- SEARCH -->
+
+<div class="position-relative mb-4">
+
+<label class="mb-2">
+Search Student
+</label>
+
+<input
+type="text"
+id="searchInput"
+class="form-control"
+placeholder="Student ID, Name or Mobile Number">
+
+<div
+id="searchResults"
+class="list-group">
+</div>
+
+</div>
+
+<!-- STUDENT CARD -->
+
+<div
+id="studentCard"
+style="display:none;">
+
+<div class="row mb-4">
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
+<strong>ID</strong>
+
+<div id="studentId"></div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
+<strong>Name</strong>
+
+<div id="studentName"></div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
+<strong>Class</strong>
+
+<div id="studentClass"></div>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="info-box">
+
+<strong>Total Exams</strong>
+
+<div id="totalExams"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SUMMARY -->
+
+<div class="row mb-4">
+
+<div class="col-md-4 mb-3">
+
+<div class="alert alert-primary">
+
+Average GPA:
+<strong id="averageGpa">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<div class="alert alert-success">
+
+Passed Exams:
+<strong id="passedExams">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<div class="alert alert-danger">
+
+Failed Exams:
+<strong id="failedExams">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
+
+<tr>
+
+<th>Exam</th>
+<th>Subject</th>
+<th>Marks</th>
+<th>Grade</th>
+<th>GPA</th>
+<th>Status</th>
+<th>Date</th>
+
+</tr>
+
+</thead>
+
+<tbody id="resultTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+getDocs,
+query,
+where
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let students = [];
+
+/* LOAD STUDENTS */
+
+async function loadStudents(){
+
+const snapshot =
+await getDocs(
+collection(db,"students")
+);
+
+students = [];
+
+snapshot.forEach(doc => {
+
+students.push(
+doc.data()
+);
+
+});
+
+}
+
+await loadStudents();
+
+/* SEARCH */
+
+document
+.getElementById("searchInput")
+.addEventListener(
+"input",
+function(){
+
+const value =
+this.value
+.toLowerCase()
+.trim();
+
+const results =
+document.getElementById(
+"searchResults"
+);
+
+results.innerHTML = "";
+
+if(value.length < 1){
+return;
+}
+
+const matches =
+students.filter(student =>
+
+(student.studentName || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(student.studentId || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(student.guardianMobile || "")
+.toLowerCase()
+.includes(value)
+
+).slice(0,10);
+
+matches.forEach(student => {
+
+const item =
+document.createElement("a");
+
+item.className =
+"list-group-item list-group-item-action search-item";
+
+item.innerHTML = `
+
+<strong>
+${student.studentId}
+</strong>
+
+-
+${student.studentName}
+
+<br>
+
+<small>
+${student.guardianMobile || ""}
+</small>
+
+`;
+
+item.onclick = () => {
+
+loadResultHistory(student);
+
+};
+
+results.appendChild(item);
+
+});
+
+}
+);
+
+/* LOAD RESULT HISTORY */
+
+async function loadResultHistory(student){
+
+document
+.getElementById(
+"searchResults"
+)
+.innerHTML = "";
+
+document
+.getElementById(
+"studentCard"
+)
+.style.display =
+"block";
+
+/* INFO */
+
+document
+.getElementById(
+"studentId"
+)
+.innerText =
+student.studentId;
+
+document
+.getElementById(
+"studentName"
+)
+.innerText =
+student.studentName;
+
+document
+.getElementById(
+"studentClass"
+)
+.innerText =
+student.studentClass;
+
+/* RESULTS */
+
+const resultQuery =
+query(
+collection(db,"results"),
+
+where(
+"studentId",
+"==",
+student.studentId
+)
+
+);
+
+const resultSnapshot =
+await getDocs(
+resultQuery
+);
+
+let results = [];
+
+let totalGpa = 0;
+let passed = 0;
+let failed = 0;
+
+resultSnapshot.forEach(doc => {
+
+const result =
+doc.data();
+
+results.push(result);
+
+totalGpa +=
+Number(
+result.gpa || 0
+);
+
+if(result.status === "Pass"){
+
+passed++;
+
+}
+else{
+
+failed++;
+
+}
+
+});
+
+/* SORT */
+
+results.sort(
+
+(a,b)=>
+
+new Date(
+b.createdAt
+)
+
+-
+
+new Date(
+a.createdAt
+)
+
+);
+
+/* AVERAGE GPA */
+
+let averageGpa = 0;
+
+if(results.length > 0){
+
+averageGpa =
+(
+totalGpa /
+results.length
+)
+.toFixed(2);
+
+}
+
+/* TABLE */
+
+let html = "";
+
+results.forEach(result => {
+
+html += `
+
+<tr>
+
+<td>
+${result.examName}
+</td>
+
+<td>
+${result.subject}
+</td>
+
+<td>
+
+${result.obtainedMarks}
+/
+${result.fullMarks}
+
+</td>
+
+<td>
+
+<span class="badge bg-primary">
+
+${result.grade}
+
+</span>
+
+</td>
+
+<td>
+
+${result.gpa}
+
+</td>
+
+<td>
+
+${
+result.status === "Pass"
+
+?
+
+`<span class="badge bg-success">
+Pass
+</span>`
+
+:
+
+`<span class="badge bg-danger">
+Fail
+</span>`
+
+}
+
+</td>
+
+<td>
+
+${
+result.createdAt
+
+?
+
+new Date(
+result.createdAt
+).toLocaleDateString()
+
+:
+
+"-"
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+/* EMPTY */
+
+if(results.length === 0){
+
+html = `
+
+<tr>
+
+<td colspan="7" class="text-center">
+
+No Result Found
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+/* UPDATE */
+
+document
+.getElementById(
+"totalExams"
+)
+.innerText =
+results.length;
+
+document
+.getElementById(
+"averageGpa"
+)
+.innerText =
+averageGpa;
+
+document
+.getElementById(
+"passedExams"
+)
+.innerText =
+passed;
+
+document
+.getElementById(
+"failedExams"
+)
+.innerText =
+failed;
+
+document
+.getElementById(
+"resultTable"
+)
+.innerHTML =
+html;
+
+}
+
+</script>
+
+<script src="js/navbar.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
