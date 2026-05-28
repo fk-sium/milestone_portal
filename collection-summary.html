@@ -165,7 +165,7 @@ Students Paid This Month:
 
 <div class="alert alert-danger">
 
-Total Outstanding Due:
+Active Outstanding Due:
 <strong id="totalDue">
 
 0 BDT
@@ -239,7 +239,6 @@ collection(db,"fees")
 let todayTotal = 0;
 let monthTotal = 0;
 let grandTotal = 0;
-let totalDue = 0;
 
 let paidStudents =
 new Set();
@@ -249,32 +248,26 @@ let transactions = [];
 const today =
 new Date();
 
+/* LATEST DUE TRACKER */
+
+let latestStudentDue = {};
+
 snapshot.forEach(doc => {
 
 const fee =
 doc.data();
 
-/* OLD + NEW SUPPORT */
-
 const amount =
 Number(
-fee.paidAmount ||
-fee.amount ||
-0
+fee.paidAmount || 0
 );
 
-const due =
+const currentDue =
 Number(
 fee.currentDue || 0
 );
 
 grandTotal += amount;
-
-if(due > 0){
-
-totalDue += due;
-
-}
 
 const paymentDate =
 new Date(
@@ -289,9 +282,11 @@ displayAmount:
 amount,
 
 displayDue:
-due
+currentDue
 
 });
+
+/* TODAY */
 
 if(
 
@@ -308,6 +303,8 @@ today
 todayTotal += amount;
 
 }
+
+/* THIS MONTH */
 
 if(
 
@@ -334,6 +331,50 @@ monthTotal += amount;
 paidStudents.add(
 fee.studentId
 );
+
+}
+
+/* KEEP ONLY LATEST TRANSACTION */
+
+const studentId =
+fee.studentId;
+
+if(
+!latestStudentDue[studentId]
+||
+new Date(fee.paymentDate)
+>
+new Date(
+latestStudentDue[studentId].paymentDate
+)
+){
+
+latestStudentDue[studentId] = {
+
+due:
+currentDue,
+
+paymentDate:
+fee.paymentDate
+
+};
+
+}
+
+});
+
+/* ACTIVE DUE ONLY */
+
+let totalDue = 0;
+
+Object.values(
+latestStudentDue
+)
+.forEach(item => {
+
+if(item.due > 0){
+
+totalDue += item.due;
 
 }
 
