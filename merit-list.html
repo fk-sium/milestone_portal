@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Merit List</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+.big-number{
+font-size:24px;
+font-weight:bold;
+}
+
+.table{
+vertical-align:middle;
+}
+
+.topper-card{
+background:linear-gradient(135deg,#0b1f4d,#163d8f);
+color:white;
+border-radius:16px;
+padding:20px;
+}
+
+.position-badge{
+font-size:15px;
+padding:8px 14px;
+border-radius:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<h2 class="mb-4">
+Merit Position System
+</h2>
+
+<div class="card mb-4">
+
+<div class="card-body">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Select Exam
+</label>
+
+<select
+id="examSelect"
+class="form-control">
+
+<option value="">
+Select Exam
+</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Select Class
+</label>
+
+<select
+id="classSelect"
+class="form-control">
+
+<option value="">
+All Classes
+</option>
+
+<option value="07">
+Class 7
+</option>
+
+<option value="08">
+Class 8
+</option>
+
+<option value="09">
+Class 9
+</option>
+
+<option value="10">
+Class 10
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button
+id="loadBtn"
+class="btn btn-primary">
+
+Generate Merit List
+
+</button>
+
+</div>
+
+</div>
+
+<!-- TOPPER -->
+
+<div
+id="topperSection"
+style="display:none;">
+
+<div class="topper-card mb-4">
+
+<h4 class="mb-3">
+🏆 Overall Topper
+</h4>
+
+<div class="row">
+
+<div class="col-md-3">
+
+<div>
+<strong>Name</strong>
+</div>
+
+<div id="topperName" class="big-number">
+
+-
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div>
+<strong>Class</strong>
+</div>
+
+<div id="topperClass" class="big-number">
+
+-
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div>
+<strong>Average GPA</strong>
+</div>
+
+<div id="topperGpa" class="big-number">
+
+-
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div>
+<strong>Total Marks</strong>
+</div>
+
+<div id="topperMarks" class="big-number">
+
+-
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+
+<div class="card">
+
+<div class="card-body">
+
+<h4 class="mb-3">
+Class Merit Ranking
+</h4>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
+
+<tr>
+
+<th>Position</th>
+<th>Student ID</th>
+<th>Name</th>
+<th>Class</th>
+<th>Total Subjects</th>
+<th>Total Marks</th>
+<th>Average GPA</th>
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="meritTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let results = [];
+
+/* LOAD RESULTS */
+
+async function loadResults(){
+
+const snapshot =
+await getDocs(
+collection(db,"results")
+);
+
+results = [];
+
+snapshot.forEach(doc => {
+
+results.push(
+doc.data()
+);
+
+});
+
+/* LOAD EXAMS */
+
+let examSet =
+new Set();
+
+results.forEach(result => {
+
+examSet.add(
+result.examName
+);
+
+});
+
+const examSelect =
+document.getElementById(
+"examSelect"
+);
+
+examSet.forEach(exam => {
+
+examSelect.innerHTML += `
+
+<option value="${exam}">
+
+${exam}
+
+</option>
+
+`;
+
+});
+
+}
+
+await loadResults();
+
+/* GENERATE MERIT */
+
+document
+.getElementById("loadBtn")
+.addEventListener(
+"click",
+function(){
+
+const examName =
+document
+.getElementById("examSelect")
+.value;
+
+const selectedClass =
+document
+.getElementById("classSelect")
+.value;
+
+if(!examName){
+
+alert(
+"Select Exam"
+);
+
+return;
+
+}
+
+/* FILTER */
+
+let filteredResults =
+results.filter(result =>
+
+result.examName ===
+examName
+
+);
+
+if(selectedClass){
+
+filteredResults =
+filteredResults.filter(result =>
+
+result.studentClass ===
+selectedClass
+
+);
+
+}
+
+/* GROUP BY STUDENT */
+
+let grouped = {};
+
+filteredResults.forEach(result => {
+
+if(
+!grouped[
+result.studentId
+]
+){
+
+grouped[
+result.studentId
+] = {
+
+studentId:
+result.studentId,
+
+studentName:
+result.studentName,
+
+studentClass:
+result.studentClass,
+
+totalMarks:0,
+
+totalGpa:0,
+
+subjects:0,
+
+failed:0
+
+};
+
+}
+
+grouped[
+result.studentId
+].totalMarks +=
+Number(
+result.obtainedMarks || 0
+);
+
+grouped[
+result.studentId
+].totalGpa +=
+Number(
+result.gpa || 0
+);
+
+grouped[
+result.studentId
+].subjects++;
+
+if(
+result.status === "Fail"
+){
+
+grouped[
+result.studentId
+].failed++;
+
+}
+
+});
+
+/* CONVERT */
+
+let meritList =
+Object.values(grouped);
+
+/* GPA */
+
+meritList.forEach(student => {
+
+student.averageGpa =
+(
+student.totalGpa /
+student.subjects
+).toFixed(2);
+
+});
+
+/* SORT */
+
+meritList.sort((a,b) => {
+
+if(
+b.averageGpa !==
+a.averageGpa
+){
+
+return (
+b.averageGpa -
+a.averageGpa
+);
+
+}
+
+return (
+b.totalMarks -
+a.totalMarks
+);
+
+});
+
+/* TOPPER */
+
+if(meritList.length > 0){
+
+const topper =
+meritList[0];
+
+document
+.getElementById(
+"topperSection"
+)
+.style.display =
+"block";
+
+document
+.getElementById(
+"topperName"
+)
+.innerText =
+topper.studentName;
+
+document
+.getElementById(
+"topperClass"
+)
+.innerText =
+topper.studentClass;
+
+document
+.getElementById(
+"topperGpa"
+)
+.innerText =
+topper.averageGpa;
+
+document
+.getElementById(
+"topperMarks"
+)
+.innerText =
+topper.totalMarks;
+
+}
+
+/* TABLE */
+
+let html = "";
+
+meritList.forEach((student,index) => {
+
+html += `
+
+<tr>
+
+<td>
+
+${
+index === 0
+
+?
+
+'<span class="badge bg-warning text-dark position-badge">1st</span>'
+
+:
+
+index === 1
+
+?
+
+'<span class="badge bg-secondary position-badge">2nd</span>'
+
+:
+
+index === 2
+
+?
+
+'<span class="badge bg-danger position-badge">3rd</span>'
+
+:
+
+`<span class="badge bg-dark position-badge">
+${index + 1}th
+</span>`
+
+}
+
+</td>
+
+<td>
+${student.studentId}
+</td>
+
+<td>
+${student.studentName}
+</td>
+
+<td>
+${student.studentClass}
+</td>
+
+<td>
+${student.subjects}
+</td>
+
+<td>
+${student.totalMarks}
+</td>
+
+<td>
+
+<span class="badge bg-primary">
+
+${student.averageGpa}
+
+</span>
+
+</td>
+
+<td>
+
+${
+student.failed > 0
+
+?
+
+'<span class="badge bg-danger">Fail</span>'
+
+:
+
+'<span class="badge bg-success">Pass</span>'
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+/* EMPTY */
+
+if(meritList.length === 0){
+
+html = `
+
+<tr>
+
+<td colspan="8" class="text-center">
+
+No Result Found
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+/* UPDATE */
+
+document
+.getElementById(
+"meritTable"
+)
+.innerHTML =
+html;
+
+}
+);
+
+</script>
+
+<script src="js/navbar.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
