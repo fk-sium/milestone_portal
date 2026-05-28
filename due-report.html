@@ -189,6 +189,8 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let students = [];
 
+/* LOAD STUDENTS */
+
 async function loadStudents(){
 
 const snapshot =
@@ -365,7 +367,6 @@ feeQuery
 
 let fees = [];
 
-let totalDue = 0;
 let totalPaid = 0;
 
 feeSnapshot.forEach(doc => {
@@ -388,13 +389,6 @@ fee.currentDue || 0
 totalPaid +=
 paidAmount;
 
-if(currentDue > 0){
-
-totalDue +=
-currentDue;
-
-}
-
 fees.push({
 
 ...fee,
@@ -409,7 +403,7 @@ currentDue
 
 });
 
-/* SORT */
+/* SORT LATEST */
 
 fees.sort(
 
@@ -426,6 +420,19 @@ a.paymentDate
 )
 
 );
+
+/* ONLY LATEST ACTIVE DUE */
+
+let latestDue = 0;
+
+if(fees.length > 0){
+
+latestDue =
+Number(
+fees[0].displayDue || 0
+);
+
+}
 
 /* TABLE */
 
@@ -566,7 +573,7 @@ ${totalPaid} BDT
 Current Due:
 <strong class="text-danger">
 
-${totalDue} BDT
+${latestDue} BDT
 
 </strong>
 
@@ -586,8 +593,6 @@ ${fees.length}
 </div>
 
 `;
-
-/* TABLE */
 
 document
 .getElementById(
