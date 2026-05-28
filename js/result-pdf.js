@@ -455,6 +455,7 @@ doc.setFont(
 "bold"
 );
 
+```javascript
 doc.text(
 `Average GPA : ${averageGpa}`,
 20,
