@@ -42,9 +42,15 @@ cursor:pointer;
 background:#f1f1f1;
 }
 
-.result-box{
-font-size:18px;
-font-weight:bold;
+.subject-card{
+background:#f8f9fa;
+border-radius:12px;
+padding:15px;
+margin-bottom:15px;
+}
+
+.result-badge{
+font-size:13px;
 }
 
 </style>
@@ -130,11 +136,11 @@ style="display:none;">
 
 </div>
 
-<!-- EXAM SELECT -->
+<!-- EXAM -->
 
 <div class="row">
 
-<div class="col-md-6 mb-3">
+<div class="col-md-6 mb-4">
 
 <label class="mb-2">
 Select Exam
@@ -152,130 +158,98 @@ Select Exam
 
 </div>
 
-<div class="col-md-6 mb-3">
-
-<label class="mb-2">
-Obtained Marks
-</label>
-
-<input
-type="number"
-id="obtainedMarks"
-class="form-control"
-placeholder="Enter Marks">
-
-</div>
-
-</div>
-
-<!-- EXAM INFO -->
-
-<div class="row mb-4">
-
-<div class="col-md-3 mb-3">
-
-<div class="info-box">
-
-<strong>Subject</strong>
-
-<div id="subject"></div>
-
-</div>
-
-</div>
-
-<div class="col-md-3 mb-3">
-
-<div class="info-box">
-
-<strong>Full Marks</strong>
-
-<div id="fullMarks"></div>
-
-</div>
-
-</div>
-
-<div class="col-md-3 mb-3">
-
-<div class="info-box">
-
-<strong>Pass Marks</strong>
-
-<div id="passMarks"></div>
-
-</div>
-
-</div>
-
-<div class="col-md-3 mb-3">
-
-<div class="info-box">
-
-<strong>Status</strong>
-
-<div id="status"></div>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- RESULT -->
-
-<div class="row mb-4">
-
-<div class="col-md-6 mb-3">
-
-<div class="alert alert-success">
-
-Grade:
-<strong id="grade">
-
--
-
-</strong>
-
-</div>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<div class="alert alert-primary">
-
-GPA:
-<strong id="gpa">
-
--
-
-</strong>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- REMARKS -->
-
-<div class="mb-4">
+<div class="col-md-6 mb-4">
 
 <label class="mb-2">
 Remarks
 </label>
 
-<textarea
+<input
+type="text"
 id="remarks"
 class="form-control"
-rows="3"
 placeholder="Optional remarks">
-</textarea>
 
 </div>
 
-<!-- BUTTON -->
+</div>
+
+<!-- SUBJECTS -->
+
+<div
+id="subjectsContainer">
+
+</div>
+
+<!-- SUMMARY -->
+
+<div
+id="summarySection"
+style="display:none;">
+
+<div class="row mt-4">
+
+<div class="col-md-3 mb-3">
+
+<div class="alert alert-primary">
+
+Average GPA:
+<strong id="averageGpa">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="alert alert-success">
+
+Passed:
+<strong id="passedSubjects">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="alert alert-danger">
+
+Failed:
+<strong id="failedSubjects">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="alert alert-dark">
+
+Subjects:
+<strong id="totalSubjects">
+
+0
+
+</strong>
+
+</div>
+
+</div>
+
+</div>
 
 <button
 id="saveBtn"
@@ -284,6 +258,8 @@ class="btn btn-success">
 Save Result
 
 </button>
+
+</div>
 
 </div>
 
@@ -311,7 +287,9 @@ let exams = [];
 let selectedStudent = null;
 let selectedExam = null;
 
-/* LOAD STUDENTS */
+/* =========================
+LOAD STUDENTS
+========================= */
 
 async function loadStudents(){
 
@@ -334,7 +312,9 @@ doc.data()
 
 await loadStudents();
 
-/* LOAD EXAMS */
+/* =========================
+LOAD EXAMS
+========================= */
 
 async function loadExams(){
 
@@ -345,44 +325,15 @@ collection(db,"exams")
 
 exams = [];
 
-const examSelect =
-document.getElementById(
-"examSelect"
-);
-
-examSelect.innerHTML = `
-
-<option value="">
-Select Exam
-</option>
-
-`;
-
 snapshot.forEach(doc => {
 
-const exam = {
+exams.push({
 
 id: doc.id,
 
 ...doc.data()
 
-};
-
-exams.push(exam);
-
-examSelect.innerHTML += `
-
-<option value="${exam.id}">
-
-${exam.examName}
--
-Class ${exam.studentClass}
--
-${exam.subject}
-
-</option>
-
-`;
+});
 
 });
 
@@ -390,7 +341,9 @@ ${exam.subject}
 
 await loadExams();
 
-/* SEARCH */
+/* =========================
+SEARCH
+========================= */
 
 document
 .getElementById("searchInput")
@@ -473,7 +426,9 @@ results.appendChild(item);
 }
 );
 
-/* SELECT STUDENT */
+/* =========================
+SELECT STUDENT
+========================= */
 
 function selectStudent(student){
 
@@ -503,9 +458,48 @@ document
 .innerText =
 student.studentClass;
 
+/* LOAD ONLY SAME CLASS EXAMS */
+
+const examSelect =
+document.getElementById(
+"examSelect"
+);
+
+examSelect.innerHTML = `
+
+<option value="">
+Select Exam
+</option>
+
+`;
+
+const filteredExams =
+exams.filter(exam =>
+
+exam.studentClass ===
+student.studentClass
+
+);
+
+filteredExams.forEach(exam => {
+
+examSelect.innerHTML += `
+
+<option value="${exam.id}">
+
+${exam.examName}
+
+</option>
+
+`;
+
+});
+
 }
 
-/* SELECT EXAM */
+/* =========================
+SELECT EXAM
+========================= */
 
 document
 .getElementById("examSelect")
@@ -525,51 +519,198 @@ if(!selectedExam){
 return;
 }
 
-document
-.getElementById("subject")
-.innerText =
-selectedExam.subject;
+/* LOAD SUBJECTS */
 
-document
-.getElementById("fullMarks")
-.innerText =
-selectedExam.fullMarks;
-
-document
-.getElementById("passMarks")
-.innerText =
-selectedExam.passMarks;
+renderSubjects();
 
 }
 );
 
-/* MARKS INPUT */
+/* =========================
+RENDER SUBJECTS
+========================= */
+
+function renderSubjects(){
+
+const container =
+document.getElementById(
+"subjectsContainer"
+);
+
+container.innerHTML = "";
+
+selectedExam.subjects.forEach((subject,index) => {
+
+container.innerHTML += `
+
+<div class="subject-card">
+
+<div class="row align-items-end">
+
+<div class="col-md-3 mb-3">
+
+<label class="mb-2">
+Subject
+</label>
+
+<input
+type="text"
+class="form-control"
+value="${subject.subject}"
+readonly>
+
+</div>
+
+<div class="col-md-2 mb-3">
+
+<label class="mb-2">
+Full Marks
+</label>
+
+<input
+type="text"
+class="form-control"
+value="${subject.fullMarks}"
+readonly>
+
+</div>
+
+<div class="col-md-2 mb-3">
+
+<label class="mb-2">
+Pass Marks
+</label>
+
+<input
+type="text"
+class="form-control"
+value="${subject.passMarks}"
+readonly>
+
+</div>
+
+<div class="col-md-2 mb-3">
+
+<label class="mb-2">
+Obtained
+</label>
+
+<input
+type="number"
+class="form-control obtained-mark"
+data-index="${index}"
+placeholder="Marks">
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div>
+
+Grade:
+<span
+id="grade-${index}"
+class="badge bg-primary result-badge">
+
+-
+
+</span>
+
+</div>
+
+<div class="mt-2">
+
+GPA:
+<span
+id="gpa-${index}"
+class="badge bg-success result-badge">
+
+-
+
+</span>
+
+</div>
+
+<div class="mt-2">
+
+Status:
+<span
+id="status-${index}"
+class="badge bg-dark result-badge">
+
+-
+
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+/* EVENTS */
 
 document
-.getElementById("obtainedMarks")
-.addEventListener(
-"input",
-function(){
+.querySelectorAll(".obtained-mark")
+.forEach(input => {
 
-if(!selectedExam){
-return;
+input.addEventListener(
+"input",
+calculateResult
+);
+
+});
+
+document
+.getElementById(
+"summarySection"
+)
+.style.display =
+"block";
+
 }
 
+/* =========================
+CALCULATE RESULT
+========================= */
+
+function calculateResult(){
+
+let totalGpa = 0;
+let passed = 0;
+let failed = 0;
+
+document
+.querySelectorAll(".obtained-mark")
+.forEach(input => {
+
+const index =
+input.dataset.index;
+
 const marks =
-Number(this.value);
+Number(input.value || 0);
+
+const subject =
+selectedExam.subjects[index];
 
 const fullMarks =
-Number(selectedExam.fullMarks);
+Number(subject.fullMarks);
 
 const passMarks =
-Number(selectedExam.passMarks);
+Number(subject.passMarks);
+
+const percentage =
+(marks / fullMarks) * 100;
 
 let grade = "F";
 let gpa = 0;
 let status = "Fail";
-
-const percentage =
-(marks / fullMarks) * 100;
 
 if(marks >= passMarks){
 
@@ -615,24 +756,72 @@ gpa = 1.00;
 }
 
 document
-.getElementById("grade")
+.getElementById(`grade-${index}`)
 .innerText =
 grade;
 
 document
-.getElementById("gpa")
+.getElementById(`gpa-${index}`)
 .innerText =
 gpa;
 
 document
-.getElementById("status")
+.getElementById(`status-${index}`)
 .innerText =
 status;
 
-}
-);
+totalGpa += gpa;
 
-/* SAVE RESULT */
+if(status === "Pass"){
+passed++;
+}
+else{
+failed++;
+}
+
+});
+
+/* SUMMARY */
+
+const averageGpa =
+(
+totalGpa /
+selectedExam.subjects.length
+).toFixed(2);
+
+document
+.getElementById(
+"averageGpa"
+)
+.innerText =
+averageGpa;
+
+document
+.getElementById(
+"passedSubjects"
+)
+.innerText =
+passed;
+
+document
+.getElementById(
+"failedSubjects"
+)
+.innerText =
+failed;
+
+document
+.getElementById(
+"totalSubjects"
+)
+.innerText =
+selectedExam.subjects.length;
+
+}
+
+/* =========================
+SAVE RESULT
+========================= */
 
 document
 .getElementById("saveBtn")
@@ -654,35 +843,6 @@ return;
 
 }
 
-const obtainedMarks =
-Number(
-document
-.getElementById("obtainedMarks")
-.value
-);
-
-const grade =
-document
-.getElementById("grade")
-.innerText;
-
-const gpa =
-Number(
-document
-.getElementById("gpa")
-.innerText
-);
-
-const status =
-document
-.getElementById("status")
-.innerText;
-
-const remarks =
-document
-.getElementById("remarks")
-.value;
-
 /* DUPLICATE CHECK */
 
 const duplicateQuery =
@@ -696,9 +856,9 @@ selectedStudent.studentId
 ),
 
 where(
-"examId",
+"examName",
 "==",
-selectedExam.id
+selectedExam.examName
 )
 
 );
@@ -711,14 +871,46 @@ duplicateQuery
 if(!duplicateSnapshot.empty){
 
 alert(
-"Result already exists for this exam."
+"Result Already Exists"
 );
 
 return;
 
 }
 
-/* SAVE */
+/* SAVE EACH SUBJECT */
+
+const inputs =
+document.querySelectorAll(
+".obtained-mark"
+);
+
+for(let i=0; i<inputs.length; i++){
+
+const marks =
+Number(
+inputs[i].value || 0
+);
+
+const subject =
+selectedExam.subjects[i];
+
+const grade =
+document.getElementById(
+`grade-${i}`
+).innerText;
+
+const gpa =
+Number(
+document.getElementById(
+`gpa-${i}`
+).innerText
+);
+
+const status =
+document.getElementById(
+`status-${i}`
+).innerText;
 
 await addDoc(
 collection(db,"results"),
@@ -740,15 +932,16 @@ examName:
 selectedExam.examName,
 
 subject:
-selectedExam.subject,
+subject.subject,
 
 fullMarks:
-selectedExam.fullMarks,
+subject.fullMarks,
 
 passMarks:
-selectedExam.passMarks,
+subject.passMarks,
 
-obtainedMarks,
+obtainedMarks:
+marks,
 
 grade,
 
@@ -756,13 +949,20 @@ gpa,
 
 status,
 
-remarks,
+remarks:
+document
+.getElementById("remarks")
+.value,
 
 createdAt:
 new Date().toISOString()
 
 }
 );
+
+}
+
+/* DONE */
 
 alert(
 "Result Saved Successfully"
