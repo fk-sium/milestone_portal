@@ -83,7 +83,7 @@ Students With Due:
 
 <div class="alert alert-info">
 
-Total Due Transactions:
+Active Due Records:
 <strong id="dueTransactions">
 
 0
@@ -197,32 +197,52 @@ student.studentId
 
 );
 
-/* TOTAL DUE */
+/* NO HISTORY */
 
-let totalDue = 0;
-
-studentFees.forEach(fee => {
-
-const due =
-Number(
-fee.currentDue || 0
-);
-
-if(due > 0){
-
-totalDue += due;
-
-dueTransactions++;
-
+if(studentFees.length === 0){
+return;
 }
 
-});
+/* SORT LATEST */
 
-/* ONLY DUE STUDENTS */
+studentFees.sort(
 
-if(totalDue > 0){
+(a,b)=>
 
-grandTotal += totalDue;
+new Date(
+b.paymentDate
+)
+
+-
+
+new Date(
+a.paymentDate
+)
+
+);
+
+/* LATEST TRANSACTION ONLY */
+
+const latestFee =
+studentFees[0];
+
+const currentDue =
+Number(
+latestFee.currentDue || 0
+);
+
+const previousDue =
+Number(
+latestFee.previousDue || 0
+);
+
+/* ONLY ACTIVE DUE */
+
+if(currentDue > 0){
+
+grandTotal += currentDue;
+
+dueTransactions++;
 
 report.push({
 
@@ -241,23 +261,9 @@ student.studentClass,
 monthlyFee:
 student.monthlyFee,
 
-previousDue:
-studentFees.length > 0
+previousDue,
 
-?
-
-Number(
-studentFees[
-studentFees.length - 1
-].previousDue || 0
-)
-
-:
-
-0,
-
-currentDue:
-totalDue
+currentDue
 
 });
 
