@@ -27,6 +27,32 @@ font-weight:bold;
 color:#0b1f4d;
 }
 
+.subject-row{
+background:#f8f9fa;
+padding:15px;
+border-radius:12px;
+margin-bottom:15px;
+position:relative;
+}
+
+.remove-btn{
+position:absolute;
+top:10px;
+right:10px;
+}
+
+.subject-title{
+font-weight:bold;
+margin-bottom:12px;
+color:#0b1f4d;
+}
+
+.badge-subject{
+font-size:12px;
+margin-right:5px;
+margin-bottom:5px;
+}
+
 </style>
 
 </head>
@@ -45,6 +71,8 @@ Create New Exam
 
 <form id="examForm">
 
+<!-- BASIC INFO -->
+
 <div class="row">
 
 <div class="col-md-6 mb-3">
@@ -57,7 +85,7 @@ Exam Name
 type="text"
 id="examName"
 class="form-control"
-placeholder="e.g. Weekly Test 1"
+placeholder="e.g. Monthly Exam"
 required>
 
 </div>
@@ -99,56 +127,34 @@ Class 10
 
 </div>
 
-<div class="row">
+<!-- SUBJECTS -->
 
-<div class="col-md-6 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
 
-<label class="mb-2">
-Subject
-</label>
+<h5 class="mb-0">
+Subjects
+</h5>
 
-<input
-type="text"
-id="subject"
-class="form-control"
-placeholder="e.g. Mathematics"
-required>
+<button
+type="button"
+id="addSubjectBtn"
+class="btn btn-success btn-sm">
 
-</div>
++ Add Subject
 
-<div class="col-md-3 mb-3">
-
-<label class="mb-2">
-Full Marks
-</label>
-
-<input
-type="number"
-id="fullMarks"
-class="form-control"
-placeholder="100"
-required>
+</button>
 
 </div>
 
-<div class="col-md-3 mb-3">
+<div id="subjectsContainer">
 
-<label class="mb-2">
-Pass Marks
-</label>
-
-<input
-type="number"
-id="passMarks"
-class="form-control"
-placeholder="33"
-required>
+<!-- SUBJECT ROWS -->
 
 </div>
 
-</div>
+<!-- DATE + REMARKS -->
 
-<div class="row">
+<div class="row mt-3">
 
 <div class="col-md-6 mb-3">
 
@@ -206,9 +212,7 @@ Exam List
 
 <th>Exam</th>
 <th>Class</th>
-<th>Subject</th>
-<th>Full Marks</th>
-<th>Pass Marks</th>
+<th>Subjects</th>
 <th>Date</th>
 
 </tr>
@@ -241,7 +245,120 @@ getDocs
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* SAVE EXAM */
+const subjectsContainer =
+document.getElementById(
+"subjectsContainer"
+);
+
+/* =========================
+ADD SUBJECT ROW
+========================= */
+
+function addSubjectRow(){
+
+const div =
+document.createElement("div");
+
+div.className =
+"subject-row";
+
+div.innerHTML = `
+
+<button
+type="button"
+class="btn btn-danger btn-sm remove-btn">
+
+Remove
+
+</button>
+
+<div class="subject-title">
+
+Subject Information
+
+</div>
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+
+<label class="mb-2">
+Subject Name
+</label>
+
+<input
+type="text"
+class="form-control subject-name"
+placeholder="e.g. Mathematics"
+required>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label class="mb-2">
+Full Marks
+</label>
+
+<input
+type="number"
+class="form-control full-marks"
+placeholder="100"
+required>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label class="mb-2">
+Pass Marks
+</label>
+
+<input
+type="number"
+class="form-control pass-marks"
+placeholder="33"
+required>
+
+</div>
+
+</div>
+
+`;
+
+/* REMOVE */
+
+div
+.querySelector(".remove-btn")
+.addEventListener(
+"click",
+function(){
+
+div.remove();
+
+}
+);
+
+subjectsContainer.appendChild(div);
+
+}
+
+/* FIRST SUBJECT */
+
+addSubjectRow();
+
+/* ADD SUBJECT BUTTON */
+
+document
+.getElementById("addSubjectBtn")
+.addEventListener(
+"click",
+addSubjectRow
+);
+
+/* =========================
+SAVE EXAM
+========================= */
 
 document
 .getElementById("examForm")
@@ -261,25 +378,6 @@ document
 .getElementById("studentClass")
 .value;
 
-const subject =
-document
-.getElementById("subject")
-.value;
-
-const fullMarks =
-Number(
-document
-.getElementById("fullMarks")
-.value
-);
-
-const passMarks =
-Number(
-document
-.getElementById("passMarks")
-.value
-);
-
 const examDate =
 document
 .getElementById("examDate")
@@ -290,6 +388,49 @@ document
 .getElementById("remarks")
 .value;
 
+/* SUBJECTS */
+
+const subjectRows =
+document.querySelectorAll(
+".subject-row"
+);
+
+let subjects = [];
+
+subjectRows.forEach(row => {
+
+const subjectName =
+row.querySelector(
+".subject-name"
+).value;
+
+const fullMarks =
+Number(
+row.querySelector(
+".full-marks"
+).value
+);
+
+const passMarks =
+Number(
+row.querySelector(
+".pass-marks"
+).value
+);
+
+subjects.push({
+
+subject:
+subjectName,
+
+fullMarks,
+
+passMarks
+
+});
+
+});
+
 /* SAVE */
 
 await addDoc(
@@ -298,9 +439,7 @@ collection(db,"exams"),
 
 examName,
 studentClass,
-subject,
-fullMarks,
-passMarks,
+subjects,
 examDate,
 remarks,
 
@@ -318,12 +457,20 @@ document
 .getElementById("examForm")
 .reset();
 
+/* RESET SUBJECTS */
+
+subjectsContainer.innerHTML = "";
+
+addSubjectRow();
+
 loadExams();
 
 }
 );
 
-/* LOAD EXAMS */
+/* =========================
+LOAD EXAMS
+========================= */
 
 async function loadExams(){
 
@@ -339,6 +486,28 @@ snapshot.forEach(doc => {
 const exam =
 doc.data();
 
+/* SUBJECT BADGES */
+
+let subjectHtml = "";
+
+if(exam.subjects){
+
+exam.subjects.forEach(sub => {
+
+subjectHtml += `
+
+<span class="badge bg-primary badge-subject">
+
+${sub.subject}
+
+</span>
+
+`;
+
+});
+
+}
+
 html += `
 
 <tr>
@@ -352,15 +521,9 @@ ${exam.studentClass}
 </td>
 
 <td>
-${exam.subject}
-</td>
 
-<td>
-${exam.fullMarks}
-</td>
+${subjectHtml}
 
-<td>
-${exam.passMarks}
 </td>
 
 <td>
@@ -379,7 +542,7 @@ html = `
 
 <tr>
 
-<td colspan="6" class="text-center">
+<td colspan="4" class="text-center">
 
 No Exam Found
 
