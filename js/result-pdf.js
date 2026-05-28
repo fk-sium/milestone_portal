@@ -1,3 +1,4 @@
+```javascript
 async function loadLogo() {
 
 return new Promise((resolve, reject) => {
@@ -39,7 +40,8 @@ export async function generateResultPDF(data){
 const {
 student,
 examName,
-results
+results,
+position
 } = data;
 
 const { jsPDF } =
@@ -62,7 +64,9 @@ console.log(err);
 
 }
 
-/* CALCULATIONS */
+/* =========================
+CALCULATIONS
+========================= */
 
 let totalGpa = 0;
 let passed = 0;
@@ -71,13 +75,9 @@ let failed = 0;
 results.forEach(result => {
 
 totalGpa +=
-Number(
-result.gpa || 0
-);
+Number(result.gpa || 0);
 
-if(
-result.status === "Pass"
-){
+if(result.status === "Pass"){
 passed++;
 }
 else{
@@ -97,47 +97,37 @@ results.length
 let finalGrade = "F";
 
 if(averageGpa >= 5){
-
 finalGrade = "A+";
-
 }
 else if(averageGpa >= 4){
-
 finalGrade = "A";
-
 }
 else if(averageGpa >= 3.5){
-
 finalGrade = "A-";
-
 }
 else if(averageGpa >= 3){
-
 finalGrade = "B";
-
 }
 else if(averageGpa >= 2){
-
 finalGrade = "C";
-
 }
 else if(averageGpa >= 1){
-
 finalGrade = "D";
-
 }
 
-/* HEADER */
+/* =========================
+HEADER
+========================= */
 
 if(logo){
 
 doc.addImage(
 logo,
 "PNG",
-14,
-10,
-24,
-24
+15,
+8,
+30,
+30
 );
 
 }
@@ -147,97 +137,173 @@ doc.setFont(
 "bold"
 );
 
-doc.setFontSize(24);
+doc.setTextColor(13,110,253);
+
+doc.setFontSize(26);
 
 doc.text(
-"MILESTONE",
-45,
-18
+"Milestone",
+105,
+18,
+{align:"center"}
 );
 
-doc.setFontSize(11);
 
 doc.setTextColor(0,0,0);
 
+doc.setFontSize(13);
+
+doc.setTextColor(70);
+
 doc.text(
-"A DIGITAL LEARNING CENTRE",
-45,
-25
+"A Digital Learning Centre",
+105,
+27,
+{align:"center"}
 );
 
 doc.setFontSize(10);
 
 doc.text(
 "Academy Road, Feni",
-45,
-31
+105,
+34,
+{align:"center"}
 );
 
 doc.text(
 "Mobile: 01650-105437 | 01622-383714",
-45,
-36
+105,
+40,
+{align:"center"}
 );
 
 /* TITLE */
+
+doc.setDrawColor(13,110,253);
+
+doc.line(
+14,
+48,
+196,
+48
+);
 
 doc.setFontSize(18);
 
 doc.setTextColor(11,31,77);
 
 doc.text(
-"ACADEMIC RESULT SHEET",
+"ACADEMIC RESULT REPORT",
 105,
-52,
+58,
 {align:"center"}
 );
 
-/* STUDENT INFO */
+/* =========================
+STUDENT INFO
+========================= */
 
-doc.setDrawColor(200);
+doc.setFillColor(248,249,250);
 
 doc.roundedRect(
 14,
-60,
+66,
 182,
-34,
+38,
 3,
-3
+3,
+"F"
 );
 
 doc.setFontSize(11);
 
 doc.setTextColor(0,0,0);
 
+doc.setFont(
+"helvetica",
+"bold"
+);
+
 doc.text(
-`Student Name : ${student.studentName}`,
+"Student Name :",
 20,
-72
+78
 );
 
 doc.text(
-`Student ID : ${student.studentId}`,
+"Student ID :",
 20,
-80
+88
 );
 
 doc.text(
-`Class : ${student.studentClass}`,
+"Class :",
 110,
-72
+78
 );
 
 doc.text(
-`Exam : ${examName}`,
+"Exam :",
 110,
-80
+88
 );
 
-/* TABLE HEADER */
+doc.text(
+"Merit Position :",
+110,
+98
+);
 
-let y = 105;
+doc.setFont(
+"helvetica",
+"normal"
+);
 
-doc.setFillColor(11,31,77);
+doc.text(
+String(student.studentName),
+55,
+78
+);
+
+doc.text(
+String(student.studentId),
+48,
+88
+);
+
+doc.text(
+String(student.studentClass),
+130,
+78
+);
+
+doc.text(
+String(examName),
+130,
+88
+);
+
+doc.setTextColor(220,53,69);
+
+doc.setFont(
+"helvetica",
+"bold"
+);
+
+doc.text(
+String(position || "-"),
+145,
+98
+);
+
+/* =========================
+TABLE HEADER
+========================= */
+
+let y = 115;
+
+doc.setFillColor(13,110,253);
 
 doc.rect(
 14,
@@ -254,40 +320,42 @@ doc.setFontSize(10);
 doc.text(
 "Subject",
 20,
-112
+122
 );
 
 doc.text(
 "Marks",
-78,
-112
+75,
+122
 );
 
 doc.text(
 "Full Marks",
-102,
-112
+98,
+122
 );
 
 doc.text(
 "Grade",
-138,
-112
+135,
+122
 );
 
 doc.text(
 "GPA",
-160,
-112
+158,
+122
 );
 
 doc.text(
 "Status",
-178,
-112
+176,
+122
 );
 
-/* TABLE BODY */
+/* =========================
+TABLE BODY
+========================= */
 
 y += 10;
 
@@ -304,6 +372,11 @@ y,
 
 doc.setTextColor(0,0,0);
 
+doc.setFont(
+"helvetica",
+"normal"
+);
+
 doc.text(
 String(result.subject),
 20,
@@ -312,7 +385,7 @@ y + 7
 
 doc.text(
 String(result.obtainedMarks),
-80,
+78,
 y + 7
 );
 
@@ -324,7 +397,7 @@ y + 7
 
 doc.text(
 String(result.grade),
-140,
+138,
 y + 7
 );
 
@@ -333,6 +406,17 @@ String(result.gpa),
 160,
 y + 7
 );
+
+if(result.status === "Pass"){
+
+doc.setTextColor(25,135,84);
+
+}
+else{
+
+doc.setTextColor(220,53,69);
+
+}
 
 doc.text(
 String(result.status),
@@ -344,17 +428,19 @@ y += 10;
 
 });
 
-/* SUMMARY */
+/* =========================
+SUMMARY SECTION
+========================= */
 
-y += 10;
+y += 12;
 
-doc.setFillColor(245,245,245);
+doc.setFillColor(245,247,250);
 
 doc.roundedRect(
 14,
 y,
 182,
-32,
+36,
 3,
 3,
 "F"
@@ -362,51 +448,62 @@ y,
 
 doc.setFontSize(11);
 
-doc.text(
-`Average GPA : ${averageGpa}`,
-20,
-y + 10
-);
-
-doc.text(
-`Final Grade : ${finalGrade}`,
-20,
-y + 20
-);
-
-doc.text(
-`Total Subjects : ${results.length}`,
-110,
-y + 10
-);
-
-doc.text(
-`Passed : ${passed}`,
-110,
-y + 20
-);
-
-doc.text(
-`Failed : ${failed}`,
-155,
-y + 20
-);
-
-/* REMARK */
-
-y += 45;
+doc.setTextColor(0,0,0);
 
 doc.setFont(
 "helvetica",
 "bold"
 );
 
-doc.setFontSize(12);
+doc.text(
+`Average GPA : ${averageGpa}`,
+20,
+y + 12
+);
+
+doc.text(
+`Final Grade : ${finalGrade}`,
+20,
+y + 24
+);
+
+doc.text(
+`Subjects : ${results.length}`,
+105,
+y + 12
+);
+
+doc.text(
+`Passed : ${passed}`,
+105,
+y + 24
+);
+
+doc.text(
+`Failed : ${failed}`,
+145,
+y + 24
+);
+
+/* =========================
+PERFORMANCE REMARK
+========================= */
+
+y += 52;
+
+doc.setFontSize(13);
+
+doc.setTextColor(13,110,253);
+
+doc.setFont(
+"helvetica",
+"bold"
+);
 
 if(finalGrade === "A+"){
 
 doc.text(
-"Excellent Performance",
+"Excellent Academic Performance",
 105,
 y,
 {align:"center"}
@@ -416,7 +513,7 @@ y,
 else if(finalGrade === "A"){
 
 doc.text(
-"Very Good Performance",
+"Very Good Academic Performance",
 105,
 y,
 {align:"center"}
@@ -426,7 +523,7 @@ y,
 else if(finalGrade === "B"){
 
 doc.text(
-"Good Performance",
+"Good Academic Performance",
 105,
 y,
 {align:"center"}
@@ -436,7 +533,7 @@ y,
 else{
 
 doc.text(
-"Needs Improvement",
+"Needs Further Improvement",
 105,
 y,
 {align:"center"}
@@ -444,12 +541,16 @@ y,
 
 }
 
-/* SIGNATURES */
+/* =========================
+SIGNATURE SECTION
+========================= */
 
 y += 28;
 
+doc.setDrawColor(120);
+
 doc.line(
-25,
+20,
 y,
 75,
 y
@@ -462,11 +563,14 @@ y,
 y
 );
 
-y += 7;
-
 doc.setFontSize(10);
 
-doc.line(25, y, 75, y);
+doc.setTextColor(0,0,0);
+
+doc.setFont(
+"helvetica",
+"bold"
+);
 
 doc.text(
 "Checked By",
@@ -474,13 +578,21 @@ doc.text(
 y + 6
 );
 
+doc.setFont(
+"helvetica",
+"normal"
+);
+
 doc.text(
 "Guardian Signature",
 25,
-y + 12
+y + 13
 );
 
-doc.line(130, y, 180, y);
+doc.setFont(
+"helvetica",
+"bold"
+);
 
 doc.text(
 "Authorized By",
@@ -488,41 +600,46 @@ doc.text(
 y + 6
 );
 
+doc.setFont(
+"helvetica",
+"normal"
+);
+
 doc.text(
 "Nurul Abshar (Sabik)",
 132,
-y + 12
+y + 13
 );
 
 doc.text(
 "Founder & CEO",
 142,
-y + 18
+y + 19
 );
 
-doc.text(
-"Milestone A Digital Learning Centre",
-118,
-y + 24
-);
 
-/* FOOTER */
+/* =========================
+FOOTER
+========================= */
 
 doc.setFontSize(8);
 
-doc.setTextColor(120);
+doc.setTextColor(130);
 
 doc.text(
-"Computer Generated Academic Result Sheet",
+"",
 105,
 287,
 {align:"center"}
 );
 
-/* SAVE */
+/* =========================
+SAVE
+========================= */
 
 doc.save(
 `${student.studentId}_${examName}_Result.pdf`
 );
 
 }
+```
