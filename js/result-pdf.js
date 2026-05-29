@@ -296,7 +296,9 @@ doc.setFont(
 );
 
 doc.text(
-String(position || "-"),
+position
+? `${position}${position==1?"st":position==2?"nd":position==3?"rd":"th"}`
+: "-",
 145,
 98
 );
