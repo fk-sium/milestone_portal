@@ -1,4 +1,3 @@
-```javascript
 async function loadLogo() {
 
 return new Promise((resolve, reject) => {
@@ -455,7 +454,6 @@ doc.setFont(
 "bold"
 );
 
-```javascript
 doc.text(
 `Average GPA : ${averageGpa}`,
 20,
@@ -643,4 +641,3 @@ doc.save(
 );
 
 }
-```
