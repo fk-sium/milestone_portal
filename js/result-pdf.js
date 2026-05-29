@@ -118,51 +118,71 @@ finalGrade = "D";
 HEADER
 ========================= */
 
-if(logo){
+    if(logo){
 
-doc.addImage(
-logo,
-"PNG",
-15,
-8,
-30,
-30
-);
+     doc.addImage(
+    logo,
+    "PNG",
+    30,
+    5,
+    40,
+    40
+    );
 
-}
+    }
 
-doc.setFont(
-"helvetica",
-"bold"
-);
+    doc.setTextColor(15,32,80);
 
-doc.setTextColor(13,110,253);
+    doc.setFontSize(28);
 
-doc.setFontSize(26);
+    doc.setFont("times","bold");
+    doc.setFontSize(26);
 
-doc.text(
-"Milestone",
-105,
-18,
-{align:"center"}
-);
+    doc.text(
+    "M I L E S T O N E",
+    110,
+    16,
+    {align:"center"}
+    );
 
+    doc.setFontSize(11);
 
-doc.setTextColor(0,0,0);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(11);
 
-doc.setFontSize(13);
+    doc.text(
+    "A DIGITAL LEARNING CENTRE",
+    110,
+    23,
+    {align:"center"}
+    );
 
-doc.setTextColor(70);
+    doc.setFontSize(12);
 
-doc.text(
-"A Digital Learning Centre",
-105,
-27,
-{align:"center"}
-);
+    doc.text(
+    "ADMISSION FORM & MONEY RECEIPT",
+    110,
+    30,
+    {align:"center"}
+    );
 
-doc.setFontSize(10);
+    doc.setTextColor(0,0,0);
+    
+    doc.setDrawColor(
+    15,
+    32,
+    80
+    );
 
+    doc.setLineWidth(0.6);
+
+    doc.line(
+    15,
+    38,
+    195,
+    38
+    );
+  
 doc.text(
 "Academy Road, Feni",
 105,
