@@ -78,6 +78,84 @@ Global Due List
 </a>
 </li>
 
+<li class="nav-item dropdown">
+
+<a
+class="nav-link dropdown-toggle"
+href="#"
+role="button"
+data-bs-toggle="dropdown">
+
+Exam Management
+
+</a>
+
+<ul class="dropdown-menu">
+
+<li>
+
+<a
+class="dropdown-item"
+href="add-exam.html">
+
+Add Exam
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="mark-entry.html">
+
+Mark Entry
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="generate-result.html">
+
+Generate Result
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="result-history.html">
+
+Result History
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="merit-list.html">
+
+Merit List
+
+</a>
+
+</li>
+
+</ul>
+
+</li>
+
 <li class="nav-item">
 <a class="nav-link"
 href="collection-summary.html">
