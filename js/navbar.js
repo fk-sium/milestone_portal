@@ -165,6 +165,16 @@ Collection Summary
 
 </ul>
 
+<div class="d-flex gap-2">
+
+<button
+id="themeToggle"
+class="btn btn-outline-light btn-sm">
+
+🌙 Dark
+
+</button>
+
 <button
 class="btn btn-danger btn-sm"
 onclick="logout()">
@@ -172,6 +182,8 @@ onclick="logout()">
 Logout
 
 </button>
+
+</div>
 
 </div>
 
