@@ -649,7 +649,64 @@ return;
 import(
 "./js/result-pdf.js"
 )
-.then(module => {
+.then(async module => {
+
+const allResultsSnapshot =
+await getDocs(
+collection(db,"results")
+);
+
+let studentTotals = {};
+
+allResultsSnapshot.forEach(doc => {
+
+const result = doc.data();
+
+if(result.examName !== selectedExam){
+return;
+}
+
+if(!studentTotals[result.studentId]){
+
+studentTotals[result.studentId] = {
+studentId: result.studentId,
+totalMarks: 0
+};
+
+}
+
+studentTotals[result.studentId].totalMarks +=
+Number(result.obtainedMarks || 0);
+
+});
+
+let ranking =
+Object.values(studentTotals);
+
+ranking.sort(
+(a,b)=>
+b.totalMarks - a.totalMarks
+);
+
+let position = "-";
+
+for(
+let i = 0;
+i < ranking.length;
+i++
+){
+
+if(
+ranking[i].studentId ===
+selectedStudent.studentId
+){
+
+position = i + 1;
+break;
+
+}
+
+}
 
 module.generateResultPDF({
 
@@ -660,15 +717,14 @@ examName:
 selectedExam,
 
 results:
-currentResults
+currentResults,
+
+position
 
 });
 
 });
-
-}
-);
-
+  
 </script>
 
 <script src="js/navbar.js"></script>
