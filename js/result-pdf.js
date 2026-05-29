@@ -123,10 +123,10 @@ HEADER
      doc.addImage(
     logo,
     "PNG",
-    30,
-    5,
-    40,
-    40
+    15,
+5,
+45,
+45
     );
 
     }
@@ -156,16 +156,7 @@ HEADER
     23,
     {align:"center"}
     );
-
-    doc.setFontSize(12);
-
-    doc.text(
-    "ADMISSION FORM & MONEY RECEIPT",
-    110,
-    30,
-    {align:"center"}
-    );
-
+ 
     doc.setTextColor(0,0,0);
     
     doc.setDrawColor(
@@ -176,37 +167,31 @@ HEADER
 
     doc.setLineWidth(0.6);
 
-    doc.line(
-    15,
-    38,
-    195,
-    38
-    );
-  
-doc.text(
+  doc.text(
 "Academy Road, Feni",
-105,
+110,
 34,
 {align:"center"}
 );
 
 doc.text(
 "Mobile: 01650-105437 | 01622-383714",
-105,
+110,
 40,
 {align:"center"}
 );
 
+doc.line(
+15,
+45,
+195,
+45
+);
 /* TITLE */
 
 doc.setDrawColor(13,110,253);
 
-doc.line(
-14,
-48,
-196,
-48
-);
+
 
 doc.setFontSize(18);
 
