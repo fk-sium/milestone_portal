@@ -554,71 +554,60 @@ y += 28;
 doc.setDrawColor(120);
 
 doc.line(
-20,
-y,
-75,
-y
+    15,
+    y,
+    65,
+    y
 );
 
 doc.line(
-125,
-y,
-185,
-y
+    145,
+    y,
+    195,
+    y
 );
+
+y += 8;
 
 doc.setFontSize(10);
 
-doc.setTextColor(0,0,0);
-
-doc.setFont(
-"helvetica",
-"bold"
+doc.text(
+    "Checked By",
+    40,
+    y,
+    { align:"center" }
 );
 
 doc.text(
-"Checked By",
-35,
-y + 6
+    "Authorized By",
+    170,
+    y,
+    { align:"center" }
 );
 
-doc.setFont(
-"helvetica",
-"normal"
+y += 6;
+
+doc.text(
+    "Guardian Signature",
+    40,
+    y,
+    { align:"center" }
 );
 
 doc.text(
-"Guardian Signature",
-25,
-y + 13
+    "Nurul Abshar (Sabik)",
+    170,
+    y,
+    { align:"center" }
 );
 
-doc.setFont(
-"helvetica",
-"bold"
-);
+y += 5;
 
 doc.text(
-"Authorized By",
-142,
-y + 6
-);
-
-doc.setFont(
-"helvetica",
-"normal"
-);
-
-doc.text(
-"Nurul Abshar (Sabik)",
-132,
-y + 13
-);
-
-doc.text(
-"Founder & CEO",
-142,
-y + 19
+    "Founder & CEO",
+    170,
+    y,
+    { align:"center" }
 );
 
 
