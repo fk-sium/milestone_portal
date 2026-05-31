@@ -125,6 +125,14 @@ Generate Merit List
 
 </button>
 
+<button
+id="pdfBtn"
+class="btn btn-danger ms-2">
+
+Download Merit PDF
+
+</button>
+
 </div>
 
 </div>
@@ -250,6 +258,8 @@ Class Merit Ranking
 
 </div>
 
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 
 import { db }
@@ -439,6 +449,9 @@ result.studentId
 
 let meritList =
 Object.values(grouped);
+
+window.currentMeritList =
+meritList;
 
 /* GPA */
 
@@ -649,6 +662,51 @@ html;
 }
 );
 
+
+document
+.getElementById("pdfBtn")
+.addEventListener(
+"click",
+async function(){
+
+if(
+!window.currentMeritList ||
+window.currentMeritList.length === 0
+){
+
+alert(
+"Generate Merit List First"
+);
+
+return;
+
+}
+
+const module =
+await import(
+"./js/merit-pdf.js"
+);
+
+module.generateMeritPDF({
+
+examName:
+document.getElementById(
+"examSelect"
+).value,
+
+studentClass:
+document.getElementById(
+"classSelect"
+).value,
+
+meritList:
+window.currentMeritList
+
+});
+
+}
+);
+  
 </script>
 
 <script src="js/navbar.js"></script>
