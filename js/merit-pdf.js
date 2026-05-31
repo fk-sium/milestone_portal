@@ -417,7 +417,7 @@ y,
 y += 5;
 
 doc.text(
-"Milestone A Digital Learning Centre",
+"Milestone - A Digital Learning Centre",
 157,
 y,
 {align:"center"}
