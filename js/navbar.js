@@ -93,63 +93,43 @@ Exam Management
 <ul class="dropdown-menu">
 
 <li>
-
 <a
 class="dropdown-item"
 href="add-exam.html">
-
 Add Exam
-
 </a>
-
 </li>
 
 <li>
-
 <a
 class="dropdown-item"
 href="mark-entry.html">
-
 Mark Entry
-
 </a>
-
 </li>
 
 <li>
-
 <a
 class="dropdown-item"
 href="generate-result.html">
-
 Generate Result
-
 </a>
-
 </li>
 
 <li>
-
 <a
 class="dropdown-item"
 href="result-history.html">
-
 Result History
-
 </a>
-
 </li>
 
 <li>
-
 <a
 class="dropdown-item"
 href="merit-list.html">
-
 Merit List
-
 </a>
-
 </li>
 
 </ul>
@@ -172,6 +152,14 @@ id="themeToggle"
 class="btn btn-outline-light btn-sm">
 
 🌙 Dark
+
+</button>
+
+<button
+class="btn btn-warning btn-sm"
+onclick="hardReload()">
+
+🔄 Reload
 
 </button>
 
@@ -200,7 +188,36 @@ navbar
 
 });
 
+function hardReload(){
+
+if(
+!confirm(
+"Reload latest portal files?"
+)
+){
+return;
+}
+
+localStorage.clear();
+
+sessionStorage.clear();
+
+window.location.href =
+window.location.pathname +
+"?v=" +
+Date.now();
+
+}
+
 function logout(){
+
+if(
+!confirm(
+"Are you sure you want to logout?"
+)
+){
+return;
+}
 
 window.location.href =
 "index.html";
