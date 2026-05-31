@@ -12,7 +12,7 @@ window.jspdf;
 const doc =
 new jsPDF();
 
-/* LOGO */
+/* LOAD LOGO */
 
 async function loadLogo(){
 
@@ -122,6 +122,28 @@ doc.text(
 {align:"center"}
 );
 
+doc.setTextColor(
+0,
+0,
+0
+);
+
+doc.setFontSize(10);
+
+doc.text(
+`Exam: ${examName}`,
+110,
+37,
+{align:"center"}
+);
+
+doc.text(
+`Class: ${studentClass || "All Classes"}`,
+110,
+43,
+{align:"center"}
+);
+
 doc.setDrawColor(
 15,
 32,
@@ -132,42 +154,14 @@ doc.setLineWidth(0.6);
 
 doc.line(
 15,
-38,
+48,
 195,
-38
+48
 );
 
-/* INSTITUTE INFO */
+/* SUMMARY BOX */
 
-let y = 44;
-
-doc.setFontSize(9);
-
-doc.text(
-"2nd Floor, A.R Point (Opposite of Walton Plaza), Godown Quarter, Academy Road, Feni",
-15,
-y
-);
-
-y += 5;
-
-doc.text(
-"Phone: 01650-105437 | 01622-383714",
-15,
-y
-);
-
-y += 5;
-
-doc.text(
-"Email: [milestone.adigitalcentre@gmail.com](mailto:milestone.adigitalcentre@gmail.com)",
-15,
-y
-);
-
-y += 12;
-
-/* EXAM BOX */
+let y = 58;
 
 doc.setFillColor(
 242,
@@ -179,37 +173,25 @@ doc.rect(
 15,
 y,
 180,
-25,
+15,
 "F"
 );
 
-doc.setFontSize(11);
-
-doc.text(
-`Exam Name: ${examName}`,
-20,
-y + 8
-);
-
-doc.text(
-`Class: ${studentClass || "All Classes"}`,
-20,
-y + 16
-);
+doc.setFontSize(10);
 
 doc.text(
 `Total Students: ${meritList.length}`,
-110,
-y + 8
+20,
+y + 10
 );
 
 doc.text(
 `Generated: ${new Date().toLocaleDateString()}`,
-110,
-y + 16
+120,
+y + 10
 );
 
-y += 35;
+y += 25;
 
 /* TABLE HEADER */
 
@@ -235,11 +217,35 @@ doc.setTextColor(
 
 doc.setFontSize(10);
 
-doc.text("Position",20,y+7);
-doc.text("Student ID",50,y+7);
-doc.text("Student Name",85,y+7);
-doc.text("Marks",150,y+7);
-doc.text("GPA",178,y+7);
+doc.text(
+"Position",
+20,
+y + 7
+);
+
+doc.text(
+"Student ID",
+50,
+y + 7
+);
+
+doc.text(
+"Student Name",
+85,
+y + 7
+);
+
+doc.text(
+"Marks",
+150,
+y + 7
+);
+
+doc.text(
+"GPA",
+178,
+y + 7
+);
 
 y += 10;
 
@@ -259,6 +265,42 @@ doc.addPage();
 
 y = 20;
 
+/* TABLE HEADER AGAIN */
+
+doc.setFillColor(
+15,
+32,
+80
+);
+
+doc.rect(
+15,
+y,
+180,
+10,
+"F"
+);
+
+doc.setTextColor(
+255,
+255,
+255
+);
+
+doc.text("Position",20,y+7);
+doc.text("Student ID",50,y+7);
+doc.text("Student Name",85,y+7);
+doc.text("Marks",150,y+7);
+doc.text("GPA",178,y+7);
+
+y += 10;
+
+doc.setTextColor(
+0,
+0,
+0
+);
+
 }
 
 doc.rect(
@@ -268,57 +310,78 @@ y,
 10
 );
 
-let pos = index + 1;
+let pos =
+index + 1;
 
-let suffix = "th";
+let suffix =
+"th";
 
-if(pos === 1) suffix = "st";
-else if(pos === 2) suffix = "nd";
-else if(pos === 3) suffix = "rd";
+if(pos === 1){
+
+suffix = "st";
+
+}
+else if(pos === 2){
+
+suffix = "nd";
+
+}
+else if(pos === 3){
+
+suffix = "rd";
+
+}
 
 doc.text(
 `${pos}${suffix}`,
 20,
-y+7
+y + 7
 );
 
 doc.text(
 String(student.studentId),
 50,
-y+7
+y + 7
 );
 
 doc.text(
 String(student.studentName),
 85,
-y+7
+y + 7
 );
 
 doc.text(
 String(student.totalMarks),
 150,
-y+7
+y + 7
 );
 
 doc.text(
 String(student.averageGpa),
 178,
-y+7
+y + 7
 );
 
 y += 10;
 
 });
 
-/* SIGNATURE SECTION */
+/* SIGNATURE */
 
 y += 25;
 
+if(y > 250){
+
+doc.addPage();
+
+y = 230;
+
+}
 
 doc.line(
-145,
+130,
 y,
-195,
+185,
 y
 );
 
@@ -326,20 +389,18 @@ y += 8;
 
 doc.setFontSize(10);
 
-
 doc.text(
 "Approved By",
-170,
+157,
 y,
 {align:"center"}
 );
 
 y += 6;
 
-
 doc.text(
 "Nurul Abshar (Sabik)",
-170,
+157,
 y,
 {align:"center"}
 );
@@ -348,7 +409,16 @@ y += 5;
 
 doc.text(
 "Founder & CEO",
-170,
+157,
+y,
+{align:"center"}
+);
+
+y += 5;
+
+doc.text(
+"Milestone A Digital Learning Centre",
+157,
 y,
 {align:"center"}
 );
@@ -357,12 +427,18 @@ y,
 
 doc.setFontSize(8);
 
+doc.setTextColor(
+120
+);
+
 doc.text(
-"",
+"Computer Generated Merit Sheet",
 105,
 287,
 {align:"center"}
 );
+
+/* SAVE */
 
 doc.save(
 `${examName}_Class_${studentClass}_Merit_List.pdf`
