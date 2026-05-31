@@ -29,54 +29,153 @@ id="navbarNav">
 
 <ul class="navbar-nav me-auto">
 
+<!-- DASHBOARD -->
+
 <li class="nav-item">
-<a class="nav-link"
+
+<a
+class="nav-link"
 href="dashboard.html">
+
 Dashboard
+
 </a>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
+<!-- STUDENT MANAGEMENT -->
+
+<li class="nav-item dropdown">
+
+<a
+class="nav-link dropdown-toggle"
+href="#"
+role="button"
+data-bs-toggle="dropdown">
+
+Student Management
+
+</a>
+
+<ul class="dropdown-menu">
+
+<li>
+
+<a
+class="dropdown-item"
 href="add-student.html">
+
 Add Student
+
 </a>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
+<li>
+
+<a
+class="dropdown-item"
 href="students.html">
-Students
+
+Student List
+
 </a>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
+</ul>
+
+</li>
+
+<!-- FEE MANAGEMENT -->
+
+<li class="nav-item dropdown">
+
+<a
+class="nav-link dropdown-toggle"
+href="#"
+role="button"
+data-bs-toggle="dropdown">
+
+Fee Management
+
+</a>
+
+<ul class="dropdown-menu">
+
+<li>
+
+<a
+class="dropdown-item"
 href="fees.html">
+
 Fee Collection
+
 </a>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
+<li>
+
+<a
+class="dropdown-item"
 href="fee-history.html">
+
 Fee History
+
 </a>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
-href="due-report.html">
-Due Report
-</a>
+</ul>
+
 </li>
 
-<li class="nav-item">
-<a class="nav-link"
+<!-- DUE MANAGEMENT -->
+
+<li class="nav-item dropdown">
+
+<a
+class="nav-link dropdown-toggle"
+href="#"
+role="button"
+data-bs-toggle="dropdown">
+
+Due Management
+
+</a>
+
+<ul class="dropdown-menu">
+
+<li>
+
+<a
+class="dropdown-item"
 href="due-list.html">
+
 Global Due List
+
 </a>
+
 </li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="due-report.html">
+
+Due Report
+
+</a>
+
+</li>
+
+</ul>
+
+</li>
+
+<!-- EXAM MANAGEMENT -->
 
 <li class="nav-item dropdown">
 
@@ -93,54 +192,81 @@ Exam Management
 <ul class="dropdown-menu">
 
 <li>
+
 <a
 class="dropdown-item"
 href="add-exam.html">
+
 Add Exam
+
 </a>
+
 </li>
 
 <li>
+
 <a
 class="dropdown-item"
 href="mark-entry.html">
+
 Mark Entry
+
 </a>
+
 </li>
 
 <li>
+
 <a
 class="dropdown-item"
 href="generate-result.html">
+
 Generate Result
+
 </a>
+
 </li>
 
 <li>
+
 <a
 class="dropdown-item"
 href="result-history.html">
+
 Result History
+
 </a>
+
 </li>
 
 <li>
+
 <a
 class="dropdown-item"
 href="merit-list.html">
+
 Merit List
+
 </a>
+
 </li>
 
 </ul>
 
 </li>
 
+<!-- REPORTS -->
+
 <li class="nav-item">
-<a class="nav-link"
+
+<a
+class="nav-link"
 href="collection-summary.html">
+
 Collection Summary
+
 </a>
+
 </li>
 
 </ul>
@@ -188,6 +314,8 @@ navbar
 
 });
 
+/* RELOAD PORTAL */
+
 function hardReload(){
 
 if(
@@ -208,6 +336,8 @@ window.location.pathname +
 Date.now();
 
 }
+
+/* LOGOUT */
 
 function logout(){
 
