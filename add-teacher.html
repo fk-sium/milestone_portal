@@ -467,23 +467,63 @@ if(!teacher){
 return;
 }
 
-const newName =
+const teacherName =
 prompt(
 "Teacher Name",
 teacher.teacherName
 );
 
-if(!newName){
+if(teacherName === null){
 return;
 }
 
-const newDesignation =
+const designation =
 prompt(
 "Designation",
 teacher.designation
 );
 
-if(!newDesignation){
+if(designation === null){
+return;
+}
+
+const mobile =
+prompt(
+"Mobile Number",
+teacher.mobile
+);
+
+if(mobile === null){
+return;
+}
+
+const fixedSalary =
+prompt(
+"Fixed Salary",
+teacher.fixedSalary
+);
+
+if(fixedSalary === null){
+return;
+}
+
+const perClassRate =
+prompt(
+"Per Class Rate",
+teacher.perClassRate
+);
+
+if(perClassRate === null){
+return;
+}
+
+const remarks =
+prompt(
+"Remarks",
+teacher.remarks || ""
+);
+
+if(remarks === null){
 return;
 }
 
@@ -494,11 +534,17 @@ db,
 id
 ),
 {
-teacherName:
-newName,
+teacherName,
+designation,
+mobile,
 
-designation:
-newDesignation
+fixedSalary:
+Number(fixedSalary),
+
+perClassRate:
+Number(perClassRate),
+
+remarks
 }
 );
 
