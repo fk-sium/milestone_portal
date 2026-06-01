@@ -60,7 +60,6 @@ Student Management
 <ul class="dropdown-menu">
 
 <li>
-
 <a
 class="dropdown-item"
 href="add-student.html">
@@ -68,11 +67,9 @@ href="add-student.html">
 Add Student
 
 </a>
-
 </li>
 
 <li>
-
 <a
 class="dropdown-item"
 href="students.html">
@@ -80,7 +77,30 @@ href="students.html">
 Student List
 
 </a>
+</li>
 
+<li>
+<hr class="dropdown-divider">
+</li>
+
+<li>
+<a
+class="dropdown-item"
+href="attendance.html">
+
+Take Attendance
+
+</a>
+</li>
+
+<li>
+<a
+class="dropdown-item"
+href="attendance-report.html">
+
+Attendance Report
+
+</a>
 </li>
 
 </ul>
