@@ -183,6 +183,7 @@ Teacher List
 <th>Mobile</th>
 <th>Fixed Salary</th>
 <th>Per Class Rate</th>
+<th>Action</th>
 
 </tr>
 
@@ -210,9 +211,14 @@ from "./js/firebase-config.js";
 import {
 collection,
 addDoc,
-getDocs
+getDocs,
+deleteDoc,
+doc,
+updateDoc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let teacherData = [];
 
 /* GENERATE TEACHER ID */
 
@@ -327,12 +333,20 @@ await getDocs(
 collection(db,"teachers")
 );
 
+teacherData = [];
+
 let html = "";
 
 snapshot.forEach(doc=>{
 
-const teacher =
-doc.data();
+const teacher = {
+id: doc.id,
+...doc.data()
+};
+
+teacherData.push(
+teacher
+);
 
 html += `
 
@@ -362,6 +376,26 @@ ${teacher.fixedSalary}
 ${teacher.perClassRate}
 </td>
 
+<td>
+
+<button
+class="btn btn-warning btn-sm me-1"
+onclick="editTeacher('${doc.id}')">
+
+Edit
+
+</button>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="deleteTeacher('${doc.id}')">
+
+Delete
+
+</button>
+
+</td>
+
 </tr>
 
 `;
@@ -374,7 +408,7 @@ html = `
 
 <tr>
 
-<td colspan="6" class="text-center">
+<td colspan="7" class="text-center">
 
 No Teacher Found
 
@@ -393,6 +427,92 @@ html;
 
 }
 
+async function deleteTeacher(id){
+
+if(
+!confirm(
+"Delete this teacher?"
+)
+){
+return;
+}
+
+await deleteDoc(
+doc(
+db,
+"teachers",
+id
+)
+);
+
+alert(
+"Teacher Deleted Successfully"
+);
+
+loadTeachers();
+
+}
+
+window.deleteTeacher =
+deleteTeacher;
+
+async function editTeacher(id){
+
+const teacher =
+teacherData.find(
+t => t.id === id
+);
+
+if(!teacher){
+return;
+}
+
+const newName =
+prompt(
+"Teacher Name",
+teacher.teacherName
+);
+
+if(!newName){
+return;
+}
+
+const newDesignation =
+prompt(
+"Designation",
+teacher.designation
+);
+
+if(!newDesignation){
+return;
+}
+
+await updateDoc(
+doc(
+db,
+"teachers",
+id
+),
+{
+teacherName:
+newName,
+
+designation:
+newDesignation
+}
+);
+
+alert(
+"Teacher Updated Successfully"
+);
+
+loadTeachers();
+
+}
+
+window.editTeacher =
+editTeacher;
+  
 loadTeachers();
 
 </script>
