@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Take Attendance</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+.student-row{
+padding:12px;
+border-bottom:1px solid #eee;
+}
+
+.student-row:last-child{
+border-bottom:none;
+}
+
+</style>
+
+<link rel="stylesheet" href="css/theme.css">
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<div class="card">
+
+<div class="card-body">
+
+<h2 class="mb-4">
+Take Attendance
+</h2>
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+
+<label>Date</label>
+
+<input
+type="date"
+id="attendanceDate"
+class="form-control">
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>Class</label>
+
+<select
+id="studentClass"
+class="form-control">
+
+<option value="">
+Select Class
+</option>
+
+<option value="07">
+Class 7
+</option>
+
+<option value="08">
+Class 8
+</option>
+
+<option value="09">
+Class 9
+</option>
+
+<option value="10">
+Class 10
+</option>
+
+</select>
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>Group</label>
+
+<select
+id="group"
+class="form-control">
+
+<option value="">
+N/A
+</option>
+
+<option value="Science">
+Science
+</option>
+
+<option value="Business Studies">
+Business Studies
+</option>
+
+<option value="Humanities">
+Humanities
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button
+id="loadStudents"
+class="btn btn-primary">
+
+Load Students
+
+</button>
+
+<hr>
+
+<div
+id="studentContainer">
+
+<div class="alert alert-info">
+
+Select Date, Class and Group
+
+</div>
+
+</div>
+
+<button
+id="saveAttendance"
+class="btn btn-success mt-3"
+style="display:none;">
+
+Save Attendance
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+getDocs,
+query,
+where,
+addDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let loadedStudents = [];
+
+document.getElementById(
+"attendanceDate"
+).value =
+new Date()
+.toISOString()
+.split("T")[0];
+
+document
+.getElementById("studentClass")
+.addEventListener(
+"change",
+function(){
+
+const group =
+document.getElementById(
+"group"
+);
+
+if(
+this.value === "07"
+||
+this.value === "08"
+){
+
+group.value = "";
+group.disabled = true;
+
+}
+else{
+
+group.disabled = false;
+
+}
+
+}
+);
+
+document
+.getElementById("loadStudents")
+.addEventListener(
+"click",
+loadStudents
+);
+
+async function loadStudents(){
+
+const studentClass =
+document.getElementById(
+"studentClass"
+).value;
+
+const group =
+document.getElementById(
+"group"
+).value;
+
+if(!studentClass){
+
+alert(
+"Select Class"
+);
+
+return;
+
+}
+
+const snapshot =
+await getDocs(
+collection(db,"students")
+);
+
+loadedStudents = [];
+
+snapshot.forEach(doc=>{
+
+const student =
+doc.data();
+
+if(
+student.studentClass === studentClass
+){
+
+if(
+studentClass === "09"
+||
+studentClass === "10"
+){
+
+if(
+student.group === group
+){
+
+loadedStudents.push(student);
+
+}
+
+}
+else{
+
+loadedStudents.push(student);
+
+}
+
+}
+
+});
+
+const container =
+document.getElementById(
+"studentContainer"
+);
+
+let html = "";
+
+if(
+loadedStudents.length === 0
+){
+
+html = `
+<div class="alert alert-danger">
+No Students Found
+</div>
+`;
+
+}
+else{
+
+loadedStudents.forEach(student=>{
+
+html += `
+
+<div class="student-row">
+
+<div class="form-check">
+
+<input
+class="form-check-input attendance-check"
+type="checkbox"
+data-id="${student.studentId}">
+
+<label class="form-check-label">
+
+${student.studentId}
+-
+${student.studentName}
+
+</label>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+document
+.getElementById(
+"saveAttendance"
+)
+.style.display =
+"inline-block";
+
+}
+
+container.innerHTML =
+html;
+
+}
+
+document
+.getElementById(
+"saveAttendance"
+)
+.addEventListener(
+"click",
+saveAttendance
+);
+
+async function saveAttendance(){
+
+const attendanceDate =
+document.getElementById(
+"attendanceDate"
+).value;
+
+/* DUPLICATE CHECK */
+
+const attendanceSnapshot =
+await getDocs(
+collection(db,"attendance")
+);
+
+let alreadyExists =
+false;
+
+attendanceSnapshot.forEach(doc=>{
+
+const item =
+doc.data();
+
+if(
+item.attendanceDate === attendanceDate
+){
+
+alreadyExists = true;
+
+}
+
+});
+
+if(alreadyExists){
+
+alert(
+"Attendance already taken for this date."
+);
+
+return;
+
+}
+
+const checkboxes =
+document.querySelectorAll(
+".attendance-check"
+);
+
+for(const checkbox of checkboxes){
+
+const student =
+loadedStudents.find(
+s =>
+s.studentId ===
+checkbox.dataset.id
+);
+
+await addDoc(
+collection(
+db,
+"attendance"
+),
+{
+
+studentId:
+student.studentId,
+
+studentName:
+student.studentName,
+
+studentClass:
+student.studentClass,
+
+group:
+student.group || "",
+
+attendanceDate,
+
+status:
+checkbox.checked
+?
+"Present"
+:
+"Absent",
+
+createdAt:
+new Date()
+.toISOString()
+
+}
+);
+
+}
+
+alert(
+"Attendance Saved Successfully"
+);
+
+location.reload();
+
+}
+
+</script>
+
+<script src="js/navbar.js"></script>
+
+<script src="js/theme.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
