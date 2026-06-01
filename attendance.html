@@ -343,7 +343,27 @@ document
 }
 
 container.innerHTML =
-html;
+
+`
+<div class="alert alert-warning">
+
+Tick only the students who are present.
+
+</div>
+
+<div class="alert alert-primary">
+
+Total Students:
+<strong>
+
+${loadedStudents.length}
+
+</strong>
+
+</div>
+
+${html}
+`;
 
 }
 
@@ -363,6 +383,16 @@ document.getElementById(
 "attendanceDate"
 ).value;
 
+const studentClass =
+document.getElementById(
+"studentClass"
+).value;
+
+const group =
+document.getElementById(
+"group"
+).value;
+
 /* DUPLICATE CHECK */
 
 const attendanceSnapshot =
@@ -370,16 +400,18 @@ await getDocs(
 collection(db,"attendance")
 );
 
-let alreadyExists =
-false;
+let alreadyExists = false;
 
 attendanceSnapshot.forEach(doc=>{
 
-const item =
-doc.data();
+const item = doc.data();
 
 if(
 item.attendanceDate === attendanceDate
+&&
+item.studentClass === studentClass
+&&
+(item.group || "") === (group || "")
 ){
 
 alreadyExists = true;
@@ -391,12 +423,14 @@ alreadyExists = true;
 if(alreadyExists){
 
 alert(
-"Attendance already taken for this date."
+"Attendance already taken for this Class/Group on this date."
 );
 
 return;
 
 }
+
+/* SAVE */
 
 const checkboxes =
 document.querySelectorAll(
@@ -413,10 +447,7 @@ checkbox.dataset.id
 );
 
 await addDoc(
-collection(
-db,
-"attendance"
-),
+collection(db,"attendance"),
 {
 
 studentId:
@@ -441,8 +472,7 @@ checkbox.checked
 "Absent",
 
 createdAt:
-new Date()
-.toISOString()
+new Date().toISOString()
 
 }
 );
