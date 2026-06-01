@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Create Program</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+border-radius:16px;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+</style>
+
+<link rel="stylesheet" href="css/theme.css">
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<div class="card">
+
+<div class="card-body">
+
+<h2 class="mb-4">
+Create Program
+</h2>
+
+<form id="programForm">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Program Name
+</label>
+
+<input
+type="text"
+id="programName"
+class="form-control"
+placeholder="IELTS Batch"
+required>
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Program Fee
+</label>
+
+<input
+type="number"
+id="programFee"
+class="form-control"
+placeholder="5000">
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Intake Month
+</label>
+
+<input
+type="text"
+id="intakeMonth"
+class="form-control"
+placeholder="July 2026">
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Status
+</label>
+
+<select
+id="status"
+class="form-control">
+
+<option value="Open">
+Open
+</option>
+
+<option value="Closed">
+Closed
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="mb-3">
+
+<label class="mb-2">
+Remarks
+</label>
+
+<textarea
+id="remarks"
+class="form-control"
+rows="3">
+</textarea>
+
+</div>
+
+<button
+type="submit"
+class="btn btn-primary">
+
+Save Program
+
+</button>
+
+</form>
+
+<hr class="my-4">
+
+<h4>
+Program List
+</h4>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
+
+<tr>
+
+<th>Program</th>
+<th>Fee</th>
+<th>Intake</th>
+<th>Status</th>
+<th>Remarks</th>
+
+</tr>
+
+</thead>
+
+<tbody id="programTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+addDoc,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* SAVE PROGRAM */
+
+document
+.getElementById("programForm")
+.addEventListener(
+"submit",
+async function(e){
+
+e.preventDefault();
+
+const programName =
+document
+.getElementById("programName")
+.value;
+
+const programFee =
+Number(
+document
+.getElementById("programFee")
+.value || 0
+);
+
+const intakeMonth =
+document
+.getElementById("intakeMonth")
+.value;
+
+const status =
+document
+.getElementById("status")
+.value;
+
+const remarks =
+document
+.getElementById("remarks")
+.value;
+
+await addDoc(
+collection(db,"programs"),
+{
+
+programName,
+programFee,
+intakeMonth,
+status,
+remarks,
+
+createdAt:
+new Date().toISOString()
+
+}
+);
+
+alert(
+"Program Created Successfully"
+);
+
+document
+.getElementById("programForm")
+.reset();
+
+loadPrograms();
+
+}
+);
+
+/* LOAD PROGRAMS */
+
+async function loadPrograms(){
+
+const snapshot =
+await getDocs(
+collection(db,"programs")
+);
+
+let html = "";
+
+snapshot.forEach(doc=>{
+
+const program =
+doc.data();
+
+html += `
+
+<tr>
+
+<td>
+${program.programName}
+</td>
+
+<td>
+${program.programFee || 0} BDT
+</td>
+
+<td>
+${program.intakeMonth || "-"}
+</td>
+
+<td>
+
+${
+program.status === "Open"
+
+?
+
+'<span class="badge bg-success">Open</span>'
+
+:
+
+'<span class="badge bg-danger">Closed</span>'
+
+}
+
+</td>
+
+<td>
+${program.remarks || "-"}
+</td>
+
+</tr>
+
+`;
+
+});
+
+if(html === ""){
+
+html = `
+
+<tr>
+
+<td colspan="5" class="text-center">
+
+No Program Found
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+document
+.getElementById("programTable")
+.innerHTML =
+html;
+
+}
+
+loadPrograms();
+
+</script>
+
+<script src="js/navbar.js"></script>
+<script src="js/theme.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
