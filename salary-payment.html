@@ -1,1 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Salary Payment</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f5f7fa;
+}
+
+.card{
+border:none;
+box-shadow:0 0 15px rgba(0,0,0,.08);
+}
+
+#searchResults{
+position:absolute;
+width:100%;
+z-index:1000;
+}
+
+.search-item{
+cursor:pointer;
+}
+
+.search-item:hover{
+background:#f1f1f1;
+}
+
+</style>
+
+<link rel="stylesheet" href="css/theme.css">
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<div class="card">
+
+<div class="card-body">
+
+<h2 class="mb-4">
+Salary Payment
+</h2>
+
+<div class="position-relative mb-4">
+
+<label>Search Teacher</label>
+
+<input
+type="text"
+id="searchInput"
+class="form-control"
+placeholder="Teacher ID, Name or Mobile">
+
+<div
+id="searchResults"
+class="list-group">
+</div>
+
+</div>
+
+<div
+id="teacherSection"
+style="display:none;">
+
+<div class="alert alert-primary">
+
+<strong id="teacherName"></strong>
+
+<br>
+
+ID:
+<span id="teacherId"></span>
+
+<br>
+
+Designation:
+<span id="designation"></span>
+
+<br>
+
+Fixed Salary:
+<span id="fixedSalary"></span>
+
+<br>
+
+Per Class Rate:
+<span id="perClassRate"></span>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-3 mb-3">
+
+<label>Month</label>
+
+<select
+id="month"
+class="form-control">
+
+<option>January</option>
+<option>February</option>
+<option>March</option>
+<option>April</option>
+<option>May</option>
+<option>June</option>
+<option>July</option>
+<option>August</option>
+<option>September</option>
+<option>October</option>
+<option>November</option>
+<option>December</option>
+
+</select>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label>Year</label>
+
+<input
+type="number"
+id="year"
+class="form-control"
+value="2026">
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label>Classes Taken</label>
+
+<input
+type="number"
+id="classesTaken"
+class="form-control"
+value="0">
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label>Bonus</label>
+
+<input
+type="number"
+id="bonus"
+class="form-control"
+value="0">
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+
+<label>Additional Payment</label>
+
+<input
+type="number"
+id="additionalPayment"
+class="form-control"
+value="0">
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>Reason</label>
+
+<input
+type="text"
+id="additionalReason"
+class="form-control">
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+<label>Deduction</label>
+
+<input
+type="number"
+id="deduction"
+class="form-control"
+value="0">
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label>Payment Status</label>
+
+<select
+id="paymentStatus"
+class="form-control">
+
+<option>Paid</option>
+<option>Pending</option>
+
+</select>
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label>Remarks</label>
+
+<input
+type="text"
+id="remarks"
+class="form-control">
+
+</div>
+
+</div>
+
+<div class="alert alert-success">
+
+Class Earnings:
+<strong id="classEarnings">
+0
+</strong>
+
+<br>
+
+Net Salary:
+<strong id="netSalary">
+0
+</strong>
+
+</div>
+
+<button
+id="saveBtn"
+class="btn btn-primary">
+
+Save Salary
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db }
+from "./js/firebase-config.js";
+
+import {
+collection,
+getDocs,
+addDoc,
+query,
+where
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let teachers = [];
+let selectedTeacher = null;
+
+const teacherSnapshot =
+await getDocs(
+collection(db,"teachers")
+);
+
+teacherSnapshot.forEach(doc=>{
+
+teachers.push(doc.data());
+
+});
+
+document
+.getElementById("searchInput")
+.addEventListener(
+"input",
+function(){
+
+const value =
+this.value
+.toLowerCase();
+
+const results =
+document.getElementById(
+"searchResults"
+);
+
+results.innerHTML = "";
+
+if(value.length < 1){
+return;
+}
+
+teachers
+.filter(teacher=>
+
+(teacher.teacherName || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(teacher.teacherId || "")
+.toLowerCase()
+.includes(value)
+
+||
+
+(teacher.mobile || "")
+.toLowerCase()
+.includes(value)
+
+)
+.slice(0,10)
+.forEach(teacher=>{
+
+const item =
+document.createElement("a");
+
+item.className =
+"list-group-item list-group-item-action search-item";
+
+item.innerHTML = `
+
+<strong>
+${teacher.teacherId}
+</strong>
+
+-
+${teacher.teacherName}
+
+`;
+
+item.onclick = ()=>{
+
+selectedTeacher =
+teacher;
+
+document.getElementById(
+"teacherSection"
+).style.display =
+"block";
+
+document.getElementById(
+"teacherName"
+).innerText =
+teacher.teacherName;
+
+document.getElementById(
+"teacherId"
+).innerText =
+teacher.teacherId;
+
+document.getElementById(
+"designation"
+).innerText =
+teacher.designation;
+
+document.getElementById(
+"fixedSalary"
+).innerText =
+teacher.fixedSalary;
+
+document.getElementById(
+"perClassRate"
+).innerText =
+teacher.perClassRate;
+
+results.innerHTML = "";
+
+calculateSalary();
+
+};
+
+results.appendChild(item);
+
+});
+
+}
+);
+
+function calculateSalary(){
+
+if(!selectedTeacher){
+return;
+}
+
+const classesTaken =
+Number(
+document.getElementById(
+"classesTaken"
+).value || 0
+);
+
+const bonus =
+Number(
+document.getElementById(
+"bonus"
+).value || 0
+);
+
+const additional =
+Number(
+document.getElementById(
+"additionalPayment"
+).value || 0
+);
+
+const deduction =
+Number(
+document.getElementById(
+"deduction"
+).value || 0
+);
+
+const classEarnings =
+classesTaken *
+selectedTeacher.perClassRate;
+
+const netSalary =
+selectedTeacher.fixedSalary
++
+classEarnings
++
+bonus
++
+additional
+-
+deduction;
+
+document.getElementById(
+"classEarnings"
+).innerText =
+classEarnings;
+
+document.getElementById(
+"netSalary"
+).innerText =
+netSalary;
+
+}
+
+[
+"classesTaken",
+"bonus",
+"additionalPayment",
+"deduction"
+]
+.forEach(id=>{
+
+document
+.getElementById(id)
+.addEventListener(
+"input",
+calculateSalary
+);
+
+});
+
+document
+.getElementById("saveBtn")
+.addEventListener(
+"click",
+async ()=>{
+
+if(!selectedTeacher){
+
+alert(
+"Select Teacher First"
+);
+
+return;
+
+}
+
+const month =
+document.getElementById(
+"month"
+).value;
+
+const year =
+document.getElementById(
+"year"
+).value;
+
+const duplicateQuery =
+query(
+collection(
+db,
+"teacher_salary"
+),
+
+where(
+"teacherId",
+"==",
+selectedTeacher.teacherId
+),
+
+where(
+"month",
+"==",
+month
+),
+
+where(
+"year",
+"==",
+year
+)
+
+);
+
+const duplicateSnapshot =
+await getDocs(
+duplicateQuery
+);
+
+if(
+!duplicateSnapshot.empty
+){
+
+alert(
+"Salary already recorded for this month."
+);
+
+return;
+
+}
+
+const classesTaken =
+Number(
+document.getElementById(
+"classesTaken"
+).value
+);
+
+const classEarnings =
+classesTaken *
+selectedTeacher.perClassRate;
+
+const netSalary =
+selectedTeacher.fixedSalary
++
+classEarnings
++
+Number(document.getElementById("bonus").value || 0)
++
+Number(document.getElementById("additionalPayment").value || 0)
+-
+Number(document.getElementById("deduction").value || 0);
+
+await addDoc(
+collection(
+db,
+"teacher_salary"
+),
+{
+
+teacherId:
+selectedTeacher.teacherId,
+
+teacherName:
+selectedTeacher.teacherName,
+
+designation:
+selectedTeacher.designation,
+
+month,
+year,
+
+classesTaken,
+
+fixedSalary:
+selectedTeacher.fixedSalary,
+
+perClassRate:
+selectedTeacher.perClassRate,
+
+classEarnings,
+
+bonus:
+Number(document.getElementById("bonus").value),
+
+additionalPayment:
+Number(document.getElementById("additionalPayment").value),
+
+additionalReason:
+document.getElementById("additionalReason").value,
+
+deduction:
+Number(document.getElementById("deduction").value),
+
+netSalary,
+
+paymentStatus:
+document.getElementById("paymentStatus").value,
+
+remarks:
+document.getElementById("remarks").value,
+
+createdAt:
+new Date().toISOString()
+
+}
+);
+
+alert(
+"Salary Saved Successfully"
+);
+
+location.reload();
+
+}
+);
+
+</script>
+
+<script src="js/navbar.js"></script>
+<script src="js/theme.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
