@@ -1,3 +1,27 @@
+/* AUTH CHECK */
+
+const currentPage =
+window.location.pathname
+.split("/")
+.pop();
+
+if(
+currentPage !== "index.html" &&
+currentPage !== ""
+){
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+
+window.location.href =
+"index.html";
+
+}
+
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 
 const navbar = `
@@ -400,7 +424,6 @@ if(
 return;
 }
 
-localStorage.clear();
 
 sessionStorage.clear();
 
@@ -423,7 +446,12 @@ if(
 return;
 }
 
+localStorage.removeItem(
+"loggedIn"
+);
+
 window.location.href =
 "index.html";
 
 }
+
