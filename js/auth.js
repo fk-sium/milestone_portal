@@ -1,20 +1,19 @@
-document
-.getElementById("loginForm")
-.addEventListener(
+const loginForm =
+document.getElementById("loginForm");
+
+if(loginForm){
+
+loginForm.addEventListener(
 "submit",
 function(e){
 
 e.preventDefault();
 
 const username =
-document
-.getElementById("username")
-.value;
+document.getElementById("username").value;
 
 const password =
-document
-.getElementById("password")
-.value;
+document.getElementById("password").value;
 
 if(
 username === "admin" &&
@@ -39,3 +38,18 @@ alert(
 }
 
 });
+
+}
+else{
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+
+window.location.href =
+"index.html";
+
+}
+
+}
