@@ -300,7 +300,7 @@ export async function generateSalaryPDF(data) {
     doc.setFontSize(4);
 
     doc.text(
-        "Thank you for being a part of Milestone.",
+        "",
         70,
         180,
         { align:"center" }
