@@ -1,91 +1,313 @@
-export function generateSalaryPDF(data){
+async function loadLogo() {
 
-const {
-teacherName,
-designation,
-month,
-year,
-fixedSalary,
-classEarnings,
-bonus,
-additionalPayment,
-deduction,
-netSalary,
-paymentStatus,
-remarks
-} = data;
+    return new Promise((resolve, reject) => {
 
-const { jsPDF } = window.jspdf;
+        const img = new Image();
 
-const doc = new jsPDF();
+        img.src = "images/logo.png";
 
-doc.setFontSize(24);
-doc.text("MILESTONE",105,20,{align:"center"});
+        img.onload = () => {
 
-doc.setFontSize(12);
-doc.text("Salary Payment Receipt",105,30,{align:"center"});
+            const canvas =
+            document.createElement("canvas");
 
-doc.line(15,40,195,40);
+            canvas.width = img.width;
+            canvas.height = img.height;
 
-let y = 55;
+            const ctx =
+            canvas.getContext("2d");
 
-doc.text(`Teacher Name: ${teacherName}`,20,y);
-y += 10;
+            ctx.drawImage(img, 0, 0);
 
-doc.text(`Designation: ${designation}`,20,y);
-y += 10;
+            resolve(
+                canvas.toDataURL("image/png")
+            );
 
-doc.text(`Month: ${month}`,20,y);
-doc.text(`Year: ${year}`,120,y);
+        };
 
-y += 15;
+        img.onerror = reject;
 
-doc.text(`Fixed Salary: ${fixedSalary}`,20,y);
-y += 10;
+    });
 
-doc.text(`Class Earnings: ${classEarnings}`,20,y);
-y += 10;
+}
 
-doc.text(`Bonus: ${bonus}`,20,y);
-y += 10;
+export async function generateSalaryPDF(data) {
 
-doc.text(`Additional Payment: ${additionalPayment}`,20,y);
-y += 10;
+    const { jsPDF } = window.jspdf;
 
-doc.text(`Deduction: ${deduction}`,20,y);
-y += 15;
+    const doc = new jsPDF({
 
-doc.line(15,y,195,y);
+        orientation: "portrait",
+        unit: "mm",
+        format: "a5"
 
-y += 15;
+    });
 
-doc.setFontSize(14);
-doc.text(`Net Salary: ${netSalary}`,20,y);
+    let logo = null;
 
-y += 20;
+    try {
 
-doc.setFontSize(11);
+        logo = await loadLogo();
 
-doc.text(`Status: ${paymentStatus}`,20,y);
+    }
+    catch(err){
 
-y += 10;
+        console.log(err);
 
-doc.text(`Remarks: ${remarks || "-"}`,20,y);
+    }
 
-y += 40;
+    /* HEADER */
 
-doc.line(130,y,190,y);
+    if(logo){
 
-y += 8;
+        doc.addImage(
+            logo,
+            "PNG",
+            18,
+            8,
+            30,
+            30
+        );
 
-doc.text("Nurul Abshar (Sabik)",135,y);
+    }
 
-y += 8;
+    doc.setTextColor(15,32,80);
 
-doc.text("Founder & CEO",145,y);
+    doc.setFont("times","bold");
 
-doc.save(
-`${teacherName}_${month}_${year}_Salary_Receipt.pdf`
-);
+    doc.setFontSize(24);
+
+    doc.text(
+        "M I L E S T O N E",
+        80,
+        15,
+        { align:"center" }
+    );
+
+    doc.setTextColor(0,0,0);
+
+    doc.setFont("helvetica","normal");
+
+    doc.setFontSize(10);
+
+    doc.text(
+        "A DIGITAL LEARNING CENTRE",
+        80,
+        22,
+        { align:"center" }
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+        "SALARY PAYMENT RECEIPT",
+        80,
+        29,
+        { align:"center" }
+    );
+
+    doc.setDrawColor(150);
+
+    doc.line(
+        10,
+        36,
+        138,
+        36
+    );
+
+    /* RECEIPT INFO */
+
+    let y = 46;
+
+    doc.setFontSize(9);
+
+    doc.text(
+        `Date: ${new Date().toLocaleDateString()}`,
+        10,
+        y
+    );
+
+    doc.text(
+        `Month: ${data.month} ${data.year}`,
+        95,
+        y
+    );
+
+    y += 10;
+
+    /* TEACHER INFORMATION */
+
+    doc.setFillColor(245,245,245);
+
+    doc.rect(
+        10,
+        y,
+        128,
+        36,
+        "F"
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+        "Teacher Information",
+        14,
+        y + 7
+    );
+
+    doc.setFontSize(9);
+
+    doc.text(
+        `Teacher ID: ${data.teacherId || "-"}`,
+        14,
+        y + 15
+    );
+
+    doc.text(
+        `Teacher Name: ${data.teacherName}`,
+        14,
+        y + 22
+    );
+
+    doc.text(
+        `Designation: ${data.designation}`,
+        14,
+        y + 29
+    );
+
+    y += 48;
+
+    /* SALARY INFORMATION */
+
+    doc.setFillColor(248,248,248);
+
+    doc.rect(
+        10,
+        y,
+        128,
+        58,
+        "F"
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+        "Salary Information",
+        14,
+        y + 7
+    );
+
+    doc.setFontSize(9);
+
+    doc.text(
+        `Fixed Salary: ${data.fixedSalary} BDT`,
+        14,
+        y + 17
+    );
+
+    doc.text(
+        `Class Earnings: ${data.classEarnings} BDT`,
+        75,
+        y + 17
+    );
+
+    doc.text(
+        `Bonus: ${data.bonus} BDT`,
+        14,
+        y + 27
+    );
+
+    doc.text(
+        `Additional Payment: ${data.additionalPayment} BDT`,
+        75,
+        y + 27
+    );
+
+    doc.text(
+        `Deduction: ${data.deduction} BDT`,
+        14,
+        y + 37
+    );
+
+    doc.text(
+        `Net Salary: ${data.netSalary} BDT`,
+        75,
+        y + 37
+    );
+
+    doc.text(
+        `Status: ${data.paymentStatus}`,
+        14,
+        y + 47
+    );
+
+    y += 70;
+
+    /* REMARKS */
+
+    doc.setFontSize(10);
+
+    doc.text(
+        `Remarks: ${data.remarks || "-"}`,
+        10,
+        y
+    );
+
+    /* SIGNATURES */
+
+    y += 25;
+
+
+    doc.line(
+        90,
+        y,
+        130,
+        y
+    );
+
+    y += 6;
+
+    doc.setFontSize(9);
+
+
+    doc.text(
+        "Approved By",
+        110,
+        y,
+        { align:"center" }
+    );
+
+    y += 5;
+
+    doc.text(
+        "Nurul Abshar (Sabik)",
+        110,
+        y,
+        { align:"center" }
+    );
+
+    y += 5;
+
+    doc.text(
+        "Founder & CEO",
+        110,
+        y,
+        { align:"center" }
+    );
+
+    /* FOOTER */
+
+    doc.setFontSize(8);
+
+    doc.text(
+        "Thank you for being a part of Milestone.",
+        74,
+        200,
+        { align:"center" }
+    );
+
+    doc.save(
+        `${data.teacherName}_${data.month}_${data.year}_Salary_Receipt.pdf`
+    );
 
 }
