@@ -275,6 +275,60 @@ Merit List
 
 </li>
 
+<li class="nav-item dropdown">
+
+<a
+class="nav-link dropdown-toggle"
+href="#"
+role="button"
+data-bs-toggle="dropdown">
+
+Teacher Management
+
+</a>
+
+<ul class="dropdown-menu">
+
+<li>
+
+<a
+class="dropdown-item"
+href="add-teacher.html">
+
+Add Teacher
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="salary-payment.html">
+
+Salary Payment
+
+</a>
+
+</li>
+
+<li>
+
+<a
+class="dropdown-item"
+href="salary-history.html">
+
+Salary History
+
+</a>
+
+</li>
+
+</ul>
+
+</li>
+
 <!-- REPORTS -->
 
 <li class="nav-item">
