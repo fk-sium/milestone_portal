@@ -175,7 +175,7 @@ export async function generateSalaryPDF(data) {
         y + 29
     );
 
-    y += 48;
+    y += 44;
 
     /* SALARY INFORMATION */
 
@@ -241,7 +241,7 @@ export async function generateSalaryPDF(data) {
         y + 47
     );
 
-    y += 70;
+    y += 65;
 
     /* REMARKS */
 
@@ -255,7 +255,7 @@ export async function generateSalaryPDF(data) {
 
     /* SIGNATURES */
 
-    y += 25;
+    y += 20;
 
 
     doc.line(
@@ -297,12 +297,12 @@ export async function generateSalaryPDF(data) {
 
     /* FOOTER */
 
-    doc.setFontSize(8);
+    doc.setFontSize(4);
 
     doc.text(
         "Thank you for being a part of Milestone.",
-        74,
-        200,
+        70,
+        180,
         { align:"center" }
     );
 
