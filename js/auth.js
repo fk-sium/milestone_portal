@@ -1,23 +1,53 @@
-const loginForm =
-document.getElementById("loginForm");
+import { db }
+from "./firebase-config.js";
 
-if(loginForm){
+import {
+doc,
+getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-loginForm.addEventListener(
+document
+.getElementById("loginForm")
+.addEventListener(
 "submit",
-function(e){
+async function(e){
 
 e.preventDefault();
 
 const username =
-document.getElementById("username").value;
+document
+.getElementById("username")
+.value;
 
 const password =
-document.getElementById("password").value;
+document
+.getElementById("password")
+.value;
+
+try{
+
+const loginDoc =
+await getDoc(
+doc(db,"settings","login")
+);
+
+if(!loginDoc.exists()){
+
+alert(
+"Login settings not found"
+);
+
+return;
+
+}
+
+const data =
+loginDoc.data();
 
 if(
-username === "admin" &&
-password === "admin123"
+username === data.username &&
+password === data.password
 ){
 
 localStorage.setItem(
@@ -37,19 +67,15 @@ alert(
 
 }
 
+}
+catch(error){
+
+console.error(error);
+
+alert(
+"Login Error"
+);
+
+}
+
 });
-
-}
-else{
-
-if(
-localStorage.getItem("loggedIn")
-!== "true"
-){
-
-window.location.href =
-"index.html";
-
-}
-
-}
