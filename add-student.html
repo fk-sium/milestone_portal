@@ -147,6 +147,15 @@ Day
 <input type="text" id="referredBy" class="form-control">
 </div>
 
+<div class="col-12 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <label class="mb-0">Student Subjects</label>
+    <button type="button" id="addSubjectBtn" class="btn btn-outline-primary btn-sm">+ Add Subject</button>
+</div>
+<div id="subjectsContainer"></div>
+<small class="text-muted">Enter each subject the student is enrolled in. You can add multiple custom subjects.</small>
+</div>
+
 <div class="col-md-12 mb-3">
 <label>Remarks</label>
 <textarea id="remarks" class="form-control" rows="3"></textarea>
@@ -212,6 +221,37 @@ classSelect.addEventListener(
 );
 
 updateGroupField();
+
+/* CUSTOM STUDENT SUBJECTS */
+const subjectsContainer = document.getElementById("subjectsContainer");
+
+function addSubjectRow(value = "") {
+    const row = document.createElement("div");
+    row.className = "input-group mb-2 subject-entry";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "form-control student-subject";
+    input.placeholder = "Enter subject name";
+    input.value = value;
+    input.maxLength = 100;
+    input.required = true;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn btn-outline-danger";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () => row.remove());
+
+    row.append(input, removeButton);
+    subjectsContainer.appendChild(row);
+}
+
+document.getElementById("addSubjectBtn").addEventListener("click", () => {
+    addSubjectRow();
+});
+
+addSubjectRow();
 
 </script>
 
