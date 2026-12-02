@@ -399,7 +399,9 @@ Collection Summary
 
 </ul>
 
-<div class="d-flex gap-2">
+<div class="d-flex align-items-center gap-2 flex-wrap">
+
+<span id="liveClock" class="text-white small fw-semibold px-2" aria-live="off" title="Bangladesh Standard Time">--:--:-- --</span>
 
 <button
 id="themeToggle"
@@ -439,6 +441,21 @@ document.body.insertAdjacentHTML(
 "afterbegin",
 navbar
 );
+
+// Live Bangladesh clock; updates every second and is independent of device timezone.
+const clockElement = document.getElementById("liveClock");
+function updateBangladeshClock() {
+    if (!clockElement) return;
+    clockElement.textContent = new Intl.DateTimeFormat("en-BD", {
+        timeZone: "Asia/Dhaka",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    }).format(new Date()) + " · BD";
+}
+updateBangladeshClock();
+setInterval(updateBangladeshClock, 1000);
 
 });
 
