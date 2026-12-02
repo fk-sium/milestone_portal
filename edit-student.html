@@ -107,6 +107,14 @@
 <input type="text" id="referredBy" class="form-control">
 </div>
 
+<div class="col-12 mb-3">
+    <label class="form-label">Student Subjects</label>
+    <div id="subjectList"></div>
+    <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addSubjectBtn">
+        + Add Subject
+    </button>
+</div>
+
 </div>
 
 <button
@@ -189,9 +197,40 @@ student.monthlyFee || "";
 document.getElementById("referredBy").value =
 student.referredBy || "";
 
+renderSubjects(Array.isArray(student.subjects) ? student.subjects : []);
+
 }
 
 loadStudent();
+
+const subjectList = document.getElementById("subjectList");
+
+function addSubjectRow(value = "") {
+    const row = document.createElement("div");
+    row.className = "input-group mb-2";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "form-control student-subject";
+    input.placeholder = "Enter subject name";
+    input.value = value;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn btn-outline-danger";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () => row.remove());
+
+    row.append(input, removeButton);
+    subjectList.appendChild(row);
+}
+
+function renderSubjects(subjects) {
+    subjectList.innerHTML = "";
+    subjects.forEach(subject => addSubjectRow(subject));
+}
+
+document.getElementById("addSubjectBtn").addEventListener("click", () => addSubjectRow());
 
 const classSelect = document.getElementById("studentClass");
 const groupSelect = document.getElementById("group");
@@ -220,6 +259,18 @@ async function(e){
 
 e.preventDefault();
 
+const subjects = Array.from(
+    document.querySelectorAll(".student-subject")
+)
+    .map(input => input.value.trim())
+    .filter(Boolean);
+
+const uniqueSubjects = subjects.filter((subject, index, allSubjects) =>
+    allSubjects.findIndex(
+        item => item.toLowerCase() === subject.toLowerCase()
+    ) === index
+);
+
 await updateDoc(
 studentRef,
 {
@@ -241,6 +292,8 @@ document.getElementById("studentClass").value,
 
 group:
 document.getElementById("group").value,
+
+subjects: uniqueSubjects,
 
 shift:
 document.getElementById("shift").value,
