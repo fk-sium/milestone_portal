@@ -62,10 +62,19 @@ async function loadStudents(){
   loadedStudents=subjectMode?allStudents.filter(s=>Array.isArray(s.subjects)&&s.subjects.some(x=>String(x).trim().toLowerCase()===subject.toLowerCase())):allStudents;
   if(!loadedStudents.length){resetRoster(subjectMode?"No active students are enrolled in this subject.":"No active students found in this class/group.");return;}
   const existing=await getDocs(collection(db,"attendance"));
-  const duplicate=existing.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")===sessionType&&(x.sessionLabel||"Regular")===sessionLabel;});
-  if(duplicate){resetRoster("Attendance already exists for this class and session on this date. Review it in Attendance Report.");return;}
+  if(sessionType==="Regular"){
+   const alreadyMarked=new Set(existing.docs.map(d=>d.data()).filter(x=>x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")!=="Extra").map(x=>String(x.studentId||"")));
+   const before=loadedStudents.length;
+   loadedStudents=loadedStudents.filter(s=>!alreadyMarked.has(String(s.studentId||"")));
+   if(!loadedStudents.length){resetRoster("All students in this class/session already have attendance recorded for this date.");return;}
+   if(loadedStudents.length<before) $("studentContainer").dataset.skipped=String(before-loadedStudents.length);
+  }else{
+   const duplicate=existing.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&x.sessionType==="Extra"&&(x.sessionLabel||"")===sessionLabel;});
+   if(duplicate){resetRoster("This extra-class session label has already been recorded for this date. Use a different label for a separate session.");return;}
+  }
   const sessionText=sessionType==="Extra"?"Extra: "+sessionLabel:"Regular Class";
-  $("studentContainer").innerHTML='<div class="alert alert-warning">Tick only students who are present. Unchecked students will be saved as Absent.</div><div class="alert alert-primary">'+(subjectMode?'Subject: <strong>'+escapeHtml(subject)+'</strong>':'<strong>General / Whole Class</strong>')+' · '+escapeHtml(sessionText)+' · Students: <strong>'+loadedStudents.length+'</strong></div>'+loadedStudents.map(s=>'<div class="student-row"><div class="form-check"><input class="form-check-input attendance-check" type="checkbox" data-id="'+escapeHtml(s.firebaseId)+'" checked><label class="form-check-label">'+escapeHtml(s.studentId||"")+' - '+escapeHtml(s.studentName||"")+'</label></div></div>').join("");
+  const skippedCount=Number($("studentContainer").dataset.skipped||0);$("studentContainer").dataset.skipped="0";
+  $("studentContainer").innerHTML=(skippedCount?'<div class="alert alert-info">'+skippedCount+' student(s) were excluded because attendance was already recorded today.</div>':'')+'<div class="alert alert-warning">Tick only students who are present. Unchecked students will be saved as Absent.</div><div class="alert alert-primary">'+(subjectMode?'Subject: <strong>'+escapeHtml(subject)+'</strong>':'<strong>General / Whole Class</strong>')+' · '+escapeHtml(sessionText)+' · Students: <strong>'+loadedStudents.length+'</strong></div>'+loadedStudents.map(s=>'<div class="student-row"><div class="form-check"><input class="form-check-input attendance-check" type="checkbox" data-id="'+escapeHtml(s.firebaseId)+'" checked><label class="form-check-label">'+escapeHtml(s.studentId||"")+' - '+escapeHtml(s.studentName||"")+'</label></div></div>').join("");
   $("saveAttendance").style.display="inline-block";
  }catch(e){console.error(e);alert(e.message||"Unable to load attendance roster. Check your connection.");}
  finally{button.disabled=false;button.textContent="Load Students";}
@@ -77,11 +86,11 @@ async function saveAttendance(){
  const button=$("saveAttendance");button.disabled=true;button.textContent="Saving...";
  try{
   const check=await getDocs(collection(db,"attendance"));
-  const duplicate=check.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")===sessionType&&(x.sessionLabel||"Regular")===sessionLabel;});
-  if(duplicate){alert("Attendance already exists for this class and session on this date.");return;}
-  const batch=writeBatch(db),now=new Date().toISOString();
-  document.querySelectorAll(".attendance-check").forEach(box=>{const s=loadedStudents.find(x=>x.firebaseId===box.dataset.id);if(!s)return;const ref=doc(collection(db,"attendance"));batch.set(ref,{studentId:s.studentId,studentName:s.studentName,studentClass:s.studentClass,group:s.group||"",subject,sessionType,sessionLabel,attendanceDate:date,status:box.checked?"Present":"Absent",createdAt:now});});
-  await batch.commit();alert((subjectMode?"Subject-wise":"General class")+" attendance saved successfully.");location.reload();
+  const alreadyMarked=sessionType==="Regular"?new Set(check.docs.map(d=>d.data()).filter(x=>x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")!=="Extra").map(x=>String(x.studentId||""))):new Set();
+  const batch=writeBatch(db),now=new Date().toISOString();let saved=0,skipped=0;
+  document.querySelectorAll(".attendance-check").forEach(box=>{const s=loadedStudents.find(x=>x.firebaseId===box.dataset.id);if(!s)return;if(alreadyMarked.has(String(s.studentId||""))){skipped++;return;}const ref=doc(collection(db,"attendance"));batch.set(ref,{studentId:s.studentId,studentName:s.studentName,studentClass:s.studentClass,group:s.group||"",subject,sessionType,sessionLabel,attendanceDate:date,status:box.checked?"Present":"Absent",createdAt:now});saved++;});
+  if(!saved){alert("No new attendance was saved because these students already have a record for this date and session.");return;}
+  await batch.commit();alert((subjectMode?"Subject-wise":"General class")+" attendance saved for "+saved+" student(s)."+(skipped?" "+skipped+" duplicate record(s) were skipped.":""));location.reload();
  }catch(e){console.error(e);alert("Could not save attendance. Please check your connection and try again.");}
  finally{button.disabled=false;button.textContent="Save Attendance";}
 }
