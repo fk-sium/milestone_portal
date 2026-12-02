@@ -224,7 +224,7 @@ snapshot.forEach(doc => {
 const student = doc.data();
 const status = String(student.status || "Active").trim();
 
-if (["Left", "Inactive", "Dropped"].includes(status)) {
+if (["Left", "Inactive", "Dropped", "Graduated"].includes(status)) {
     return;
 }
 
