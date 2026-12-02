@@ -339,3 +339,24 @@ button:focus-visible {
     font-size: 12px;
     letter-spacing: .02em;
 }
+
+
+/* Dark-mode contrast fixes for page-specific components */
+[data-theme="dark"] .dashboard-title {
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .stat {
+    background: var(--surface-soft) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .stat .text-muted,
+[data-theme="dark"] .stat small {
+    color: var(--muted) !important;
+}
+
+[data-theme="dark"] .stat .fs-4 {
+    color: var(--text) !important;
+}
