@@ -467,6 +467,13 @@ SELECT STUDENT
 function selectStudent(student){
 
 selectedStudent = student;
+selectedExam = null;
+
+const examSelect = document.getElementById("examSelect");
+examSelect.innerHTML = '<option value="">Select Exam</option>';
+document.getElementById("subjectsContainer").innerHTML = "";
+document.getElementById("summarySection").style.display = "none";
+document.getElementById("remarks").value = "";
 
 document
 .getElementById("searchResults")
@@ -903,6 +910,12 @@ where(
 "examName",
 "==",
 selectedExam.examName
+),
+
+where(
+"group",
+"==",
+selectedStudent.group || ""
 )
 
 );
@@ -968,6 +981,9 @@ selectedStudent.studentName,
 
 studentClass:
 selectedStudent.studentClass,
+
+group:
+selectedStudent.group || "",
 
 examId:
 selectedExam.id,
