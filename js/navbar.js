@@ -40,10 +40,11 @@ const navbar = `
 
 <div class="container-fluid">
 
-<a class="navbar-brand"
+<a class="navbar-brand d-flex align-items-center gap-2"
 href="dashboard.html">
 
-Milestone
+<span>Milestone</span>
+<span id="liveClock" class="badge bg-light text-primary fw-semibold" style="font-size:.78rem;" aria-live="off" title="Bangladesh Standard Time">--:--:-- --</span>
 
 </a>
 
@@ -400,8 +401,6 @@ Collection Summary
 </ul>
 
 <div class="d-flex align-items-center gap-2 flex-wrap">
-
-<span id="liveClock" class="text-white small fw-semibold px-2" aria-live="off" title="Bangladesh Standard Time">--:--:-- --</span>
 
 <button
 id="themeToggle"
