@@ -295,7 +295,8 @@ collection(db,"teachers")
 
 teacherSnapshot.forEach(doc=>{
 
-teachers.push(doc.data());
+const teacher = doc.data();
+if ((teacher.employmentStatus || "Active") === "Active") teachers.push(teacher);
 
 });
 
