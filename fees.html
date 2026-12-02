@@ -348,7 +348,7 @@ const student =
 doc.data();
 
 const status = String(student.status || "Active").trim();
-if (["Left", "Inactive", "Dropped"].includes(status)) {
+if (["Left", "Inactive", "Dropped", "Graduated"].includes(status)) {
     return;
 }
 
@@ -450,7 +450,7 @@ return;
 }
 
 const studentStatus = String(currentStudent.status || "Active").trim();
-if (["Left", "Inactive", "Dropped"].includes(studentStatus)) {
+if (["Left", "Inactive", "Dropped", "Graduated"].includes(studentStatus)) {
     alert("Fee collection is not available for former students.");
     return;
 }
