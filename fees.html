@@ -252,6 +252,22 @@ from "./js/fee-receipt-generator.js";
 
 let currentStudent = null;
 
+function getClassName(classCode){
+
+    const classNames = {
+        "06": "Class 6",
+        "07": "Class 7",
+        "08": "Class 8",
+        "09": "Class 9",
+        "10": "Class 10",
+        "HSC1": "HSC 1st Year",
+        "HSC2": "HSC 2nd Year"
+    };
+
+    return classNames[classCode] || classCode || "";
+
+}
+
 /* SEARCH */
 
 document
@@ -329,7 +345,7 @@ currentStudent.studentName;
 document
 .getElementById("studentClass")
 .value =
-currentStudent.studentClass;
+getClassName(currentStudent.studentClass);
 
 document
 .getElementById("monthlyFee")
