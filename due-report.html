@@ -219,9 +219,14 @@ students = [];
 
 snapshot.forEach(doc => {
 
-students.push(
-doc.data()
-);
+const student = doc.data();
+const status = String(student.status || "Active").trim();
+
+if (["Left", "Inactive", "Dropped"].includes(status)) {
+    return;
+}
+
+students.push(student);
 
 });
 
