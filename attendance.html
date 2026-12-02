@@ -173,37 +173,23 @@ new Date()
 .toISOString()
 .split("T")[0];
 
-document
-.getElementById("studentClass")
-.addEventListener(
-"change",
-function(){
+const classSelect = document.getElementById("studentClass");
+const groupSelect = document.getElementById("group");
 
-const group =
-document.getElementById(
-"group"
-);
+function updateGroupField() {
+    const selectedClass = classSelect.value;
+    const groupRequired = ["09", "10", "HSC1", "HSC2"].includes(selectedClass);
 
-if(
-this.value === "06"
-||
-this.value === "07"
-||
-this.value === "08"
-){
+    groupSelect.disabled = !groupRequired;
+    groupSelect.required = groupRequired;
 
-group.value = "";
-group.disabled = true;
-
-}
-else{
-
-group.disabled = false;
-
+    if (!groupRequired) {
+        groupSelect.value = "";
+    }
 }
 
-}
-);
+classSelect.addEventListener("change", updateGroupField);
+updateGroupField();
 
 document
 .getElementById("loadStudents")
@@ -229,6 +215,14 @@ if(!studentClass){
 alert(
 "Select Class"
 );
+
+return;
+
+}
+
+if(["09", "10", "HSC1", "HSC2"].includes(studentClass) && !group){
+
+alert("Select Group");
 
 return;
 
