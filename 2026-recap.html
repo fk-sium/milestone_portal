@@ -13,7 +13,7 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 <body>
 <main class="container py-4">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-<div><div class="text-muted small">MILESTONE · ANNUAL OVERVIEW</div><h2 class="recap-title mb-1">2026 Recap</h2><div class="text-muted">A year-end snapshot of students, collections, attendance and employees</div></div>
+<div><div class="text-muted small">MILESTONE · ANNUAL OVERVIEW</div><h2 class="recap-title mb-1">2026 Recap</h2><div class="text-muted">A year-end snapshot of students, collections, attendance and employees</div><div class="small mt-1"><span class="badge text-bg-success">Data source: Milestone Backup Test only</span></div></div>
 <a href="dashboard.html" class="btn btn-outline-primary">← Dashboard</a>
 </div>
 <div id="loading" class="alert alert-info">Loading 2026 records from Firestore…</div>
@@ -58,7 +58,7 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 <div class="col-6 col-lg-4"><div class="card recap-card"><div class="card-body"><div class="text-muted">Salary Amount Marked Paid · 2026</div><div class="recap-number" id="salaryTotal">—</div></div></div></div>
 </div>
 </section>
-<p class="small text-muted mb-0">Figures are calculated from records currently stored in Firestore. Class counts reflect each student's current class, not their historical class on a past date. Collection totals include fee transactions dated in 2026; current active due is a live balance.</p>
+<p class="small text-muted mb-0">Figures are calculated exclusively from the Milestone Backup Test Firestore project. Class counts reflect each student's current class, not their historical class on a past date. Collection totals and outstanding dues are limited to 2026.</p>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -76,7 +76,13 @@ const recapFirebaseConfig = {
  measurementId: "G-LBSW1FSZB4"
 };
 const recapApp=initializeApp(recapFirebaseConfig,"milestone-2026-recap");
+if(recapApp.options.projectId!=="milestone-backup-test"){
+ throw new Error("Wrong Firebase project: 2026 Recap must use milestone-backup-test only.");
+}
 const db=getFirestore(recapApp);
+if(db.app.options.projectId!=="milestone-backup-test"){
+ throw new Error("Firestore source verification failed. Expected milestone-backup-test.");
+}
 const auth=getAuth(recapApp);
 const $=id=>document.getElementById(id);
 const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
