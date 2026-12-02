@@ -397,7 +397,7 @@ return;
 const matches =
 students.filter(student =>
 
-!["Left", "Inactive", "Dropped"].includes(
+!["Left", "Inactive", "Dropped", "Graduated"].includes(
     (student.status || "Active").toString().trim()
 )
 
