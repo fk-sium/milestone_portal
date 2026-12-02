@@ -15,22 +15,56 @@ window.location.pathname
 .split("/")
 .pop();
 
-if(
-currentPage !== "index.html" &&
-currentPage !== ""
-){
+const SESSION_DURATION = 24 * 60 * 60 * 1000;
+let sessionExpiryTimer = null;
 
-if(
-localStorage.getItem("loggedIn")
-!== "true"
-){
-
-window.location.href =
-"index.html";
-
+function expirePortalSession(){
+localStorage.removeItem("loggedIn");
+localStorage.removeItem("loginTimestamp");
+if(sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
+window.location.href = "index.html";
 }
 
+function validatePortalSession(){
+const loginTimestamp = Number(localStorage.getItem("loginTimestamp"));
+const loggedIn = localStorage.getItem("loggedIn") === "true";
+
+if(!loggedIn || !Number.isFinite(loginTimestamp) || loginTimestamp <= 0){
+localStorage.removeItem("loggedIn");
+localStorage.removeItem("loginTimestamp");
+if(currentPage !== "index.html" && currentPage !== ""){
+window.location.href = "index.html";
 }
+return false;
+}
+
+const remainingTime = SESSION_DURATION - (Date.now() - loginTimestamp);
+if(remainingTime <= 0){
+expirePortalSession();
+return false;
+}
+
+if(sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
+sessionExpiryTimer = setTimeout(expirePortalSession, remainingTime);
+return true;
+}
+
+if(currentPage !== "index.html" && currentPage !== ""){
+validatePortalSession();
+}
+
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden && currentPage !== "index.html" && currentPage !== ""){
+validatePortalSession();
+}
+});
+
+window.addEventListener("storage",event=>{
+if((event.key === "loggedIn" || event.key === "loginTimestamp") &&
+currentPage !== "index.html" && currentPage !== ""){
+validatePortalSession();
+}
+});
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -514,6 +548,9 @@ return;
 
 localStorage.removeItem(
 "loggedIn"
+);
+localStorage.removeItem(
+"loginTimestamp"
 );
 
 window.location.href =
