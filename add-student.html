@@ -172,6 +172,49 @@ Save Student
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+<script>
+
+const classSelect =
+document.getElementById("studentClass");
+
+const groupSelect =
+document.getElementById("group");
+
+function updateGroupField(){
+
+    const selectedClass = classSelect.value;
+
+    const groupRequired = [
+        "09",
+        "10",
+        "HSC1",
+        "HSC2"
+    ].includes(selectedClass);
+
+    if(groupRequired){
+
+        groupSelect.disabled = false;
+        groupSelect.required = true;
+
+    }else{
+
+        groupSelect.value = "";
+        groupSelect.required = false;
+        groupSelect.disabled = true;
+
+    }
+
+}
+
+classSelect.addEventListener(
+    "change",
+    updateGroupField
+);
+
+updateGroupField();
+
+</script>
+
 <script type="module" src="js/students.js"></script>
 
 <script src="js/navbar.js"></script>
