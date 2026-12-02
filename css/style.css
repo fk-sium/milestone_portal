@@ -4,10 +4,13 @@ font-family:Segoe UI,sans-serif;
 }
 
 .login-container{
-height:100vh;
+min-height:100vh;
 display:flex;
+flex-direction:column;
 justify-content:center;
 align-items:center;
+position:relative;
+padding:24px 16px 64px;
 }
 
 .login-card{
@@ -36,4 +39,9 @@ color:#6c757d;
 text-align:center;
 font-size:12px;
 letter-spacing:.02em;
+}
+.login-container > .site-footer{
+position:absolute;
+bottom:0;
+left:0;
 }
