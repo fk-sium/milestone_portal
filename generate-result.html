@@ -419,6 +419,11 @@ results.appendChild(item);
 async function selectStudent(student){
 
 selectedStudent = student;
+selectedExam = null;
+currentResults = [];
+document.getElementById("examSelect").innerHTML = '<option value="">Select Exam</option>';
+document.getElementById("resultTable").innerHTML = "";
+document.getElementById("summaryBox").style.display = "none";
 
 document
 .getElementById("searchResults")
@@ -476,14 +481,11 @@ const result =
 doc.data();
 
 if(
-result.studentId ===
-student.studentId
+result.studentId === student.studentId
+&&
+(!result.group || result.group === (student.group || ""))
 ){
-
-examSet.add(
-result.examName
-);
-
+examSet.add(result.examName);
 }
 
 });
@@ -512,8 +514,10 @@ document
 "change",
 async function(){
 
-selectedExam =
-this.value;
+selectedExam = this.value;
+currentResults = [];
+document.getElementById("resultTable").innerHTML = "";
+document.getElementById("summaryBox").style.display = "none";
 
 if(!selectedExam){
 return;
@@ -552,8 +556,9 @@ let html = "";
 
 resultSnapshot.forEach(doc => {
 
-const result =
-doc.data();
+const result = doc.data();
+const resultGroup = result.group || selectedStudent.group || "";
+if(resultGroup !== (selectedStudent.group || "")) return;
 
 currentResults.push(result);
 
@@ -711,7 +716,8 @@ const rankedStudent = students.find(
     student => student.studentId === result.studentId
 );
 
-if((rankedStudent?.group || "") !== (selectedStudent.group || "")){
+const resultGroup = result.group || rankedStudent?.group || "";
+if(resultGroup !== (selectedStudent.group || "")){
 return;
 }
 
