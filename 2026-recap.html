@@ -37,7 +37,7 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 <div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Total Collected in 2026</div><div class="recap-number" id="totalEarned">—</div><div class="small text-muted">From recorded fee transactions</div></div></div></div>
 <div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Fee Transactions</div><div class="recap-number" id="feeTransactions">—</div></div></div></div>
 <div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Average per Transaction</div><div class="recap-number" id="averageTransaction">—</div></div></div></div>
-<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Current Active Due</div><div class="recap-number text-danger" id="activeDue">—</div><div class="small text-muted">Current balance, not 2026-only</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Outstanding Due · 2026</div><div class="recap-number text-danger" id="activeDue">—</div><div class="small text-muted">2026 charges less 2026 payments</div></div></div></div>
 </div>
 <div class="card recap-card mt-3"><div class="card-body"><h5 class="mb-3">Monthly Collection · 2026</h5><div class="table-responsive"><table class="table table-sm table-bordered mb-0"><thead class="table-light"><tr><th>Month</th><th>Collection (BDT)</th><th>Transactions</th></tr></thead><tbody id="monthlyCollections"></tbody></table></div></div></div>
 </section>
@@ -64,7 +64,7 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { calculateStudentBalance } from "./js/fee-calculator.js";
+import { getApplicableMonthlyFee, getFeePeriodIndex } from "./js/fee-calculator.js";
 
 const recapFirebaseConfig = {
  apiKey: "AIzaSyC6kFhcAuXNwvVMSzEpFvuMsTFZChsMo94",
@@ -119,9 +119,56 @@ async function loadRecap(){
   set("totalEarned",money(totalEarned));
   set("feeTransactions",fees2026.length);
   set("averageTransaction",money(fees2026.length?totalEarned/fees2026.length:0));
-  const feesByStudent={};
-  fees.forEach(f=>{const id=f.studentId;if(!id)return;(feesByStudent[id]??=[]).push(f);});
-  const activeDue=active.reduce((sum,student)=>sum+calculateStudentBalance(student,feesByStudent[student.studentId]||[]).currentDue,0);
+  // Only include fee charges and payments belonging to 2026.
+  const now=new Date();
+  const currentYear=now.getFullYear();
+  const currentMonth=now.getMonth();
+  function fifthWorkingDay(year,monthIndex){
+   let count=0;const date=new Date(year,monthIndex,1);
+   while(date.getMonth()===monthIndex){
+    if(date.getDay()!==5) count++;
+    if(count===5) return new Date(year,monthIndex,date.getDate());
+    date.setDate(date.getDate()+1);
+   }
+   return null;
+  }
+  function monthIsDue(monthIndex){
+   if(currentYear>2026) return true;
+   if(currentYear<2026||monthIndex>currentMonth) return false;
+   if(monthIndex<currentMonth) return true;
+   const fifth=fifthWorkingDay(2026,monthIndex);
+   if(!fifth) return false;
+   const dueDate=new Date(2026,monthIndex,fifth.getDate()+1);
+   while(dueDate.getDay()===5) dueDate.setDate(dueDate.getDate()+1);
+   return now>=dueDate;
+  }
+  const paidByStudent={};
+  fees.forEach(f=>{
+   const id=f.studentId;if(!id)return;
+   const period=getFeePeriodIndex(f.month,f.year);
+   if(period<2026*12||period>=2027*12)return;
+   paidByStudent[id]=(paidByStudent[id]||0)+Number(f.paidAmount??f.amount??0);
+  });
+  const activeDue=active.reduce((sum,student)=>{
+   const savedMonth=String(student.admissionMonth||"");
+   let admissionPeriod=-1;
+   if(/^\\d{4}-\\d{2}$/.test(savedMonth)){
+    const [year,month]=savedMonth.split("-").map(Number);
+    if(month>=1&&month<=12) admissionPeriod=year*12+month-1;
+   }
+   if(admissionPeriod<0&&student.admissionDate){
+    const d=asDate(student.admissionDate);
+    if(d) admissionPeriod=d.getFullYear()*12+d.getMonth();
+   }
+   let charges2026=0;
+   for(let monthIndex=0;monthIndex<12;monthIndex++){
+    const period=2026*12+monthIndex;
+    if(!monthIsDue(monthIndex))continue;
+    if(admissionPeriod>=0&&period<admissionPeriod)continue;
+    charges2026+=getApplicableMonthlyFee(student,period);
+   }
+   return sum+Math.max(charges2026-(paidByStudent[student.studentId]||0),0);
+  },0);
   set("activeDue",money(activeDue));
   const monthly=Array.from({length:12},()=>({amount:0,count:0}));
   fees2026.forEach(f=>{const d=asDate(f.paymentDate);if(d){monthly[d.getMonth()].amount+=Number(f.paidAmount??f.amount??0);monthly[d.getMonth()].count++;}});
