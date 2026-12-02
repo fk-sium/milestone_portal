@@ -10,6 +10,12 @@ meritList
 const classNames = {"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"};
 const classLabel = classNames[studentClass] || (studentClass || "All Classes");
 const groupLabel = group || "All Groups";
+const meritListTitle = studentClass
+  ? (group ? "GROUP MERIT LIST" : "CLASS MERIT LIST")
+  : (group ? "GROUP MERIT LIST" : "OVERALL MERIT LIST");
+const rankingScope = studentClass
+  ? (group ? `${classLabel} — ${groupLabel}` : `${classLabel} — All Groups`)
+  : (group ? groupLabel : "All Classes and Groups");
 
 const { jsPDF } =
 window.jspdf;
@@ -121,7 +127,7 @@ doc.text(
 doc.setFontSize(12);
 
 doc.text(
-"CLASS MERIT LIST",
+meritListTitle,
 110,
 30,
 {align:"center"}
@@ -170,6 +176,11 @@ doc.line(
 195,
 52
 );
+
+/* RANKING SCOPE */
+
+doc.setFontSize(9);
+doc.text(`Ranking Scope: ${rankingScope}`,105,57,{align:"center"});
 
 /* SUMMARY BOX */
 
