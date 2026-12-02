@@ -180,26 +180,23 @@ HEADER
 
     doc.setLineWidth(0.6);
 
-  doc.text(
-"Academy Road, Feni",
-110,
-34,
-{align:"center"}
-);
+  const instituteAddress = "Milestone, 2nd & 3rd Floor, A.R Point (Opposite of Walton Plaza), Godown Quarter, Railway Gate, Feni";
+const addressLines = doc.splitTextToSize(instituteAddress, 175);
+doc.setFontSize(8.5);
+doc.text(addressLines, 105, 33, {align:"center"});
 
+const mobileY = 33 + addressLines.length * 4;
+doc.setFontSize(9);
 doc.text(
 "Mobile: 01650-105437 | 01622-383714",
-110,
-40,
+105,
+mobileY,
 {align:"center"}
 );
 
-doc.line(
-15,
-45,
-195,
-45
-);
+const headerLineY = mobileY + 5;
+doc.line(15, headerLineY, 195, headerLineY);
+
 /* TITLE */
 
 doc.setDrawColor(13,110,253);
@@ -213,7 +210,7 @@ doc.setTextColor(11,31,77);
 doc.text(
 "ACADEMIC RESULT REPORT",
 105,
-58,
+headerLineY + 13,
 {align:"center"}
 );
 
