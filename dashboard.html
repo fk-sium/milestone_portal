@@ -78,6 +78,25 @@ class="big-number">
 <div class="card">
 <div class="card-body">
 
+<h6>Class 6</h6>
+
+<div
+id="class6"
+class="big-number">
+
+0
+
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+<div class="card-body">
+
 <h6>Class 7</h6>
 
 <div
@@ -143,6 +162,44 @@ class="big-number">
 
 <div
 id="class10"
+class="big-number">
+
+0
+
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+<div class="card-body">
+
+<h6>HSC 1st Year</h6>
+
+<div
+id="hsc1"
+class="big-number">
+
+0
+
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+
+<div class="card">
+<div class="card-body">
+
+<h6>HSC 2nd Year</h6>
+
+<div
+id="hsc2"
 class="big-number">
 
 0
@@ -639,10 +696,13 @@ collection(db,"fees")
 
 let totalStudents = 0;
 
+let class6 = 0;
 let class7 = 0;
 let class8 = 0;
 let class9 = 0;
 let class10 = 0;
+let hsc1 = 0;
+let hsc2 = 0;
 
 studentSnapshot.forEach(doc => {
 
@@ -650,6 +710,18 @@ const student =
 doc.data();
 
 totalStudents++;
+
+if(student.studentClass === "06"){
+class6++;
+}
+
+if(student.studentClass === "HSC1"){
+hsc1++;
+}
+
+if(student.studentClass === "HSC2"){
+hsc2++;
+}
 
 if(student.studentClass === "07"){
 class7++;
@@ -834,6 +906,11 @@ document
 totalStudents;
 
 document
+.getElementById("class6")
+.innerText =
+class6;
+
+document
 .getElementById("class7")
 .innerText =
 class7;
@@ -852,6 +929,16 @@ document
 .getElementById("class10")
 .innerText =
 class10;
+
+document
+.getElementById("hsc1")
+.innerText =
+hsc1;
+
+document
+.getElementById("hsc2")
+.innerText =
+hsc2;
 
 document
 .getElementById("totalCollection")
