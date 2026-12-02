@@ -62,18 +62,21 @@ placeholder="Search by ID, Name or Mobile">
 
 </div>
 
-<div class="col-md-6 text-end">
-
-<span class="badge bg-primary p-2">
-
-Total Students:
-<span id="studentCount">0</span>
-
-</span>
-
+<div class="col-md-6 text-md-end mt-2 mt-md-0">
+    <span class="badge bg-success p-2 me-1">Active: <span id="studentCount">0</span></span>
+    <span class="badge bg-secondary p-2">Former: <span id="formerStudentCount">0</span></span>
 </div>
 
 </div>
+
+<ul class="nav nav-tabs mb-3" id="studentStatusTabs">
+    <li class="nav-item">
+        <button class="nav-link active" type="button" id="activeTab">Active Students</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" type="button" id="formerTab">Former Students</button>
+    </li>
+</ul>
 
 <div class="table-responsive">
 
@@ -133,8 +136,8 @@ from "./js/firebase-config.js";
 import {
 collection,
 getDocs,
-deleteDoc,
-doc
+doc,
+updateDoc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -174,13 +177,36 @@ async function loadStudents(){
 
     });
 
-    document
-    .getElementById("studentCount")
-    .innerText =
-    allStudents.length;
+    const activeStudents = allStudents.filter(student =>
+        !["Left", "Inactive", "Dropped"].includes(
+            String(student.status || "Active").trim()
+        )
+    );
+    const formerStudents = allStudents.filter(student =>
+        ["Left", "Inactive", "Dropped"].includes(
+            String(student.status || "Active").trim()
+        )
+    );
 
-    renderStudents(allStudents);
+    document.getElementById("studentCount").innerText = activeStudents.length;
+    document.getElementById("formerStudentCount").innerText = formerStudents.length;
 
+    renderStudents(activeStudents);
+
+}
+
+let showingFormerStudents = false;
+
+function isFormerStudent(student) {
+    return ["Left", "Inactive", "Dropped"].includes(
+        String(student.status || "Active").trim()
+    );
+}
+
+function getVisibleStudents() {
+    return allStudents.filter(student =>
+        showingFormerStudents ? isFormerStudent(student) : !isFormerStudent(student)
+    );
 }
 
 function renderStudents(students){
@@ -226,13 +252,19 @@ function renderStudents(students){
 
         </a>
 
+        ${isFormerStudent(student) ? `
         <button
-        class="btn btn-danger btn-sm"
-        onclick="deleteStudent('${student.firebaseId}')">
-
-        Delete
-
+        class="btn btn-success btn-sm"
+        onclick="restoreStudent('${student.firebaseId}')">
+        Restore
         </button>
+        ` : `
+        <button
+        class="btn btn-outline-danger btn-sm"
+        onclick="markStudentLeft('${student.firebaseId}')">
+        Mark as Left
+        </button>
+        `}
 
         </td>
 
@@ -269,6 +301,7 @@ window.viewStudent = function(firebaseId){
             <div class="col-md-6"><strong>Relation:</strong><br>${student.guardianRelation || "-"}</div>
             <div class="col-md-6"><strong>Mobile:</strong><br>${student.guardianMobile || "-"}</div>
             <div class="col-md-6"><strong>Class:</strong><br>${getClassName(student.studentClass)}</div>
+            <div class="col-md-6"><strong>Status:</strong><br>${student.status || "Active"}</div>
             <div class="col-md-6"><strong>Group:</strong><br>${student.group || "N/A"}</div>
             <div class="col-md-6"><strong>Shift:</strong><br>${student.shift || "-"}</div>
             <div class="col-12"><strong>Assigned Subjects:</strong><br>${subjects}</div>
@@ -285,25 +318,39 @@ window.viewStudent = function(firebaseId){
 
 };
 
-window.deleteStudent =
-async function(firebaseId){
+window.markStudentLeft = async function(firebaseId) {
+    const student = allStudents.find(item => item.firebaseId === firebaseId);
+    if (!student) return;
 
-    let confirmDelete =
-    confirm(
-        "Delete this student?"
+    const confirmed = confirm(
+        `Mark ${student.studentName || "this student"} as Left? Their profile and academic history will be preserved.`
     );
+    if (!confirmed) return;
 
-    if(!confirmDelete) return;
+    await updateDoc(doc(db, "students", firebaseId), {
+        status: "Left",
+        leftAt: new Date().toISOString()
+    });
 
-    await deleteDoc(
-        doc(
-            db,
-            "students",
-            firebaseId
-        )
+    await loadStudents();
+};
+
+window.restoreStudent = async function(firebaseId) {
+    const student = allStudents.find(item => item.firebaseId === firebaseId);
+    if (!student) return;
+
+    const confirmed = confirm(
+        `Restore ${student.studentName || "this student"} to Active status?`
     );
+    if (!confirmed) return;
 
-    loadStudents();
+    await updateDoc(doc(db, "students", firebaseId), {
+        status: "Active",
+        restoredAt: new Date().toISOString()
+    });
+
+    await loadStudents();
+};
 
 };
 
@@ -316,31 +363,38 @@ function(){
     let value =
     this.value.toLowerCase();
 
-    let filtered =
-    allStudents.filter(student =>
-
-    (student.studentName || "")
-    .toLowerCase()
-    .includes(value)
-
-    ||
-
-    (student.studentId || "")
-    .toLowerCase()
-    .includes(value)
-
-    ||
-
-    (student.guardianMobile || "")
-    .toLowerCase()
-    .includes(value)
-
+    let filtered = getVisibleStudents().filter(student =>
+        (student.studentName || "").toLowerCase().includes(value) ||
+        (student.studentId || "").toLowerCase().includes(value) ||
+        (student.guardianMobile || "").toLowerCase().includes(value)
     );
 
     renderStudents(filtered);
 
 }
 );
+
+document.getElementById("activeTab").addEventListener("click", () => {
+    showingFormerStudents = false;
+    document.getElementById("activeTab").classList.add("active");
+    document.getElementById("formerTab").classList.remove("active");
+    renderStudents(getVisibleStudents().filter(matchesCurrentSearch));
+});
+
+document.getElementById("formerTab").addEventListener("click", () => {
+    showingFormerStudents = true;
+    document.getElementById("formerTab").classList.add("active");
+    document.getElementById("activeTab").classList.remove("active");
+    renderStudents(getVisibleStudents().filter(matchesCurrentSearch));
+});
+
+function matchesCurrentSearch(student) {
+    const value = document.getElementById("searchBox").value.toLowerCase().trim();
+    return !value ||
+        (student.studentName || "").toLowerCase().includes(value) ||
+        (student.studentId || "").toLowerCase().includes(value) ||
+        (student.guardianMobile || "").toLowerCase().includes(value);
+}
 
 loadStudents();
 
