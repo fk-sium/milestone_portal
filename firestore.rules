@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'office_executive'];
+    }
+
+    function isAdmin() {
+      return activeUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // User profiles: users can read their own profile; only Admin can list/manage staff accounts.
+    match /users/{uid} {
+      allow get: if activeUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // Admin may create Office Executive profiles only.
+      allow create: if isAdmin()
+        && request.resource.data.role == 'office_executive'
+        && request.resource.data.active == true
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string;
+
+      // Admin may update/deactivate/reactivate Office Executive profiles, but cannot alter own profile or another Admin.
+      allow update: if isAdmin()
+        && uid != request.auth.uid
+        && resource.data.role == 'office_executive'
+        && request.resource.data.role == 'office_executive';
+
+      allow delete: if isAdmin()
+        && uid != request.auth.uid
+        && resource.data.role == 'office_executive';
+    }
+
+    // All existing operational collections remain available to active, authenticated staff.
+    // The users collection is deliberately excluded and has its own stricter rules above.
+    match /{collectionName}/{document=**} {
+      allow read, write: if collectionName != 'users' && activeUser();
+    }
+  }
+}
