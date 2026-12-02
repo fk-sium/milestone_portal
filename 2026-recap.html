@@ -61,8 +61,22 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 <p class="small text-muted mb-0">Figures are calculated from records currently stored in Firestore. Class counts reflect each student's current class, not their historical class on a past date. Collection totals include fee transactions dated in 2026; current active due is a live balance.</p>
 </main>
 <script type="module">
-import {db} from "./js/firebase-config.js";
-import {collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Dedicated Firebase project for the annual recap.
+// This page does not use the main Milestone Firebase project.
+const recapFirebaseConfig = {
+ apiKey: "AIzaSyC6kFhcAuXNwvVMSzEpFvuMsTFZChsMo94",
+ authDomain: "milestone-backup-test.firebaseapp.com",
+ projectId: "milestone-backup-test",
+ storageBucket: "milestone-backup-test.firebasestorage.app",
+ messagingSenderId: "760536626017",
+ appId: "1:760536626017:web:e540109f1bc50932ae4b20",
+ measurementId: "G-LBSW1FSZB4"
+};
+const recapApp = initializeApp(recapFirebaseConfig, "milestone-2026-recap");
+const db = getFirestore(recapApp);
 import {calculateStudentBalance} from "./js/fee-calculator.js";
 const $=id=>document.getElementById(id);
 const formerStatuses=["Left","Inactive","Dropped","Graduated"];
