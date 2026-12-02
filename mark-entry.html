@@ -896,43 +896,27 @@ return;
 
 /* DUPLICATE CHECK */
 
-const duplicateQuery =
-query(
-collection(db,"results"),
+/* Fetch all results for this student and exam.
+   This also catches legacy records that do not contain a group field. */
 
-where(
-"studentId",
-"==",
-selectedStudent.studentId
-),
-
-where(
-"examName",
-"==",
-selectedExam.examName
-),
-
-where(
-"group",
-"==",
-selectedStudent.group || ""
-)
-
+const duplicateQuery = query(
+    collection(db, "results"),
+    where("studentId", "==", selectedStudent.studentId),
+    where("examName", "==", selectedExam.examName)
 );
 
-const duplicateSnapshot =
-await getDocs(
-duplicateQuery
-);
+const duplicateSnapshot = await getDocs(duplicateQuery);
 
-if(!duplicateSnapshot.empty){
+const selectedGroup = selectedStudent.group || "";
 
-alert(
-"Result Already Exists"
-);
+const duplicateExists = duplicateSnapshot.docs.some(doc => {
+    const existingResult = doc.data();
+    return (existingResult.group || "") === selectedGroup;
+});
 
-return;
-
+if (duplicateExists) {
+    alert("Result Already Exists");
+    return;
 }
 
 /* SAVE EACH SUBJECT */
