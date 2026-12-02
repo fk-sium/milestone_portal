@@ -62,10 +62,9 @@ body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{b
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// Dedicated Firebase project for the annual recap.
-// This page does not use the main Milestone Firebase project.
 const recapFirebaseConfig = {
  apiKey: "AIzaSyC6kFhcAuXNwvVMSzEpFvuMsTFZChsMo94",
  authDomain: "milestone-backup-test.firebaseapp.com",
@@ -77,67 +76,59 @@ const recapFirebaseConfig = {
 };
 const recapApp = initializeApp(recapFirebaseConfig, "milestone-2026-recap");
 const db = getFirestore(recapApp);
-import {calculateStudentBalance} from "./js/fee-calculator.js";
+const auth = getAuth(recapApp);
 const $=id=>document.getElementById(id);
-const formerStatuses=["Left","Inactive","Dropped","Graduated"];
 const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const classList=[["06","Class 6"],["07","Class 7"],["08","Class 8"],["09","Class 9"],["10","Class 10"],["HSC1","HSC 1st Year"],["HSC2","HSC 2nd Year"]];
-function asDate(value){
- if(!value)return null;
- if(typeof value.toDate==="function")return value.toDate();
- if(value instanceof Date)return value;
- if(typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value))return new Date(value+"T12:00:00");
- const d=new Date(value);
- return Number.isNaN(d.getTime())?null:d;
-}
-function isIn2026(value){const d=asDate(value);return !!d&&d.getFullYear()===2026;}
 function money(value){return Number(value||0).toLocaleString("en-BD")+" BDT";}
 function set(id,value){$(id).textContent=value;}
+function renderRecap(data){
+ set("totalStudents",data.totalStudents??0);
+ set("activeStudents",data.activeStudents??0);
+ set("formerStudents",data.formerStudents??0);
+ set("newAdmissions",data.newAdmissions??0);
+ const counts=data.classCounts||{};
+ $("classCards").innerHTML=classList.map(([code,label])=>{
+  const count=Number(counts[code]||0);
+  return '<div class="col-6 col-md-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">'+label+'</div><div class="recap-number">'+count+'</div></div></div></div>';
+ }).join("");
+ const totalEarned=Number(data.totalEarned||0);
+ const feeTransactions=Number(data.feeTransactions||0);
+ set("totalEarned",money(totalEarned));
+ set("feeTransactions",feeTransactions);
+ set("averageTransaction",money(data.averageTransaction??(feeTransactions?totalEarned/feeTransactions:0)));
+ set("activeDue",money(data.activeDue||0));
+ const monthly=data.monthlyCollections||[];
+ $("monthlyCollections").innerHTML=months.map((month,i)=>{
+  const item=monthly[i]||{};
+  return '<tr><td>'+month+'</td><td>'+money(item.amount||0)+'</td><td>'+Number(item.count||0)+'</td></tr>';
+ }).join("");
+ const attendanceTotal=Number(data.attendanceTotal||0);
+ const present=Number(data.attendancePresent||0);
+ const absent=Number(data.attendanceAbsent||0);
+ set("attendanceTotal",attendanceTotal);
+ set("attendancePresent",present);
+ set("attendanceAbsent",absent);
+ set("attendanceRate",attendanceTotal?(present/attendanceTotal*100).toFixed(1)+"%":"0%");
+ set("employeeTotal",data.employeeTotal??0);
+ set("salaryPaid",data.salaryPaid??0);
+ set("salaryTotal",money(data.salaryTotal||0));
+}
 async function loadRecap(){
  try{
-  const [studentSnap,feeSnap,attendanceSnap,teacherSnap,salarySnap]=await Promise.all([
-   getDocs(collection(db,"students")),getDocs(collection(db,"fees")),getDocs(collection(db,"attendance")),getDocs(collection(db,"teachers")),getDocs(collection(db,"teacher_salary"))
-  ]);
-  const students=studentSnap.docs.map(d=>d.data());
-  const fees=feeSnap.docs.map(d=>d.data());
-  const attendance=attendanceSnap.docs.map(d=>d.data());
-  const teachers=teacherSnap.docs.map(d=>d.data());
-  const salaries=salarySnap.docs.map(d=>d.data());
-  const active=students.filter(s=>!formerStatuses.includes(String(s.status||"Active").trim()));
-  const former=students.length-active.length;
-  const newAdmissions=students.filter(s=>isIn2026(s.admissionDate)).length;
-  set("totalStudents",students.length);set("activeStudents",active.length);set("formerStudents",former);set("newAdmissions",newAdmissions);
-  $("classCards").innerHTML=classList.map(([code,label])=>{
-   const count=active.filter(s=>String(s.studentClass||"")===code).length;
-   return '<div class="col-6 col-md-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">'+label+'</div><div class="recap-number">'+count+'</div></div></div></div>';
-  }).join("");
-  const fees2026=fees.filter(f=>isIn2026(f.paymentDate));
-  const totalEarned=fees2026.reduce((sum,f)=>sum+Number(f.paidAmount??f.amount??0),0);
-  set("totalEarned",money(totalEarned));set("feeTransactions",fees2026.length);set("averageTransaction",money(fees2026.length?totalEarned/fees2026.length:0));
-  const feesByStudent={};
-  fees.forEach(f=>{if(!feesByStudent[f.studentId])feesByStudent[f.studentId]=[];feesByStudent[f.studentId].push(f);});
-  const activeDue=active.reduce((sum,s)=>sum+calculateStudentBalance(s,feesByStudent[s.studentId]||[]).currentDue,0);
-  set("activeDue",money(activeDue));
-  const monthly=Array.from({length:12},()=>({amount:0,count:0}));
-  fees2026.forEach(f=>{const d=asDate(f.paymentDate);if(d){monthly[d.getMonth()].amount+=Number(f.paidAmount??f.amount??0);monthly[d.getMonth()].count++;}});
-  $("monthlyCollections").innerHTML=monthly.map((m,i)=>'<tr><td>'+months[i]+'</td><td>'+money(m.amount)+'</td><td>'+m.count+'</td></tr>').join("");
-  const attendance2026=attendance.filter(a=>isIn2026(a.attendanceDate));
-  const present=attendance2026.filter(a=>a.status==="Present").length;
-  const absent=attendance2026.filter(a=>a.status==="Absent").length;
-  set("attendanceTotal",attendance2026.length);set("attendancePresent",present);set("attendanceAbsent",absent);
-  set("attendanceRate",attendance2026.length?(present/attendance2026.length*100).toFixed(1)+"%":"0%");
-  set("employeeTotal",teachers.length);
-  const paidSalaries=salaries.filter(s=>s.paymentStatus==="Paid"&&(isIn2026(s.createdAt)||Number(s.year)===2026));
-  const salaryTotal=paidSalaries.reduce((sum,s)=>sum+Number(s.netSalary||0),0);
-  set("salaryPaid",paidSalaries.length);set("salaryTotal",money(salaryTotal));
+  if(!auth.currentUser) await signInAnonymously(auth);
+  const summaryRef=doc(db,"recap_2026","summary");
+  const summarySnap=await getDoc(summaryRef);
+  if(!summarySnap.exists()) throw new Error("missing-summary: Create the recap_2026 / summary document in the backup Firestore project.");
+  renderRecap(summarySnap.data());
   $("loading").classList.add("d-none");
  }catch(error){
   console.error("2026 recap load failed",error);
   $("loading").classList.add("d-none");
   $("error").classList.remove("d-none");
-  const errorCode = error && error.code ? error.code : "unknown";
-  const errorMessage = error && error.message ? error.message : String(error);
-  $("error").textContent = "Firebase error (" + errorCode + "): " + errorMessage;
+  const errorCode=error&&error.code?error.code:"unknown";
+  const errorMessage=error&&error.message?error.message:String(error);
+  $("error").textContent="Firebase error ("+errorCode+"): "+errorMessage;
  }
 }
 loadRecap();
