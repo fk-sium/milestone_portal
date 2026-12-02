@@ -3,8 +3,13 @@ export async function generateMeritPDF(data){
 const {
 examName,
 studentClass,
+group,
 meritList
 } = data;
+
+const classNames = {"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"};
+const classLabel = classNames[studentClass] || (studentClass || "All Classes");
+const groupLabel = group || "All Groups";
 
 const { jsPDF } =
 window.jspdf;
@@ -138,9 +143,16 @@ doc.text(
 );
 
 doc.text(
-`Class: ${studentClass || "All Classes"}`,
+`Class: ${classLabel}`,
 110,
 43,
+{align:"center"}
+);
+
+doc.text(
+`Group: ${groupLabel}`,
+110,
+47,
 {align:"center"}
 );
 
@@ -154,14 +166,14 @@ doc.setLineWidth(0.6);
 
 doc.line(
 15,
-48,
+52,
 195,
-48
+52
 );
 
 /* SUMMARY BOX */
 
-let y = 58;
+let y = 62;
 
 doc.setFillColor(
 242,
@@ -441,7 +453,7 @@ doc.text(
 /* SAVE */
 
 doc.save(
-`${examName}_Class_${studentClass}_Merit_List.pdf`
+`${examName}_Class_${studentClass || "All"}_${group || "All_Groups"}_Merit_List.pdf`
 );
 
 }
