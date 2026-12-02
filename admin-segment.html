@@ -1,117 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Segment | Milestone</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css">
 <style>
-body{background:#f5f7fa}.admin-wrap{max-width:760px;margin:48px auto;padding:0 16px}.admin-card{border:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.08)}.lock-icon{font-size:38px}
+body{background:#f5f7fa}.wrap{max-width:1500px;margin:28px auto;padding:0 16px}.panel{border:0;border-radius:15px;box-shadow:0 5px 22px rgba(0,0,0,.06)}.metric{font-size:clamp(21px,2vw,30px);font-weight:750}.muted{color:#6c757d}.table td,.table th{vertical-align:middle;white-space:nowrap}.filter-label{font-size:12px;font-weight:600;color:#6c757d}.section-title{font-weight:700}.gate-wrap{max-width:480px;margin:8vh auto}.hidden{display:none!important}
 </style>
 </head>
 <body>
-<main class="admin-wrap">
-  <div class="mb-4">
-    <h2 class="fw-bold">Admin Segment</h2>
-    <p class="text-muted mb-0">Restricted area for Milestone administration.</p>
-  </div>
-  <section class="card admin-card">
-    <div class="card-body p-4 p-md-5 text-center">
-      <div class="lock-icon mb-3">🔐</div>
-      <h4 id="gateTitle">Admin Segment Locked</h4>
-      <p id="gateDescription" class="text-muted">Enter your separate Admin Segment password to continue.</p>
-      <form id="passwordForm" class="mx-auto" style="max-width:380px">
-        <div id="setupFields" class="d-none">
-          <div class="mb-3 text-start">
-            <label for="newPassword" class="form-label">Create a separate password</label>
-            <input id="newPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
-          </div>
-          <div class="mb-3 text-start">
-            <label for="confirmPassword" class="form-label">Confirm password</label>
-            <input id="confirmPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
-          </div>
-        </div>
-        <div id="unlockField" class="mb-3">
-          <label for="adminPassword" class="form-label visually-hidden">Admin Segment password</label>
-          <input id="adminPassword" type="password" class="form-control form-control-lg" placeholder="Admin Segment password" autocomplete="current-password">
-        </div>
-        <div id="gateMessage" class="small text-danger mb-3" role="alert"></div>
-        <button id="submitButton" class="btn btn-primary btn-lg w-100" type="submit">Unlock Admin Segment</button>
-      </form>
-    </div>
+<main class="wrap">
+ <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><h2 class="fw-bold mb-1">Admin Segment</h2><p class="text-secondary mb-0">Financial overview, transaction records and exports</p></div>
+  <button id="lockButton" class="btn btn-outline-secondary hidden">Lock Admin Segment</button>
+ </header>
+ <section id="gate" class="card panel gate-wrap"><div class="card-body p-4 p-md-5 text-center">
+  <div class="fs-1 mb-2">🔐</div><h4 id="gateTitle">Admin Segment Locked</h4><p id="gateDescription" class="text-secondary">Enter your separate Admin Segment password.</p>
+  <form id="passwordForm" class="text-start">
+   <div id="setupFields" class="hidden"><label class="form-label">Create password (at least 8 characters)</label><input id="newPassword" type="password" minlength="8" class="form-control mb-3" autocomplete="new-password"><label class="form-label">Confirm password</label><input id="confirmPassword" type="password" minlength="8" class="form-control mb-3" autocomplete="new-password"></div>
+   <div id="unlockField"><label class="form-label">Password</label><input id="adminPassword" type="password" class="form-control mb-3" autocomplete="current-password"></div>
+   <div id="gateMessage" class="small text-danger mb-2"></div><button id="submitButton" class="btn btn-primary w-100">Unlock</button>
+  </form>
+ </div></section>
+ <div id="financeApp" class="hidden">
+  <div class="alert alert-info py-2 small">Legacy records are shown using the timestamps and details already stored in Firestore. Missing historical details are not invented. The password gate is browser-level protection, not server-side access control.</div>
+  <section class="row g-3 mb-4">
+   <div class="col-6 col-lg"><div class="card panel h-100"><div class="card-body"><div class="small text-secondary">Fee income</div><div id="incomeTotal" class="metric">৳0</div></div></div></div>
+   <div class="col-6 col-lg"><div class="card panel h-100"><div class="card-body"><div class="small text-secondary">Salary paid</div><div id="salaryTotal" class="metric">৳0</div></div></div></div>
+   <div class="col-6 col-lg"><div class="card panel h-100"><div class="card-body"><div class="small text-secondary">Other expenses paid</div><div id="expenseTotal" class="metric">৳0</div></div></div></div>
+   <div class="col-6 col-lg"><div class="card panel h-100"><div class="card-body"><div class="small text-secondary">Net cash flow</div><div id="netTotal" class="metric">৳0</div></div></div></div>
+   <div class="col-12 col-lg"><div class="card panel h-100"><div class="card-body"><div class="small text-secondary">Pending payroll / expenses</div><div id="pendingTotal" class="metric">৳0</div></div></div></div>
   </section>
-  <section id="adminContent" class="card admin-card mt-4 d-none">
-    <div class="card-body p-4">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div><h4 class="mb-1">Admin Segment</h4><p class="text-muted mb-0">You have unlocked this section on this browser session.</p></div>
-        <button id="lockButton" class="btn btn-outline-secondary">Lock</button>
-      </div>
-      <hr>
-      <p class="mb-0">The Admin Segment is ready. Administrative options can be added here without changing the other portal modules.</p>
-    </div>
-  </section>
+  <section class="card panel mb-4"><div class="card-body">
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h5 class="section-title mb-0">Financial summary</h5><span id="summaryRange" class="small text-secondary"></span></div>
+   <div class="row g-3">
+    <div class="col-12 col-md-4"><div class="border rounded-3 p-3"><div class="small text-secondary">Monthly totals</div><div id="monthlySummary" class="fw-semibold mt-2">—</div></div></div>
+    <div class="col-12 col-md-4"><div class="border rounded-3 p-3"><div class="small text-secondary">Quarterly totals</div><div id="quarterlySummary" class="fw-semibold mt-2">—</div></div></div>
+    <div class="col-12 col-md-4"><div class="border rounded-3 p-3"><div class="small text-secondary">Yearly totals</div><div id="yearlySummary" class="fw-semibold mt-2">—</div></div></div>
+   </div>
+  </div></section>
+  <section class="card panel mb-4"><div class="card-body">
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h5 class="section-title mb-0">Filters & export</h5><button id="exportCsv" class="btn btn-success">Download filtered CSV</button></div>
+   <div class="row g-3">
+    <div class="col-6 col-md-2"><label class="filter-label">FROM DATE</label><input id="fromDate" type="date" class="form-control"></div>
+    <div class="col-6 col-md-2"><label class="filter-label">TO DATE</label><input id="toDate" type="date" class="form-control"></div>
+    <div class="col-6 col-md-2"><label class="filter-label">TYPE</label><select id="typeFilter" class="form-select"><option value="">All types</option><option value="Fee">Student fee</option><option value="Salary">Salary</option><option value="Expense">Other expense</option></select></div>
+    <div class="col-6 col-md-2"><label class="filter-label">STATUS</label><select id="statusFilter" class="form-select"><option value="">All statuses</option><option>Paid</option><option>Partial</option><option>Pending</option></select></div>
+    <div class="col-6 col-md-2"><label class="filter-label">CLASS</label><input id="classFilter" class="form-control" placeholder="Class name"></div>
+    <div class="col-6 col-md-2"><label class="filter-label">STUDENT / EMPLOYEE</label><input id="personFilter" class="form-control" placeholder="Name or ID"></div>
+    <div class="col-6 col-md-2"><label class="filter-label">MIN AMOUNT</label><input id="minAmount" type="number" min="0" class="form-control" placeholder="0"></div>
+    <div class="col-6 col-md-2"><label class="filter-label">MAX AMOUNT</label><input id="maxAmount" type="number" min="0" class="form-control" placeholder="Any"></div>
+    <div class="col-12 col-md-3 d-flex align-items-end"><button id="resetFilters" class="btn btn-outline-secondary w-100">Reset filters</button></div>
+   </div>
+   <div class="small text-secondary mt-3" id="resultCount">Loading transactions…</div>
+  </div></section>
+  <section class="card panel mb-4"><div class="card-body">
+   <h5 class="section-title mb-3">Complete transaction ledger</h5>
+   <div class="table-responsive"><table class="table table-hover table-sm"><thead class="table-light"><tr><th>Date & time</th><th>Type</th><th>Person / recipient</th><th>Class / category</th><th>Details</th><th>Amount</th><th>Status</th><th>Recorded by</th></tr></thead><tbody id="ledgerBody"><tr><td colspan="8" class="text-center text-secondary">Loading…</td></tr></tbody></table></div>
+  </div></section>
+  <section class="card panel mb-4"><div class="card-body">
+   <h5 class="section-title mb-3">Add an expense</h5>
+   <form id="expenseForm"><div class="row g-3">
+    <div class="col-6 col-md-3"><label class="form-label">Date & time</label><input id="expenseDate" type="datetime-local" class="form-control" required></div>
+    <div class="col-6 col-md-3"><label class="form-label">Category</label><select id="expenseCategory" class="form-select" required><option value="">Select category</option><option>Rent</option><option>Utilities</option><option>Supplies</option><option>Marketing</option><option>Transport</option><option>Maintenance</option><option>Other</option></select></div>
+    <div class="col-6 col-md-3"><label class="form-label">Amount (BDT)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" class="form-control" required></div>
+    <div class="col-6 col-md-3"><label class="form-label">Status</label><select id="expenseStatus" class="form-select"><option>Paid</option><option>Pending</option></select></div>
+    <div class="col-12 col-md-4"><label class="form-label">Recipient / vendor</label><input id="expenseRecipient" class="form-control" placeholder="Who received the payment?"></div>
+    <div class="col-12 col-md-5"><label class="form-label">Description</label><input id="expenseDescription" class="form-control" required placeholder="What was this expense for?"></div>
+    <div class="col-12 col-md-3"><label class="form-label">Recorded by</label><input id="expenseRecordedBy" class="form-control" placeholder="Name (optional)"></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Save expense</button><span id="expenseMessage" class="small ms-3" role="status"></span></div>
+   </div></form>
+  </div></section>
+  <section class="card panel mb-4"><div class="card-body"><h5 class="section-title mb-2">Audit notes</h5><p class="small text-secondary mb-0">New expense entries create a matching audit-log record with the entry time and recorded-by field. Existing fee and salary records do not contain a verified staff identity, so they are labelled “Not recorded”. This page does not rewrite or backfill historical transactions.</p></div></section>
+ </div>
 </main>
-<script>
-const STORAGE_KEY = "milestoneAdminSegmentPasswordHash";
-const SESSION_KEY = "milestoneAdminSegmentUnlocked";
-const $ = id => document.getElementById(id);
-const encoder = new TextEncoder();
-
-async function hashPassword(password, salt) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:150000,hash:"SHA-256"},key,256);
-  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
-}
-function showUnlocked() {
-  $("passwordForm").classList.add("d-none");
-  $("gateTitle").textContent = "Admin Segment Unlocked";
-  $("gateDescription").textContent = "Access granted.";
-  $("adminContent").classList.remove("d-none");
-}
-function configureGate() {
-  const configured = Boolean(localStorage.getItem(STORAGE_KEY));
-  $("setupFields").classList.toggle("d-none", configured);
-  $("unlockField").classList.toggle("d-none", !configured);
-  $("gateTitle").textContent = configured ? "Admin Segment Locked" : "Set Admin Segment Password";
-  $("gateDescription").textContent = configured ? "Enter your separate Admin Segment password to continue." : "Create a separate password for this section. Use at least 8 characters.";
-  $("submitButton").textContent = configured ? "Unlock Admin Segment" : "Set Password";
-}
-$("passwordForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("gateMessage").textContent = "";
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (!stored) {
-    const password = $("newPassword").value;
-    const confirm = $("confirmPassword").value;
-    if (password.length < 8) { $("gateMessage").textContent = "Use at least 8 characters."; return; }
-    if (password !== confirm) { $("gateMessage").textContent = "The passwords do not match."; return; }
-    const salt = crypto.randomUUID();
-    const hash = await hashPassword(password, salt);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({salt,hash}));
-    sessionStorage.setItem(SESSION_KEY,"yes");
-    showUnlocked();
-    return;
-  }
-  const password = $("adminPassword").value;
-  const saved = JSON.parse(stored);
-  const hash = await hashPassword(password, saved.salt);
-  if (hash !== saved.hash) { $("gateMessage").textContent = "Incorrect password. Try again."; return; }
-  sessionStorage.setItem(SESSION_KEY,"yes");
-  showUnlocked();
-});
-$("lockButton").addEventListener("click", () => {
-  sessionStorage.removeItem(SESSION_KEY);
-  $("adminContent").classList.add("d-none");
-  $("passwordForm").classList.remove("d-none");
-  $("adminPassword").value = "";
-  configureGate();
-});
-configureGate();
-if (sessionStorage.getItem(SESSION_KEY) === "yes") showUnlocked();
+<script type="module">
+import { db } from "./js/firebase-config.js";
+import { collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const STORAGE_KEY="milestoneAdminSegmentPasswordHash", SESSION_KEY="milestoneAdminSegmentUnlocked";
+const $=id=>document.getElementById(id), encoder=new TextEncoder();
+let allTransactions=[], filteredTransactions=[];
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function hashPassword(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:150000,hash:"SHA-256"},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");}
+function configureGate(){const configured=!!localStorage.getItem(STORAGE_KEY);$("setupFields").classList.toggle("hidden",configured);$("unlockField").classList.toggle("hidden",!configured);$("gateTitle").textContent=configured?"Admin Segment Locked":"Set Admin Segment Password";$("gateDescription").textContent=configured?"Enter your separate password to continue.":"Create a separate password. Use at least 8 characters.";$("submitButton").textContent=configured?"Unlock":"Set password";}
+function unlockUI(){$("gate").classList.add("hidden");$("financeApp").classList.remove("hidden");$("lockButton").classList.remove("hidden");loadFinance();}
+$("passwordForm").addEventListener("submit",async e=>{e.preventDefault();$("gateMessage").textContent="";const stored=localStorage.getItem(STORAGE_KEY);if(!stored){const p=$("newPassword").value,c=$("confirmPassword").value;if(p.length<8){$("gateMessage").textContent="Use at least 8 characters.";return;}if(p!==c){$("gateMessage").textContent="Passwords do not match.";return;}const salt=crypto.randomUUID(),hash=await hashPassword(p,salt);localStorage.setItem(STORAGE_KEY,JSON.stringify({salt,hash}));sessionStorage.setItem(SESSION_KEY,"yes");unlockUI();return;}const saved=JSON.parse(stored),hash=await hashPassword($("adminPassword").value,saved.salt);if(hash!==saved.hash){$("gateMessage").textContent="Incorrect password.";return;}sessionStorage.setItem(SESSION_KEY,"yes");unlockUI();});
+$("lockButton").addEventListener("click",()=>{sessionStorage.removeItem(SESSION_KEY);$("financeApp").classList.add("hidden");$("lockButton").classList.add("hidden");$("gate").classList.remove("hidden");$("adminPassword").value="";configureGate();});
+function parseDate(value){if(!value)return null;const d=value?.toDate?value.toDate():new Date(value);return Number.isNaN(d.getTime())?null:d;}
+function addTransaction(t){if(!t.date)return;allTransactions.push({...t,amount:Number(t.amount||0)});}
+async function loadFinance(){ $("ledgerBody").innerHTML='<tr><td colspan="8" class="text-center">Loading records…</td></tr>';try{
+ const [fees,salaries,expenses]=await Promise.all([getDocs(collection(db,"fees")),getDocs(collection(db,"teacher_salary")),getDocs(collection(db,"expenses"))]);
+ allTransactions=[];
+ fees.forEach(d=>{const f=d.data();addTransaction({id:d.id,type:"Fee",date:parseDate(f.paymentDate),person:f.studentName||"Unknown student",personId:f.studentId||"",group:f.studentClass||"",details:[f.month,f.year,f.receiptNo?"Receipt "+f.receiptNo:""].filter(Boolean).join(" · "),amount:f.paidAmount??f.amount,status:f.paymentStatus|| (Number(f.currentDue||0)>0?"Partial":"Paid"),recordedBy:"Not recorded",period:f.month+" "+f.year});});
+ salaries.forEach(d=>{const s=d.data();addTransaction({id:d.id,type:"Salary",date:parseDate(s.createdAt),person:s.employeeName||s.teacherName||"Unknown employee",personId:s.teacherId||"",group:s.employeeType||s.designation||"",details:[s.month,s.year,s.remarks].filter(Boolean).join(" · "),amount:s.netSalary,status:s.paymentStatus||"Not recorded",recordedBy:"Not recorded",period:s.month+" "+s.year});});
+ expenses.forEach(d=>{const x=d.data();addTransaction({id:d.id,type:"Expense",date:parseDate(x.expenseDate||x.createdAt),person:x.recipient||"—",personId:"",group:x.category||"Other",details:x.description||"",amount:x.amount,status:x.status||"Paid",recordedBy:x.recordedBy||"Not recorded"});});
+ allTransactions.sort((a,b)=>b.date-a.date);applyFilters();
+ }catch(err){console.error(err);$("ledgerBody").innerHTML='<tr><td colspan="8" class="text-danger text-center">Could not load financial records. Check the Firebase connection and permissions.</td></tr>';$("resultCount").textContent="Loading failed: "+(err.message||"Unknown error");}}
+function getFiltered(){const from=$("fromDate").value?new Date($("fromDate").value+"T00:00:00"):null,to=$("toDate").value?new Date($("toDate").value+"T23:59:59.999"):null,type=$("typeFilter").value,status=$("statusFilter").value,cls=$("classFilter").value.trim().toLowerCase(),person=$("personFilter").value.trim().toLowerCase(),min=$("minAmount").value===""?null:Number($("minAmount").value),max=$("maxAmount").value===""?null:Number($("maxAmount").value);return allTransactions.filter(t=>(!from||t.date>=from)&&(!to||t.date<=to)&&(!type||t.type===type)&&(!status||String(t.status).toLowerCase()===status.toLowerCase())&&(!cls||String(t.group).toLowerCase().includes(cls))&&(!person||(String(t.person).toLowerCase().includes(person)||String(t.personId).toLowerCase().includes(person)))&&(min===null||t.amount>=min)&&(max===null||t.amount<=max));}
+function applyFilters(){filteredTransactions=getFiltered();renderSummary(filteredTransactions);renderLedger(filteredTransactions);$("resultCount").textContent=filteredTransactions.length+" transaction(s) shown · "+allTransactions.length+" total records loaded.";}
+function renderSummary(rows){const income=rows.filter(t=>t.type==="Fee").reduce((s,t)=>s+t.amount,0),salary=rows.filter(t=>t.type==="Salary"&&t.status==="Paid").reduce((s,t)=>s+t.amount,0),expenses=rows.filter(t=>t.type==="Expense"&&t.status==="Paid").reduce((s,t)=>s+t.amount,0),pending=rows.filter(t=>(t.type==="Salary"||t.type==="Expense")&&t.status!=="Paid").reduce((s,t)=>s+t.amount,0);$("incomeTotal").textContent=money(income);$("salaryTotal").textContent=money(salary);$("expenseTotal").textContent=money(expenses);$("netTotal").textContent=money(income-salary-expenses);$("pendingTotal").textContent=money(pending);
+ const now=new Date(),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),quarter=Math.floor(now.getMonth()/3)+1,year=now.getFullYear();const sum=(list,kind)=>list.filter(t=>t.type===kind).reduce((s,t)=>s+t.amount,0);const format=(list)=>"Income "+money(sum(list,"Fee"))+" · Salary "+money(sum(list.filter(t=>t.status==="Paid"),"Salary"))+" · Expenses "+money(sum(list.filter(t=>t.status==="Paid"),"Expense"));const inMonth=allTransactions.filter(t=>t.date.getFullYear()+"-"+String(t.date.getMonth()+1).padStart(2,"0")===monthKey),inQuarter=allTransactions.filter(t=>t.date.getFullYear()===year&&Math.floor(t.date.getMonth()/3)+1===quarter),inYear=allTransactions.filter(t=>t.date.getFullYear()===year);$("monthlySummary").textContent=format(inMonth);$("quarterlySummary").textContent="Q"+quarter+" "+year+" · "+format(inQuarter);$("yearlySummary").textContent=year+" · "+format(inYear);$("summaryRange").textContent="Cards and ledger follow current filters; period summaries show current calendar periods.";}
+function renderLedger(rows){if(!rows.length){$("ledgerBody").innerHTML='<tr><td colspan="8" class="text-center text-secondary py-4">No transactions match these filters.</td></tr>';return;}$("ledgerBody").innerHTML=rows.map(t=>'<tr><td>'+esc(t.date.toLocaleString())+'</td><td><span class="badge text-bg-'+(t.type==="Fee"?"success":t.type==="Salary"?"primary":"secondary")+'">'+esc(t.type)+'</span></td><td>'+esc(t.person)+(t.personId?'<div class="small text-secondary">'+esc(t.personId)+'</div>':"")+'</td><td>'+esc(t.group||"—")+'</td><td>'+esc(t.details||"—")+'</td><td>'+money(t.amount)+'</td><td>'+esc(t.status)+'</td><td>'+esc(t.recordedBy||"Not recorded")+'</td></tr>').join("");}
+["fromDate","toDate","typeFilter","statusFilter","classFilter","personFilter","minAmount","maxAmount"].forEach(id=>$(id).addEventListener("input",applyFilters));
+$("resetFilters").addEventListener("click",()=>{["fromDate","toDate","typeFilter","statusFilter","classFilter","personFilter","minAmount","maxAmount"].forEach(id=>$(id).value="");applyFilters();});
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+$("exportCsv").addEventListener("click",()=>{const header=["Date/time","Type","Person/recipient","Person ID","Class/category","Details","Amount BDT","Status","Recorded by"];const rows=filteredTransactions.map(t=>[t.date.toISOString(),t.type,t.person,t.personId,t.group,t.details,t.amount,t.status,t.recordedBy]);const csv="\uFEFF"+[header,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="milestone-transactions-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);});
+const now=new Date();$("expenseDate").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+$("expenseForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("expenseMessage").textContent="Saving…";try{const expenseDate=new Date($("expenseDate").value).toISOString(),createdAt=new Date().toISOString(),record={expenseDate,createdAt,category:$("expenseCategory").value,amount:Number($("expenseAmount").value),status:$("expenseStatus").value,recipient:$("expenseRecipient").value.trim(),description:$("expenseDescription").value.trim(),recordedBy:$("expenseRecordedBy").value.trim()||"Not recorded"};const ref=await addDoc(collection(db,"expenses"),record);await addDoc(collection(db,"admin_audit_logs"),{action:"expense_created",collection:"expenses",recordId:ref.id,recordedBy:record.recordedBy,createdAt,summary:record.description,amount:record.amount});$("expenseForm").reset();const n=new Date();$("expenseDate").value=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,16);$("expenseMessage").textContent="Expense saved.";await loadFinance();}catch(err){console.error(err);$("expenseMessage").textContent="Could not save: "+(err.message||"check Firebase permissions");}finally{btn.disabled=false;}});
+configureGate();if(sessionStorage.getItem(SESSION_KEY)==="yes")unlockUI();
 </script>
-<script src="js/navbar.js"></script>
-<script src="js/theme.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<script src="js/navbar.js"></script><script src="js/theme.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
