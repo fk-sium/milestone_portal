@@ -31,6 +31,22 @@ async function loadLogo() {
 
 }
 
+function getClassName(classCode){
+
+    const classNames = {
+        "06": "Class 6",
+        "07": "Class 7",
+        "08": "Class 8",
+        "09": "Class 9",
+        "10": "Class 10",
+        "HSC1": "HSC 1st Year",
+        "HSC2": "HSC 2nd Year"
+    };
+
+    return classNames[classCode] || classCode || "";
+
+}
+
 export async function generateFeeReceipt(data) {
 
     const { jsPDF } = window.jspdf;
@@ -170,7 +186,7 @@ export async function generateFeeReceipt(data) {
     );
 
     doc.text(
-        `Class: ${data.studentClass}`,
+        `Class: ${getClassName(data.studentClass)}`,
         14,
         y + 29
     );
