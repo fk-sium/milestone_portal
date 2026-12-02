@@ -180,6 +180,8 @@ class="alert alert-warning">
 import { db }
 from "./js/firebase-config.js";
 
+import { calculateStudentBalance } from "./js/fee-calculator.js";
+
 import {
 collection,
 getDocs,
@@ -443,18 +445,9 @@ a.paymentDate
 
 );
 
-/* ONLY LATEST ACTIVE DUE */
-
-let latestDue = 0;
-
-if(fees.length > 0){
-
-latestDue =
-Number(
-fees[0].displayDue || 0
-);
-
-}
+/* CURRENT BALANCE FROM SHARED FEE CALCULATOR */
+const balance = calculateStudentBalance(student, fees);
+const latestDue = balance.currentDue;
 
 /* TABLE */
 
