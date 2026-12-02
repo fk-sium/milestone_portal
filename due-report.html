@@ -190,6 +190,22 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let students = [];
 
+function getClassName(classCode){
+
+    const classNames = {
+        "06": "Class 6",
+        "07": "Class 7",
+        "08": "Class 8",
+        "09": "Class 9",
+        "10": "Class 10",
+        "HSC1": "HSC 1st Year",
+        "HSC2": "HSC 2nd Year"
+    };
+
+    return classNames[classCode] || classCode || "";
+
+}
+
 /* LOAD STUDENTS */
 
 async function loadStudents(){
@@ -338,7 +354,7 @@ document
 "studentClass"
 )
 .innerText =
-student.studentClass;
+getClassName(student.studentClass);
 
 document
 .getElementById(
