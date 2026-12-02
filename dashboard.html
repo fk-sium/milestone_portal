@@ -674,6 +674,8 @@ Recent Transactions
 import { db }
 from "./js/firebase-config.js";
 
+import { calculateStudentBalance } from "./js/fee-calculator.js";
+
 import {
 collection,
 getDocs
@@ -753,85 +755,38 @@ let totalTransactions = 0;
 
 let transactions = [];
 
-/* LATEST DUE TRACKER */
-
-let latestStudentDue = {};
+/* GROUP FEE TRANSACTIONS BY STUDENT */
+let feesByStudent = {};
 
 feeSnapshot.forEach(doc => {
+    const fee = doc.data();
+    const amount = Number(fee.paidAmount || fee.amount || 0);
+    totalCollection += amount;
+    totalTransactions++;
 
-const fee =
-doc.data();
+    transactions.push({
+        ...fee,
+        displayAmount: amount,
+        displayDue: Number(fee.currentDue || 0)
+    });
 
-const amount =
-Number(
-fee.paidAmount || 0
-);
-
-const currentDue =
-Number(
-fee.currentDue || 0
-);
-
-totalCollection += amount;
-
-totalTransactions++;
-
-transactions.push({
-
-...fee,
-
-displayAmount:
-amount,
-
-displayDue:
-currentDue
-
+    if (!feesByStudent[fee.studentId]) feesByStudent[fee.studentId] = [];
+    feesByStudent[fee.studentId].push(fee);
 });
 
-/* KEEP ONLY LATEST TRANSACTION */
-
-const studentId =
-fee.studentId;
-
-if(
-!latestStudentDue[studentId]
-||
-new Date(fee.paymentDate)
->
-new Date(
-latestStudentDue[studentId].paymentDate
-)
-){
-
-latestStudentDue[studentId] = {
-
-due:
-currentDue,
-
-paymentDate:
-fee.paymentDate
-
-};
-
-}
-
-});
-
-/* ACTIVE DUE */
-
+/* CALCULATE OUTSTANDING BALANCE FOR ACTIVE STUDENTS */
 let totalDue = 0;
 
-Object.values(
-latestStudentDue
-)
-.forEach(item => {
+studentSnapshot.forEach(doc => {
+    const student = doc.data();
+    const status = String(student.status || "Active").trim();
+    if (["Left", "Inactive", "Dropped"].includes(status)) return;
 
-if(item.due > 0){
-
-totalDue += item.due;
-
-}
-
+    const balance = calculateStudentBalance(
+        student,
+        feesByStudent[student.studentId] || []
+    );
+    totalDue += balance.currentDue;
 });
 
 /* SORT LATEST */
