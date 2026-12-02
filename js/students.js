@@ -100,6 +100,21 @@ async function(e){
             return;
         }
 
+        const monthlyFee = Number(document.getElementById("monthlyFee").value);
+        const admissionMonthFee = Number(document.getElementById("admissionMonthFee").value);
+
+        if (!Number.isFinite(monthlyFee) || monthlyFee < 0 ||
+            !Number.isFinite(admissionMonthFee) || admissionMonthFee < 0) {
+            alert("Please enter valid non-negative monthly and admission-month fees.");
+            return;
+        }
+
+        const admissionDate = new Date();
+        const admissionMonth = [
+            admissionDate.getFullYear(),
+            String(admissionDate.getMonth() + 1).padStart(2, "0")
+        ].join("-");
+
         let studentId =
         await generateStudentId(
             studentClass
@@ -169,12 +184,11 @@ async function(e){
             )
             .value,
 
-            monthlyFee:
-            document
-            .getElementById(
-                "monthlyFee"
-            )
-            .value,
+            monthlyFee,
+
+            admissionMonthFee,
+
+            admissionMonth,
 
             admissionFee:
             document
@@ -208,8 +222,7 @@ async function(e){
             "Active",
 
             admissionDate:
-            new Date()
-            .toISOString(),
+            admissionDate.toISOString(),
 
             createdAt:
             new Date()
