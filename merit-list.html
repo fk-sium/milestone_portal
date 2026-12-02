@@ -167,7 +167,7 @@ style="display:none;">
 
 <div class="topper-card mb-4">
 
-<h4 class="mb-3">
+<h4 class="mb-3" id="topperHeading">
 🏆 Overall Topper
 </h4>
 
@@ -432,7 +432,7 @@ selectedClass
 if(selectedGroup){
 filteredResults = filteredResults.filter(result => {
 const student = studentsById[result.studentId] || {};
-return (student.group || result.group || "") === selectedGroup;
+return (result.group || student.group || "") === selectedGroup;
 });
 }
 
@@ -459,7 +459,7 @@ studentName:
 result.studentName,
 
 studentClass: result.studentClass,
-group: (studentsById[result.studentId] || {}).group || result.group || "",
+group: result.group || (studentsById[result.studentId] || {}).group || "",
 
 totalMarks:0,
 
@@ -549,6 +549,8 @@ a.totalMarks
 /* TOPPER */
 
 if(meritList.length > 0){
+document.getElementById("topperSection").style.display = "block";
+document.getElementById("topperHeading").innerText = selectedClass || selectedGroup ? "🏆 Topper" : "🏆 Overall Topper";
 
 const topper =
 meritList[0];
@@ -584,6 +586,8 @@ document
 .innerText =
 topper.totalMarks;
 
+} else {
+document.getElementById("topperSection").style.display = "none";
 }
 
 /* TABLE */
