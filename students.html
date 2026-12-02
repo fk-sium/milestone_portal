@@ -69,6 +69,60 @@ placeholder="Search by ID, Name or Mobile">
 
 </div>
 
+<div class="card bg-light border-0 mb-3">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0">Filter &amp; Sort Students</h6>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetFilters">Reset Filters</button>
+        </div>
+        <div class="row g-2">
+            <div class="col-md-3 col-6">
+                <label for="classFilter" class="form-label small mb-1">Class</label>
+                <select id="classFilter" class="form-select form-select-sm">
+                    <option value="">All Classes</option>
+                    <option value="06">Class 6</option>
+                    <option value="07">Class 7</option>
+                    <option value="08">Class 8</option>
+                    <option value="09">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="HSC1">HSC 1st Year</option>
+                    <option value="HSC2">HSC 2nd Year</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <label for="groupFilter" class="form-label small mb-1">Group</label>
+                <select id="groupFilter" class="form-select form-select-sm">
+                    <option value="">All Groups</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <label for="subjectFilter" class="form-label small mb-1">Subject</label>
+                <select id="subjectFilter" class="form-select form-select-sm">
+                    <option value="">All Subjects</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <label for="shiftFilter" class="form-label small mb-1">Shift</label>
+                <select id="shiftFilter" class="form-select form-select-sm">
+                    <option value="">All Shifts</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="sortFilter" class="form-label small mb-1">Sort By</label>
+                <select id="sortFilter" class="form-select form-select-sm">
+                    <option value="name-asc">Name (A–Z)</option>
+                    <option value="name-desc">Name (Z–A)</option>
+                    <option value="id-asc">Student ID (Ascending)</option>
+                    <option value="id-desc">Student ID (Descending)</option>
+                    <option value="class-asc">Class (Ascending)</option>
+                    <option value="class-desc">Class (Descending)</option>
+                </select>
+            </div>
+        </div>
+        <div class="small text-muted mt-2" id="filterResultCount" aria-live="polite"></div>
+    </div>
+</div>
+
 <ul class="nav nav-tabs mb-3" id="studentStatusTabs">
     <li class="nav-item">
         <button class="nav-link active" type="button" id="activeTab">Active Students</button>
@@ -191,7 +245,8 @@ async function loadStudents(){
     document.getElementById("studentCount").innerText = activeStudents.length;
     document.getElementById("formerStudentCount").innerText = formerStudents.length;
 
-    renderStudents(activeStudents);
+    populateFilterOptions();
+    applyFiltersAndRender();
 
 }
 
@@ -277,8 +332,7 @@ function renderStudents(students){
 
     document
     .getElementById("studentTable")
-    .innerHTML =
-    html;
+    .innerHTML = html || '<tr><td colspan="8" class="text-center text-muted py-4">No matching students found.</td></tr>';
 
 }
 
@@ -354,47 +408,99 @@ window.restoreStudent = async function(firebaseId) {
     await loadStudents();
 };
 
-document
-.getElementById("searchBox")
-.addEventListener(
-"keyup",
-function(){
 
-    let value =
-    this.value.toLowerCase();
+function populateFilterOptions() {
+    const populate = (id, values, label) => {
+        const select = document.getElementById(id);
+        const current = select.value;
+        select.innerHTML = '<option value="">All ' + label + '</option>';
+        [...new Set(values.filter(value => value !== null && value !== undefined && String(value).trim() !== '').map(value => String(value).trim()))]
+            .sort((a, b) => a.localeCompare(b))
+            .forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+        if ([...select.options].some(option => option.value === current)) select.value = current;
+    };
 
-    let filtered = getVisibleStudents().filter(student =>
-        (student.studentName || "").toLowerCase().includes(value) ||
-        (student.studentId || "").toLowerCase().includes(value) ||
-        (student.guardianMobile || "").toLowerCase().includes(value)
-    );
-
-    renderStudents(filtered);
-
+    populate("groupFilter", allStudents.map(student => student.group), "Groups");
+    populate("subjectFilter", allStudents.flatMap(student => Array.isArray(student.subjects) ? student.subjects : []), "Subjects");
+    populate("shiftFilter", allStudents.map(student => student.shift), "Shifts");
 }
-);
+
+function matchesCurrentSearch(student) {
+    const value = document.getElementById("searchBox").value.toLowerCase().trim();
+    return !value ||
+        String(student.studentName || "").toLowerCase().includes(value) ||
+        String(student.studentId || "").toLowerCase().includes(value) ||
+        String(student.guardianMobile || "").toLowerCase().includes(value);
+}
+
+function applyFiltersAndRender() {
+    const selectedClass = document.getElementById("classFilter").value;
+    const selectedGroup = document.getElementById("groupFilter").value;
+    const selectedSubject = document.getElementById("subjectFilter").value;
+    const selectedShift = document.getElementById("shiftFilter").value;
+    const sortValue = document.getElementById("sortFilter").value;
+
+    let filtered = getVisibleStudents().filter(student => {
+        const subjects = Array.isArray(student.subjects) ? student.subjects.map(String) : [];
+        return matchesCurrentSearch(student) &&
+            (!selectedClass || String(student.studentClass || "") === selectedClass) &&
+            (!selectedGroup || String(student.group || "").trim() === selectedGroup) &&
+            (!selectedSubject || subjects.includes(selectedSubject)) &&
+            (!selectedShift || String(student.shift || "").trim() === selectedShift);
+    });
+
+    filtered.sort((a, b) => {
+        const [field, direction] = sortValue.split("-");
+        let comparison = 0;
+        if (field === "name") {
+            comparison = String(a.studentName || "").localeCompare(String(b.studentName || ""), undefined, { sensitivity: "base" });
+        } else if (field === "id") {
+            comparison = String(a.studentId || "").localeCompare(String(b.studentId || ""), undefined, { numeric: true, sensitivity: "base" });
+        } else if (field === "class") {
+            const order = ["06", "07", "08", "09", "10", "HSC1", "HSC2"];
+            comparison = order.indexOf(String(a.studentClass || "")) - order.indexOf(String(b.studentClass || ""));
+        }
+        return direction === "desc" ? -comparison : comparison;
+    });
+
+    document.getElementById("filterResultCount").textContent =
+        "Showing " + filtered.length + " of " + getVisibleStudents().length + " students";
+    renderStudents(filtered);
+}
+
+document.getElementById("searchBox").addEventListener("input", applyFiltersAndRender);
+
+["classFilter", "groupFilter", "subjectFilter", "shiftFilter", "sortFilter"].forEach(id => {
+    document.getElementById(id).addEventListener("change", applyFiltersAndRender);
+});
+
+document.getElementById("resetFilters").addEventListener("click", () => {
+    document.getElementById("searchBox").value = "";
+    ["classFilter", "groupFilter", "subjectFilter", "shiftFilter"].forEach(id => {
+        document.getElementById(id).value = "";
+    });
+    document.getElementById("sortFilter").value = "name-asc";
+    applyFiltersAndRender();
+});
 
 document.getElementById("activeTab").addEventListener("click", () => {
     showingFormerStudents = false;
     document.getElementById("activeTab").classList.add("active");
     document.getElementById("formerTab").classList.remove("active");
-    renderStudents(getVisibleStudents().filter(matchesCurrentSearch));
+    applyFiltersAndRender();
 });
 
 document.getElementById("formerTab").addEventListener("click", () => {
     showingFormerStudents = true;
     document.getElementById("formerTab").classList.add("active");
     document.getElementById("activeTab").classList.remove("active");
-    renderStudents(getVisibleStudents().filter(matchesCurrentSearch));
+    applyFiltersAndRender();
 });
-
-function matchesCurrentSearch(student) {
-    const value = document.getElementById("searchBox").value.toLowerCase().trim();
-    return !value ||
-        (student.studentName || "").toLowerCase().includes(value) ||
-        (student.studentId || "").toLowerCase().includes(value) ||
-        (student.guardianMobile || "").toLowerCase().includes(value);
-}
 
 loadStudents();
 
