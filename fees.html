@@ -250,67 +250,44 @@ generateFeeReceipt
 }
 from "./js/fee-receipt-generator.js";
 
+import {
+    calculateStudentBalance,
+    getApplicableMonthlyFee,
+    getFeePeriodIndex,
+    FEE_MONTHS
+} from "./js/fee-calculator.js";
+
 let currentStudent = null;
 let currentStudentFees = [];
 
-const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-];
-
-function getPeriodIndex(month, year) {
-    const monthIndex = monthNames.indexOf(String(month || ""));
-    const numericYear = Number(year);
-    if (monthIndex < 0 || !Number.isFinite(numericYear)) return -1;
-    return numericYear * 12 + monthIndex;
-}
-
-function getApplicableMonthlyFee(student, month, year) {
-    const regularFee = Number(student.monthlyFee || 0);
-    const admissionMonth = String(student.admissionMonth || "");
-    const selectedPeriod = `${Number(year)}-${String(monthNames.indexOf(month) + 1).padStart(2, "0")}`;
-
-    // Older student records without admissionMonth/admissionMonthFee use regular monthly fee.
-    if (admissionMonth && selectedPeriod === admissionMonth) {
-        const admissionFee = Number(student.admissionMonthFee);
-        return Number.isFinite(admissionFee) && admissionFee >= 0
-            ? admissionFee
-            : regularFee;
-    }
-
-    return regularFee;
-}
+const monthNames = FEE_MONTHS;
 
 function updatePaymentAmounts() {
     if (!currentStudent) return;
 
     const selectedMonth = document.getElementById("month").value;
-    const selectedYear = document.getElementById("year").value;
-    const selectedPeriod = getPeriodIndex(selectedMonth, selectedYear);
+    const selectedYear = Number(document.getElementById("year").value);
+    const selectedPeriod = getFeePeriodIndex(selectedMonth, selectedYear);
+
+    if (selectedPeriod < 0 || !Number.isFinite(selectedYear)) return;
 
     const monthFees = currentStudentFees.filter(fee =>
         fee.month === selectedMonth && String(fee.year) === String(selectedYear)
     );
 
-    let previousDue = 0;
+    // Calculate all accrued balances through the end of the month before the selected period.
+    const priorPeriodParts = new Date(selectedYear, monthNames.indexOf(selectedMonth), 0);
+    const priorTransactions = currentStudentFees.filter(fee =>
+        getFeePeriodIndex(fee.month, fee.year) < selectedPeriod
+    );
+    const previousBalance = calculateStudentBalance(
+        currentStudent,
+        priorTransactions,
+        priorPeriodParts
+    );
+    const previousDue = previousBalance.currentDue;
 
-    if (monthFees.length) {
-        const firstPayment = [...monthFees].sort((a, b) =>
-            new Date(a.paymentDate) - new Date(b.paymentDate)
-        )[0];
-        previousDue = Number(firstPayment.previousDue || 0);
-    } else {
-        const earlierFees = currentStudentFees
-            .filter(fee => getPeriodIndex(fee.month, fee.year) < selectedPeriod)
-            .sort((a, b) => getPeriodIndex(b.month, b.year) - getPeriodIndex(a.month, a.year)
-                || new Date(b.paymentDate) - new Date(a.paymentDate));
-
-        if (earlierFees.length) {
-            previousDue = Number(earlierFees[0].currentDue || 0);
-        }
-    }
-
-    const monthlyFee = getApplicableMonthlyFee(currentStudent, selectedMonth, selectedYear);
+    const monthlyFee = getApplicableMonthlyFee(currentStudent, selectedPeriod);
     const totalPayable = previousDue + monthlyFee;
     const alreadyPaid = monthFees.reduce((sum, fee) =>
         sum + Number(fee.paidAmount || fee.amount || 0), 0
@@ -484,7 +461,8 @@ document.getElementById("month").value;
 const year =
 document.getElementById("year").value;
 
-const monthlyFee = getApplicableMonthlyFee(currentStudent, month, year);
+const selectedPeriod = getFeePeriodIndex(month, year);
+const monthlyFee = getApplicableMonthlyFee(currentStudent, selectedPeriod);
 
 const previousDue = Number(
     document.getElementById("previousDue").value || 0
