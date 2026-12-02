@@ -252,7 +252,9 @@ function renderStudents(students){
 
         </a>
 
-        ${isFormerStudent(student) ? `
+        ${String(student.status || "Active").trim() === "Graduated" ? `
+        <span class="badge bg-info text-dark">Graduated</span>
+        ` : isFormerStudent(student) ? `
         <button
         class="btn btn-success btn-sm"
         onclick="restoreStudent('${student.firebaseId}')">
