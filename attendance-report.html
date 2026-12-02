@@ -297,6 +297,12 @@ return;
 const matches =
 students.filter(student =>
 
+!["Left", "Inactive", "Dropped"].includes(
+    (student.status || "Active").toString().trim()
+)
+
+&&
+(
 (student.studentName || "")
 .toLowerCase()
 .includes(value)
@@ -312,6 +318,7 @@ students.filter(student =>
 (student.guardianMobile || "")
 .toLowerCase()
 .includes(value)
+)
 
 ).slice(0,10);
 
@@ -555,7 +562,8 @@ const data = [
 {
 "Student ID": studentId,
 "Student Name": studentName,
-"Class": studentClass
+"Class": studentClass,
+"Group": document.getElementById("studentGroup").innerText
 },
 
 {}
