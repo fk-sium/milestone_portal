@@ -317,7 +317,7 @@ href="#"
 role="button"
 data-bs-toggle="dropdown">
 
-Teacher Management
+Teachers & Employees
 
 </a>
 
@@ -329,7 +329,7 @@ Teacher Management
 class="dropdown-item"
 href="add-teacher.html">
 
-Add Teacher
+Add Employee
 
 </a>
 
@@ -353,7 +353,7 @@ Salary Payment
 class="dropdown-item"
 href="salary-history.html">
 
-Salary History
+Payment History
 
 </a>
 
