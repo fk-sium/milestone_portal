@@ -23,3 +23,5 @@ export { app };
 
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+// Wait for Firebase to restore the persisted session before page modules access Firestore.
+await auth.authStateReady();
