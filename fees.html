@@ -251,6 +251,60 @@ generateFeeReceipt
 from "./js/fee-receipt-generator.js";
 
 let currentStudent = null;
+let currentStudentFees = [];
+
+const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+
+function getPeriodIndex(month, year) {
+    const monthIndex = monthNames.indexOf(String(month || ""));
+    const numericYear = Number(year);
+    if (monthIndex < 0 || !Number.isFinite(numericYear)) return -1;
+    return numericYear * 12 + monthIndex;
+}
+
+function updatePaymentAmounts() {
+    if (!currentStudent) return;
+
+    const selectedMonth = document.getElementById("month").value;
+    const selectedYear = document.getElementById("year").value;
+    const selectedPeriod = getPeriodIndex(selectedMonth, selectedYear);
+
+    const monthFees = currentStudentFees.filter(fee =>
+        fee.month === selectedMonth && String(fee.year) === String(selectedYear)
+    );
+
+    let previousDue = 0;
+
+    if (monthFees.length) {
+        const firstPayment = [...monthFees].sort((a, b) =>
+            new Date(a.paymentDate) - new Date(b.paymentDate)
+        )[0];
+        previousDue = Number(firstPayment.previousDue || 0);
+    } else {
+        const earlierFees = currentStudentFees
+            .filter(fee => getPeriodIndex(fee.month, fee.year) < selectedPeriod)
+            .sort((a, b) => getPeriodIndex(b.month, b.year) - getPeriodIndex(a.month, a.year)
+                || new Date(b.paymentDate) - new Date(a.paymentDate));
+
+        if (earlierFees.length) {
+            previousDue = Number(earlierFees[0].currentDue || 0);
+        }
+    }
+
+    const monthlyFee = Number(currentStudent.monthlyFee || 0);
+    const totalPayable = previousDue + monthlyFee;
+    const alreadyPaid = monthFees.reduce((sum, fee) =>
+        sum + Number(fee.paidAmount || fee.amount || 0), 0
+    );
+    const remainingDue = Math.max(totalPayable - alreadyPaid, 0);
+
+    document.getElementById("previousDue").value = previousDue;
+    document.getElementById("totalPayable").value = totalPayable;
+    document.getElementById("paidAmount").value = remainingDue;
+}
 
 function getClassName(classCode){
 
@@ -362,77 +416,27 @@ document
 .value =
 currentStudent.monthlyFee;
 
-/* GET LATEST TRANSACTION ONLY */
+/* LOAD ALL PAYMENT TRANSACTIONS FOR THIS STUDENT */
 
-const feeSnapshot =
-await getDocs(
-query(
-collection(db,"fees"),
-where(
-"studentId",
-"==",
-currentStudent.studentId
-)
-)
+const feeSnapshot = await getDocs(
+    query(
+        collection(db, "fees"),
+        where("studentId", "==", currentStudent.studentId)
+    )
 );
 
-let latestFee = null;
+currentStudentFees = [];
+feeSnapshot.forEach(doc => currentStudentFees.push(doc.data()));
 
-feeSnapshot.forEach(doc => {
-
-const fee =
-doc.data();
-
-if(
-!latestFee
-||
-new Date(fee.paymentDate)
->
-new Date(latestFee.paymentDate)
-){
-
-latestFee = fee;
-
-}
-
-});
-
-let previousDue = 0;
-
-if(latestFee){
-
-previousDue =
-Number(
-latestFee.currentDue || 0
-);
-
-}
-
-const monthlyFee =
-Number(
-currentStudent.monthlyFee || 0
-);
-
-const totalPayable =
-monthlyFee + previousDue;
-
-document
-.getElementById("previousDue")
-.value =
-previousDue;
-
-document
-.getElementById("totalPayable")
-.value =
-totalPayable;
-
-document
-.getElementById("paidAmount")
-.value =
-totalPayable;
+updatePaymentAmounts();
 
 }
 );
+
+/* RECALCULATE WHEN THE SELECTED BILLING PERIOD CHANGES */
+
+document.getElementById("month").addEventListener("change", updatePaymentAmounts);
+document.getElementById("year").addEventListener("change", updatePaymentAmounts);
 
 /* COLLECT */
 
@@ -469,70 +473,35 @@ Number(
 currentStudent.monthlyFee || 0
 );
 
-const previousDue =
-Number(
-document.getElementById("previousDue").value || 0
+const previousDue = Number(
+    document.getElementById("previousDue").value || 0
 );
 
-const totalPayable =
-Number(
-document.getElementById("totalPayable").value || 0
+const totalPayable = Number(
+    document.getElementById("totalPayable").value || 0
 );
 
-const paidAmount =
-Number(
-document.getElementById("paidAmount").value || 0
+const paidAmount = Number(
+    document.getElementById("paidAmount").value || 0
 );
 
-let currentDue =
-totalPayable - paidAmount;
-
-if(currentDue < 0){
-
-currentDue = 0;
-
+if (!Number.isFinite(paidAmount) || paidAmount <= 0) {
+    alert("Enter a payment amount greater than 0.");
+    return;
 }
 
-/* DUPLICATE CHECK */
+const alreadyPaid = currentStudentFees
+    .filter(fee => fee.month === month && String(fee.year) === String(year))
+    .reduce((sum, fee) => sum + Number(fee.paidAmount || fee.amount || 0), 0);
 
-const duplicateQuery =
-query(
-collection(db,"fees"),
+const remainingBeforePayment = Math.max(totalPayable - alreadyPaid, 0);
 
-where(
-"studentId",
-"==",
-currentStudent.studentId
-),
-
-where(
-"month",
-"==",
-month
-),
-
-where(
-"year",
-"==",
-year
-)
-
-);
-
-const duplicateSnapshot =
-await getDocs(
-duplicateQuery
-);
-
-if(!duplicateSnapshot.empty){
-
-alert(
-"This month's fee already collected."
-);
-
-return;
-
+if (paidAmount > remainingBeforePayment) {
+    alert("Payment cannot exceed the remaining balance of " + remainingBeforePayment + " BDT.");
+    return;
 }
+
+const currentDue = Math.max(remainingBeforePayment - paidAmount, 0);
 
 /* STATUS */
 
@@ -625,8 +594,21 @@ paymentStatus
 
 });
 
+currentStudentFees.push({
+    receiptNo,
+    studentId: currentStudent.studentId,
+    month,
+    year,
+    monthlyFee,
+    previousDue,
+    paidAmount,
+    currentDue,
+    paymentStatus,
+    paymentDate: new Date().toISOString()
+});
+
 alert(
-"Fee Collected Successfully"
+"Payment collected and receipt generated successfully."
 );
 
 window.location.reload();
