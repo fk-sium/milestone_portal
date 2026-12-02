@@ -44,12 +44,12 @@ async function loadAttendance(student){
  currentAttendance.sort((a,b)=>new Date(b.attendanceDate)-new Date(a.attendanceDate));
  const present=currentAttendance.filter(x=>x.status==="Present").length,absent=currentAttendance.filter(x=>x.status!=="Present").length,total=currentAttendance.length;
  $("presentCount").textContent=present;$("absentCount").textContent=absent;$("sessionCount").textContent=total;$("attendancePercent").textContent=(total?(present/total*100).toFixed(2):"0")+"%";
- $("attendanceTable").innerHTML=currentAttendance.length?currentAttendance.map(x=>'<tr><td>'+String(x.attendanceDate||"")+'</td><td>'+String(x.subject||"General / Legacy")+'</td><td>'+String(x.sessionType==="Extra"?"Extra Class: "+(x.sessionLabel||""):"Regular Class")+'</td><td>'+(x.status==="Present"?'<span class="badge bg-success">Present</span>':'<span class="badge bg-danger">Absent</span>')+'</td></tr>').join(""):'<tr><td colspan="4" class="text-center">No Attendance Found</td></tr>';
+ $("attendanceTable").innerHTML=currentAttendance.length?currentAttendance.map(x=>'<tr><td>'+String(x.attendanceDate||"")+'</td><td>'+String(x.subject==="General"?"General / Whole Class":(x.subject||"General / Legacy"))+'</td><td>'+String(x.sessionType==="Extra"?"Extra Class: "+(x.sessionLabel||""):"Regular Class")+'</td><td>'+(x.status==="Present"?'<span class="badge bg-success">Present</span>':'<span class="badge bg-danger">Absent</span>')+'</td></tr>').join(""):'<tr><td colspan="4" class="text-center">No Attendance Found</td></tr>';
 }
 $("exportBtn").addEventListener("click",()=>{
  if(!currentAttendance.length){alert("No Attendance Data Found");return;}
  const data=[{"Student ID":$("studentId").textContent,"Student Name":$("studentName").textContent,"Class":$("studentClass").textContent,"Group":$("studentGroup").textContent,"Status":students.find(s=>s.studentId===$("studentId").textContent)?.status||"Active"},{}];
- currentAttendance.forEach(x=>data.push({Date:x.attendanceDate,Subject:x.subject||"General / Legacy",ClassType:x.sessionType==="Extra"?"Extra Class: "+(x.sessionLabel||""):"Regular Class",Status:x.status}));
+ currentAttendance.forEach(x=>data.push({Date:x.attendanceDate,Subject:x.subject==="General"?"General / Whole Class":(x.subject||"General / Legacy"),ClassType:x.sessionType==="Extra"?"Extra Class: "+(x.sessionLabel||""):"Regular Class",Status:x.status}));
  const ws=XLSX.utils.json_to_sheet(data,{skipHeader:false}),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Attendance Report");XLSX.writeFile(wb,($("studentId").textContent||"Student")+"_Attendance_Report.xlsx");
 });
 </script>
