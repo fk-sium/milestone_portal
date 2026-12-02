@@ -17,10 +17,13 @@ window.location.pathname
 
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
 let sessionExpiryTimer = null;
+let globalSessionUnsubscribe = null;
 
 function expirePortalSession(){
 localStorage.removeItem("loggedIn");
 localStorage.removeItem("loginTimestamp");
+localStorage.removeItem("sessionVersion");
+if(globalSessionUnsubscribe){globalSessionUnsubscribe();globalSessionUnsubscribe=null;}
 if(sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
 window.location.href = "index.html";
 }
@@ -46,7 +49,28 @@ return false;
 
 if(sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
 sessionExpiryTimer = setTimeout(expirePortalSession, remainingTime);
+startGlobalSessionWatch();
 return true;
+}
+
+async function startGlobalSessionWatch(){
+if(globalSessionUnsubscribe) return;
+try{
+const { db } = await import("./firebase-config.js");
+const { doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+const sessionRef = doc(db,"settings","sessionControl");
+globalSessionUnsubscribe = onSnapshot(sessionRef,snapshot=>{
+const remoteVersion = snapshot.exists() ? Number(snapshot.data().version || 0) : 0;
+const localVersion = Number(localStorage.getItem("sessionVersion"));
+if(!Number.isFinite(localVersion) || localVersion !== remoteVersion){
+expirePortalSession();
+}
+},error=>{
+console.error("Global session monitoring failed:",error);
+});
+}catch(error){
+console.error("Could not start global session monitoring:",error);
+}
 }
 
 if(currentPage !== "index.html" && currentPage !== ""){
@@ -465,6 +489,14 @@ onclick="hardReload()">
 </button>
 
 <button
+class="btn btn-outline-light btn-sm"
+onclick="logoutAllDevices()">
+
+Log out all devices
+
+</button>
+
+<button
 class="btn btn-danger btn-sm"
 onclick="logout()">
 
@@ -552,9 +584,37 @@ localStorage.removeItem(
 localStorage.removeItem(
 "loginTimestamp"
 );
+localStorage.removeItem(
+"sessionVersion"
+);
 
 window.location.href =
 "index.html";
 
 }
 
+
+
+/* GLOBAL LOGOUT: REVOKE EVERY ACTIVE BROWSER SESSION */
+async function logoutAllDevices(){
+if(!confirm("Log out every device currently signed in to Milestone? This will also log out this device.")){
+return;
+}
+try{
+const { db } = await import("./firebase-config.js");
+const { doc, runTransaction } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+const sessionRef = doc(db,"settings","sessionControl");
+await runTransaction(db,async transaction=>{
+const snapshot = await transaction.get(sessionRef);
+const currentVersion = snapshot.exists() ? Number(snapshot.data().version || 0) : 0;
+transaction.set(sessionRef,{
+version:currentVersion+1,
+updatedAt:new Date().toISOString()
+});
+});
+expirePortalSession();
+}catch(error){
+console.error("Global logout failed:",error);
+alert("Could not log out other devices. Please check your connection and try again.");
+}
+}
