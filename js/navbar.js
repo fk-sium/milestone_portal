@@ -46,7 +46,7 @@ let activeProfile = null;
       item.innerHTML = '<a class="nav-link" href="user-management.html">User Management</a>';
       navList.appendChild(item);
     }
-    const actions = document.querySelector(".navbar .d-flex.align-items-center.gap-2");
+    const actions = document.querySelector(".navbar .navbar-collapse > .d-flex.align-items-center.gap-2");
     if (actions && !document.getElementById("accountSettingsNav")) {
       const account = document.createElement("a");
       account.id = "accountSettingsNav";
