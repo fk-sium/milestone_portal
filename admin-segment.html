@@ -81,7 +81,7 @@ body{background:#f5f7fa}.wrap{max-width:1500px;margin:28px auto;padding:0 16px}.
     <div class="col-12"><button class="btn btn-primary" type="submit">Save expense</button><span id="expenseMessage" class="small ms-3" role="status"></span></div>
    </div></form>
   </div></section>
-  <section class="card panel mb-4"><div class="card-body"><h5 class="section-title mb-2">Audit notes</h5><p class="small text-secondary mb-0">New expense entries create a matching audit-log record with the entry time and recorded-by field. Existing fee and salary records do not contain a verified staff identity, so they are labelled “Not recorded”. This page does not rewrite or backfill historical transactions.</p></div></section>
+  <section class="card panel mb-4"><div class="card-body"><h5 class="section-title mb-2">Audit notes</h5><p class="small text-secondary mb-0">New expense entries create a matching audit-log record with the entry time and recorded-by field. New fee records show the mandatory collector name saved during collection. Older fee and salary records without a verified staff identity remain labelled “Not recorded”. This page does not rewrite or backfill historical transactions.</p></div></section>
  </div>
 </main>
 <script type="module">
@@ -105,7 +105,7 @@ function addTransaction(t){if(!t.date)return;allTransactions.push({...t,amount:N
 async function loadFinance(){ $("ledgerBody").innerHTML='<tr><td colspan="8" class="text-center">Loading records…</td></tr>';try{
  const [fees,salaries,expenses]=await Promise.all([getDocs(collection(db,"fees")),getDocs(collection(db,"teacher_salary")),getDocs(collection(db,"expenses"))]);
  allTransactions=[];
- fees.forEach(d=>{const f=d.data();addTransaction({id:d.id,collectionName:"fees",raw:f,type:"Fee",date:parseDate(f.paymentDate),person:f.studentName||"Unknown student",personId:f.studentId||"",group:f.studentClass||"",details:[f.month,f.year,f.receiptNo?"Receipt "+f.receiptNo:""].filter(Boolean).join(" · "),amount:f.paidAmount??f.amount,status:f.paymentStatus|| (Number(f.currentDue||0)>0?"Partial":"Paid"),recordedBy:"Not recorded",period:f.month+" "+f.year});});
+ fees.forEach(d=>{const f=d.data();addTransaction({id:d.id,collectionName:"fees",raw:f,type:"Fee",date:parseDate(f.paymentDate),person:f.studentName||"Unknown student",personId:f.studentId||"",group:f.studentClass||"",details:[f.month,f.year,f.receiptNo?"Receipt "+f.receiptNo:""].filter(Boolean).join(" · "),amount:f.paidAmount??f.amount,status:f.paymentStatus|| (Number(f.currentDue||0)>0?"Partial":"Paid"),recordedBy:f.collectorName||f.recordedBy||"Not recorded",period:f.month+" "+f.year});});
  salaries.forEach(d=>{const s=d.data();addTransaction({id:d.id,collectionName:"teacher_salary",raw:s,type:"Salary",date:parseDate(s.createdAt),person:s.employeeName||s.teacherName||"Unknown employee",personId:s.teacherId||"",group:s.employeeType||s.designation||"",details:[s.month,s.year,s.remarks].filter(Boolean).join(" · "),amount:s.netSalary,status:s.paymentStatus||"Not recorded",recordedBy:"Not recorded",period:s.month+" "+s.year});});
  expenses.forEach(d=>{const x=d.data();addTransaction({id:d.id,collectionName:"expenses",raw:x,type:"Expense",date:parseDate(x.expenseDate||x.createdAt),person:x.recipient||"—",personId:"",group:x.category||"Other",details:x.description||"",amount:x.amount,status:x.status||"Paid",recordedBy:x.recordedBy||"Not recorded"});});
  allTransactions.sort((a,b)=>b.date-a.date);applyFilters();
