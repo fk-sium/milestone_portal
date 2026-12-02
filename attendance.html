@@ -2,103 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Take Subject-wise Attendance</title>
+<title>Flexible Attendance</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css">
-<style>
-body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rgba(0,0,0,.08)}
-.student-row{padding:12px;border-bottom:1px solid #eee}.student-row:last-child{border-bottom:0}
-</style>
+<style>body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rgba(0,0,0,.08)}.student-row{padding:12px;border-bottom:1px solid #eee}.student-row:last-child{border-bottom:0}</style>
 </head>
 <body>
-<main class="container mt-4 mb-5">
-<div class="card"><div class="card-body">
-<h2 class="mb-4">Take Attendance</h2>
+<main class="container mt-4 mb-5"><div class="card"><div class="card-body">
+<h2 class="mb-2">Take Attendance</h2><p class="text-muted">Choose general class attendance or track a specific subject. Extra sessions can be recorded separately.</p>
 <div class="row">
 <div class="col-md-3 mb-3"><label for="attendanceDate" class="form-label">Date</label><input type="date" id="attendanceDate" class="form-control"></div>
 <div class="col-md-3 mb-3"><label for="studentClass" class="form-label">Class</label><select id="studentClass" class="form-select"><option value="">Select Class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option></select></div>
 <div class="col-md-3 mb-3"><label for="group" class="form-label">Group</label><select id="group" class="form-select"><option value="">N/A</option><option value="Science">Science</option><option value="Business Studies">Business Studies</option><option value="Humanities">Humanities</option></select></div>
-<div class="col-md-3 mb-3"><label for="subject" class="form-label">Subject</label><select id="subject" class="form-select" disabled><option value="">Select class and group first</option></select></div>
+<div class="col-md-3 mb-3"><label for="attendanceMode" class="form-label">Attendance Mode</label><select id="attendanceMode" class="form-select"><option value="General">General / Whole Class</option><option value="Subject">Subject-wise</option></select></div>
 </div>
 <div class="row align-items-end">
+<div class="col-md-4 mb-3" id="subjectWrap" style="display:none"><label for="subject" class="form-label">Subject</label><select id="subject" class="form-select" disabled><option value="">Select class and group first</option></select></div>
 <div class="col-md-4 mb-3"><label for="sessionType" class="form-label">Class Type</label><select id="sessionType" class="form-select"><option value="Regular">Regular Class</option><option value="Extra">Extra Class</option></select></div>
 <div class="col-md-4 mb-3" id="sessionLabelWrap" style="display:none"><label for="sessionLabel" class="form-label">Extra Class Label</label><input id="sessionLabel" class="form-control" maxlength="40" placeholder="e.g. Extra Class 1"></div>
 <div class="col-md-4 mb-3"><button id="loadStudents" class="btn btn-primary w-100">Load Students</button></div>
-</div>
-<hr>
-<div id="studentContainer"><div class="alert alert-info">Select date, class, group (where applicable) and subject.</div></div>
+</div><hr>
+<div id="studentContainer"><div class="alert alert-info">Select a date and class to begin.</div></div>
 <button id="saveAttendance" class="btn btn-success mt-3" style="display:none">Save Attendance</button>
 </div></div></main>
 <script type="module">
 import {db} from "./js/firebase-config.js";
 import {collection,getDocs,writeBatch,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const $=id=>document.getElementById(id);
-const formerStatuses=["Left","Inactive","Dropped","Graduated"];
-let allStudents=[],loadedStudents=[],subjectRoster=[];
+const $=id=>document.getElementById(id),formerStatuses=["Left","Inactive","Dropped","Graduated"];
+let allStudents=[],loadedStudents=[];
 $("attendanceDate").value=new Date().toISOString().split("T")[0];
-const classSelect=$("studentClass"),groupSelect=$("group"),subjectSelect=$("subject");
-function requiresGroup(code){return ["09","10","HSC1","HSC2"].includes(code);}
-function updateGroupField(){const required=requiresGroup(classSelect.value);groupSelect.disabled=!required;groupSelect.required=required;if(!required)groupSelect.value="";subjectSelect.disabled=true;subjectSelect.innerHTML='<option value="">Load available subjects</option>';resetRoster();}
-function resetRoster(){loadedStudents=[];$("studentContainer").innerHTML='<div class="alert alert-info">Select the class, group and subject, then load students.</div>';$("saveAttendance").style.display="none";}
-async function loadSubjectOptions(){
+const classSelect=$("studentClass"),groupSelect=$("group"),modeSelect=$("attendanceMode"),subjectSelect=$("subject");
+const requiresGroup=code=>["09","10","HSC1","HSC2"].includes(code);
+const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function resetRoster(message="Choose your attendance settings, then load students."){loadedStudents=[];$("studentContainer").innerHTML='<div class="alert alert-info">'+escapeHtml(message)+'</div>';$("saveAttendance").style.display="none";}
+function updateGroup(){const required=requiresGroup(classSelect.value);groupSelect.disabled=!required;if(!required)groupSelect.value="";resetRoster();}
+function updateMode(){const subjectMode=modeSelect.value==="Subject";$("subjectWrap").style.display=subjectMode?"block":"none";subjectSelect.disabled=!subjectMode||!classSelect.value;resetRoster();}
+async function loadRosterData(){
  const code=classSelect.value,group=groupSelect.value;
- if(!code){alert("Select a class first.");return;}
- if(requiresGroup(code)&&!group){alert("Select a group first.");return;}
- subjectSelect.disabled=true;subjectSelect.innerHTML='<option value="">Loading subjects...</option>';
- try{
-  const snap=await getDocs(collection(db,"students"));
-  allStudents=snap.docs.map(d=>({firebaseId:d.id,...d.data()})).filter(s=>s.studentClass===code&&!formerStatuses.includes(String(s.status||"Active").trim())&&(!requiresGroup(code)||s.group===group));
-  const subjects=[...new Set(allStudents.flatMap(s=>Array.isArray(s.subjects)?s.subjects:[]).map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  subjectSelect.innerHTML='<option value="">Select Subject</option>'+subjects.map(s=>'<option value="'+s.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</option>').join("");
-  subjectSelect.disabled=subjects.length===0;
-  if(!subjects.length){$("studentContainer").innerHTML='<div class="alert alert-warning">No subjects are assigned to active students in this class/group. Add subjects to student profiles first.</div>';}
- }catch(e){console.error(e);subjectSelect.innerHTML='<option value="">Could not load subjects</option>';alert("Unable to load students and subjects. Check your connection.");}
+ if(!code)throw new Error("Select a class first.");
+ if(requiresGroup(code)&&!group)throw new Error("Select a group first.");
+ const snap=await getDocs(collection(db,"students"));
+ allStudents=snap.docs.map(d=>({firebaseId:d.id,...d.data()})).filter(s=>s.studentClass===code&&!formerStatuses.includes(String(s.status||"Active").trim())&&(!requiresGroup(code)||s.group===group));
+ const subjects=[...new Set(allStudents.flatMap(s=>Array.isArray(s.subjects)?s.subjects:[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ subjectSelect.innerHTML='<option value="">Select Subject</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");
+ subjectSelect.disabled=subjects.length===0;
+ return subjects;
 }
-classSelect.addEventListener("change",()=>{groupSelect.value="";allStudents=[];updateGroupField();if(classSelect.value&&!requiresGroup(classSelect.value))loadSubjectOptions();});
-groupSelect.addEventListener("change",()=>{resetRoster();if(requiresGroup(classSelect.value)&&groupSelect.value)loadSubjectOptions();});
-subjectSelect.addEventListener("change",resetRoster);
+classSelect.addEventListener("change",()=>{allStudents=[];updateGroup();subjectSelect.innerHTML='<option value="">Select class and group first</option>';subjectSelect.disabled=true;if(classSelect.value&&!requiresGroup(classSelect.value))loadRosterData().catch(e=>console.error(e));});
+groupSelect.addEventListener("change",()=>{allStudents=[];resetRoster();if(requiresGroup(classSelect.value)&&groupSelect.value)loadRosterData().catch(e=>console.error(e));});
+modeSelect.addEventListener("change",updateMode);subjectSelect.addEventListener("change",resetRoster);
 $("sessionType").addEventListener("change",()=>{$("sessionLabelWrap").style.display=$("sessionType").value==="Extra"?"block":"none";if($("sessionType").value!=="Extra")$("sessionLabel").value="";});
 $("loadStudents").addEventListener("click",loadStudents);
 async function loadStudents(){
- const date=$("attendanceDate").value,code=classSelect.value,group=groupSelect.value,subject=subjectSelect.value;
- if(!date||!code||!subject){alert("Select date, class, group (where applicable) and subject.");return;}
- if(requiresGroup(code)&&!group){alert("Select a group.");return;}
- if($("sessionType").value==="Extra"&&!$("sessionLabel").value.trim()){alert("Give this extra class a label so separate sessions can be recorded.");return;}
- if(!allStudents.length)await loadSubjectOptions();
- loadedStudents=allStudents.filter(s=>Array.isArray(s.subjects)&&s.subjects.some(x=>String(x).trim().toLowerCase()===subject.toLowerCase()));
- const container=$("studentContainer");
- if(!loadedStudents.length){container.innerHTML='<div class="alert alert-warning">No active students are enrolled in '+subject+'.</div>';$("saveAttendance").style.display="none";return;}
- const sessionType=$("sessionType").value,sessionLabel=sessionType==="Extra"?$("sessionLabel").value.trim():"Regular";
+ const date=$("attendanceDate").value,code=classSelect.value,group=groupSelect.value,subjectMode=modeSelect.value==="Subject",subject=subjectMode?subjectSelect.value:"General",sessionType=$("sessionType").value,sessionLabel=sessionType==="Extra"?$("sessionLabel").value.trim():"Regular";
+ if(!date||!code){alert("Select a date and class.");return;}if(requiresGroup(code)&&!group){alert("Select a group.");return;}if(subjectMode&&!subject){alert("Select a subject.");return;}if(sessionType==="Extra"&&!sessionLabel){alert("Give this extra class a label.");return;}
+ const button=$("loadStudents");button.disabled=true;button.textContent="Loading...";
  try{
+  if(!allStudents.length)await loadRosterData();
+  loadedStudents=subjectMode?allStudents.filter(s=>Array.isArray(s.subjects)&&s.subjects.some(x=>String(x).trim().toLowerCase()===subject.toLowerCase())):allStudents;
+  if(!loadedStudents.length){resetRoster(subjectMode?"No active students are enrolled in this subject.":"No active students found in this class/group.");return;}
   const existing=await getDocs(collection(db,"attendance"));
   const duplicate=existing.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")===sessionType&&(x.sessionLabel||"Regular")===sessionLabel;});
-  if(duplicate){container.innerHTML='<div class="alert alert-warning">Attendance already exists for this subject and session on this date. Use Attendance Report to review it.</div>';$("saveAttendance").style.display="none";return;}
- }catch(e){console.error(e);alert("Could not check existing attendance. Please retry.");return;}
- const sessionText=sessionType==="Extra"?"Extra: "+sessionLabel:"Regular Class";
- container.innerHTML='<div class="alert alert-warning">Tick only the students who are present. Unchecked students will be saved as Absent.</div><div class="alert alert-primary">Subject: <strong>'+subject+'</strong> · '+sessionText+' · Students: <strong>'+loadedStudents.length+'</strong></div>'+loadedStudents.map(s=>'<div class="student-row"><div class="form-check"><input class="form-check-input attendance-check" type="checkbox" data-id="'+s.firebaseId+'" checked><label class="form-check-label">'+(s.studentId||"")+' - '+(s.studentName||"")+'</label></div></div>').join("");
- $("saveAttendance").style.display="inline-block";
+  if(duplicate){resetRoster("Attendance already exists for this class and session on this date. Review it in Attendance Report.");return;}
+  const sessionText=sessionType==="Extra"?"Extra: "+sessionLabel:"Regular Class";
+  $("studentContainer").innerHTML='<div class="alert alert-warning">Tick only students who are present. Unchecked students will be saved as Absent.</div><div class="alert alert-primary">'+(subjectMode?'Subject: <strong>'+escapeHtml(subject)+'</strong>':'<strong>General / Whole Class</strong>')+' · '+escapeHtml(sessionText)+' · Students: <strong>'+loadedStudents.length+'</strong></div>'+loadedStudents.map(s=>'<div class="student-row"><div class="form-check"><input class="form-check-input attendance-check" type="checkbox" data-id="'+escapeHtml(s.firebaseId)+'" checked><label class="form-check-label">'+escapeHtml(s.studentId||"")+' - '+escapeHtml(s.studentName||"")+'</label></div></div>').join("");
+  $("saveAttendance").style.display="inline-block";
+ }catch(e){console.error(e);alert(e.message||"Unable to load attendance roster. Check your connection.");}
+ finally{button.disabled=false;button.textContent="Load Students";}
 }
 $("saveAttendance").addEventListener("click",saveAttendance);
 async function saveAttendance(){
- const date=$("attendanceDate").value,code=classSelect.value,group=groupSelect.value,subject=subjectSelect.value,sessionType=$("sessionType").value,sessionLabel=sessionType==="Extra"?$("sessionLabel").value.trim():"Regular";
- if(!loadedStudents.length||!subject)return;
- if(sessionType==="Extra"&&!sessionLabel){alert("Enter an extra class label.");return;}
+ const date=$("attendanceDate").value,code=classSelect.value,group=groupSelect.value,subjectMode=modeSelect.value==="Subject",subject=subjectMode?subjectSelect.value:"General",sessionType=$("sessionType").value,sessionLabel=sessionType==="Extra"?$("sessionLabel").value.trim():"Regular";
+ if(!loadedStudents.length)return;if(sessionType==="Extra"&&!sessionLabel){alert("Enter an extra class label.");return;}
  const button=$("saveAttendance");button.disabled=true;button.textContent="Saving...";
  try{
   const check=await getDocs(collection(db,"attendance"));
   const duplicate=check.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")===sessionType&&(x.sessionLabel||"Regular")===sessionLabel;});
-  if(duplicate){alert("Attendance already exists for this subject and session on this date.");return;}
+  if(duplicate){alert("Attendance already exists for this class and session on this date.");return;}
   const batch=writeBatch(db),now=new Date().toISOString();
-  document.querySelectorAll(".attendance-check").forEach(box=>{
-   const s=loadedStudents.find(x=>x.firebaseId===box.dataset.id);if(!s)return;
-   const ref=doc(collection(db,"attendance"));
-   batch.set(ref,{studentId:s.studentId,studentName:s.studentName,studentClass:s.studentClass,group:s.group||"",subject,sessionType,sessionLabel,attendanceDate:date,status:box.checked?"Present":"Absent",createdAt:now});
-  });
-  await batch.commit();alert("Subject-wise attendance saved successfully.");location.reload();
+  document.querySelectorAll(".attendance-check").forEach(box=>{const s=loadedStudents.find(x=>x.firebaseId===box.dataset.id);if(!s)return;const ref=doc(collection(db,"attendance"));batch.set(ref,{studentId:s.studentId,studentName:s.studentName,studentClass:s.studentClass,group:s.group||"",subject,sessionType,sessionLabel,attendanceDate:date,status:box.checked?"Present":"Absent",createdAt:now});});
+  await batch.commit();alert((subjectMode?"Subject-wise":"General class")+" attendance saved successfully.");location.reload();
  }catch(e){console.error(e);alert("Could not save attendance. Please check your connection and try again.");}
  finally{button.disabled=false;button.textContent="Save Attendance";}
 }
-updateGroupField();
+updateGroup();updateMode();
 </script>
 <script src="js/navbar.js"></script><script src="js/theme.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body></html>
