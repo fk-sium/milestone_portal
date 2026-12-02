@@ -54,7 +54,7 @@ async function loadSubjectOptions(){
   if(!subjects.length){$("studentContainer").innerHTML='<div class="alert alert-warning">No subjects are assigned to active students in this class/group. Add subjects to student profiles first.</div>';}
  }catch(e){console.error(e);subjectSelect.innerHTML='<option value="">Could not load subjects</option>';alert("Unable to load students and subjects. Check your connection.");}
 }
-classSelect.addEventListener("change",()=>{updateGroupField();if(classSelect.value&&!requiresGroup(classSelect.value))loadSubjectOptions();});
+classSelect.addEventListener("change",()=>{groupSelect.value="";allStudents=[];updateGroupField();if(classSelect.value&&!requiresGroup(classSelect.value))loadSubjectOptions();});
 groupSelect.addEventListener("change",()=>{resetRoster();if(requiresGroup(classSelect.value)&&groupSelect.value)loadSubjectOptions();});
 subjectSelect.addEventListener("change",resetRoster);
 $("sessionType").addEventListener("change",()=>{$("sessionLabelWrap").style.display=$("sessionType").value==="Extra"?"block":"none";if($("sessionType").value!=="Extra")$("sessionLabel").value="";});
