@@ -357,7 +357,7 @@ ${teacher.teacherId}
 </strong>
 
 -
-${teacher.teacherName}
+${teacher.employeeName || teacher.teacherName}
 
 `;
 
@@ -374,7 +374,8 @@ document.getElementById(
 document.getElementById(
 "teacherName"
 ).innerText =
-teacher.teacherName;
+teacher.employeeName || teacher.teacherName;
+document.getElementById("employeeType").innerText = teacher.employeeType || "Teacher";
 
 document.getElementById(
 "teacherId"
@@ -590,7 +591,13 @@ teacherId:
 selectedTeacher.teacherId,
 
 teacherName:
-selectedTeacher.teacherName,
+(selectedTeacher.employeeName || selectedTeacher.teacherName),
+
+employeeName:
+(selectedTeacher.employeeName || selectedTeacher.teacherName),
+
+employeeType:
+(selectedTeacher.employeeType || "Teacher"),
 
 designation:
 selectedTeacher.designation,
@@ -642,7 +649,7 @@ teacherId:
 selectedTeacher.teacherId,
 
 teacherName:
-selectedTeacher.teacherName,
+(selectedTeacher.employeeName || selectedTeacher.teacherName),
 
 designation:
 selectedTeacher.designation,
