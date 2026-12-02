@@ -8,29 +8,58 @@ Date.prototype.toLocaleDateString = function(locales, options) {
     );
 };
 
-/* AUTH CHECK */
+/* FIREBASE AUTHENTICATION GUARD */
+const currentPage = window.location.pathname.split("/").pop();
+const isLoginPage = currentPage === "index.html" || currentPage === "";
+let activeProfile = null;
 
-const currentPage =
-window.location.pathname
-.split("/")
-.pop();
-
-if(
-currentPage !== "index.html" &&
-currentPage !== ""
-){
-
-if(
-localStorage.getItem("loggedIn")
-!== "true"
-){
-
-window.location.href =
-"index.html";
-
-}
-
-}
+(async function initializePortalSession() {
+  try {
+    const [{ auth, db }, authSdk, firestoreSdk] = await Promise.all([
+      import("./firebase-config.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]);
+    const user = auth.currentUser;
+    if (!user) {
+      if (!isLoginPage) window.location.replace("index.html");
+      return;
+    }
+    const profileSnap = await firestoreSdk.getDoc(firestoreSdk.doc(db, "users", user.uid));
+    const profile = profileSnap.exists() ? profileSnap.data() : null;
+    if (!profile || profile.active !== true || !["admin", "office_executive"].includes(profile.role)) {
+      await authSdk.signOut(auth);
+      if (!isLoginPage) window.location.replace("index.html?reason=unauthorized");
+      return;
+    }
+    activeProfile = profile;
+    window.milestoneUser = { uid: user.uid, email: user.email, ...profile };
+    if (isLoginPage) {
+      window.location.replace("dashboard.html");
+      return;
+    }
+    const navList = document.querySelector(".navbar-nav");
+    if (navList && profile.role === "admin" && !document.getElementById("userManagementNav")) {
+      const item = document.createElement("li");
+      item.className = "nav-item";
+      item.id = "userManagementNav";
+      item.innerHTML = '<a class="nav-link" href="user-management.html">User Management</a>';
+      navList.appendChild(item);
+    }
+    const actions = document.querySelector(".navbar .d-flex.align-items-center.gap-2");
+    if (actions && !document.getElementById("accountSettingsNav")) {
+      const account = document.createElement("a");
+      account.id = "accountSettingsNav";
+      account.href = "account.html";
+      account.className = "btn btn-outline-light btn-sm";
+      account.textContent = profile.displayName || "My Account";
+      actions.prepend(account);
+    }
+  } catch (error) {
+    console.error("Milestone authentication check failed:", error);
+    if (!isLoginPage) window.location.replace("index.html?reason=auth-error");
+  }
+})();
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -501,23 +530,15 @@ Date.now();
 }
 
 /* LOGOUT */
-
-function logout(){
-
-if(
-!confirm(
-"Are you sure you want to logout?"
-)
-){
-return;
+async function logout() {
+  if (!confirm("Are you sure you want to logout?")) return;
+  try {
+    const { auth } = await import("./firebase-config.js");
+    const { signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    await signOut(auth);
+    window.location.replace("index.html");
+  } catch (error) {
+    console.error(error);
+    alert("Unable to log out. Please try again.");
+  }
 }
-
-localStorage.removeItem(
-"loggedIn"
-);
-
-window.location.href =
-"index.html";
-
-}
-
