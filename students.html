@@ -107,6 +107,12 @@ placeholder="Search by ID, Name or Mobile">
                     <option value="">All Shifts</option>
                 </select>
             </div>
+            <div class="col-md-3 col-6">
+                <label for="referredByFilter" class="form-label small mb-1">Referred By</label>
+                <select id="referredByFilter" class="form-select form-select-sm">
+                    <option value="">All Referrers</option>
+                </select>
+            </div>
             <div class="col-md-6">
                 <label for="sortFilter" class="form-label small mb-1">Sort By</label>
                 <select id="sortFilter" class="form-select form-select-sm">
@@ -428,6 +434,7 @@ function populateFilterOptions() {
     populate("groupFilter", allStudents.map(student => student.group), "Groups");
     populate("subjectFilter", allStudents.flatMap(student => Array.isArray(student.subjects) ? student.subjects : []), "Subjects");
     populate("shiftFilter", allStudents.map(student => student.shift), "Shifts");
+    populate("referredByFilter", allStudents.map(student => student.referredBy), "Referrers");
 }
 
 function matchesCurrentSearch(student) {
@@ -443,6 +450,7 @@ function applyFiltersAndRender() {
     const selectedGroup = document.getElementById("groupFilter").value;
     const selectedSubject = document.getElementById("subjectFilter").value;
     const selectedShift = document.getElementById("shiftFilter").value;
+    const selectedReferrer = document.getElementById("referredByFilter").value;
     const sortValue = document.getElementById("sortFilter").value;
 
     let filtered = getVisibleStudents().filter(student => {
@@ -451,7 +459,8 @@ function applyFiltersAndRender() {
             (!selectedClass || String(student.studentClass || "") === selectedClass) &&
             (!selectedGroup || String(student.group || "").trim() === selectedGroup) &&
             (!selectedSubject || subjects.includes(selectedSubject)) &&
-            (!selectedShift || String(student.shift || "").trim() === selectedShift);
+            (!selectedShift || String(student.shift || "").trim() === selectedShift) &&
+            (!selectedReferrer || String(student.referredBy || "").trim() === selectedReferrer);
     });
 
     filtered.sort((a, b) => {
@@ -475,13 +484,13 @@ function applyFiltersAndRender() {
 
 document.getElementById("searchBox").addEventListener("input", applyFiltersAndRender);
 
-["classFilter", "groupFilter", "subjectFilter", "shiftFilter", "sortFilter"].forEach(id => {
+["classFilter", "groupFilter", "subjectFilter", "shiftFilter", "referredByFilter", "sortFilter"].forEach(id => {
     document.getElementById(id).addEventListener("change", applyFiltersAndRender);
 });
 
 document.getElementById("resetFilters").addEventListener("click", () => {
     document.getElementById("searchBox").value = "";
-    ["classFilter", "groupFilter", "subjectFilter", "shiftFilter"].forEach(id => {
+    ["classFilter", "groupFilter", "subjectFilter", "shiftFilter", "referredByFilter"].forEach(id => {
         document.getElementById(id).value = "";
     });
     document.getElementById("sortFilter").value = "name-asc";
