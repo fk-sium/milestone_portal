@@ -97,3 +97,17 @@ background:#2d2d2d!important;
 color:white!important;
 
 }
+
+
+/* Shared portal copyright footer */
+.site-footer{
+    width:100%;
+    margin-top:32px;
+    padding:16px 20px;
+    border-top:1px solid var(--border);
+    color:var(--text);
+    opacity:.72;
+    text-align:center;
+    font-size:12px;
+    letter-spacing:.02em;
+}
