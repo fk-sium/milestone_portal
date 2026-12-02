@@ -121,13 +121,10 @@ export async function generateAdmissionPDF(student) {
 
 doc.setFontSize(9);
 
-doc.text(
-"2nd Floor, A.R Point (Opposite of Walton Plaza), Godown Quarter, Academy Road, Feni",
-15,
-y
-);
-
-y += 5;
+const instituteAddress = "Milestone, 2nd & 3rd Floor, A.R Point (Opposite of Walton Plaza), Godown Quarter, Railway Gate, Feni";
+const addressLines = doc.splitTextToSize(instituteAddress, 180);
+doc.text(addressLines, 15, y);
+y += addressLines.length * 4 + 2;
 
 doc.text(
 "Phone: 01650-105437 | 01622-383714",
