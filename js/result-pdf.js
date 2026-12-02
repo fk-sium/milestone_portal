@@ -46,6 +46,19 @@ position
 const { jsPDF } =
 window.jspdf;
 
+const classNames = {
+    "06": "Class 6",
+    "07": "Class 7",
+    "08": "Class 8",
+    "09": "Class 9",
+    "10": "Class 10",
+    "HSC1": "HSC 1st Year",
+    "HSC2": "HSC 2nd Year"
+};
+
+const classLabel = classNames[student.studentClass] || student.studentClass || "";
+const groupLabel = student.group || "N/A";
+
 const doc =
 new jsPDF();
 
@@ -214,7 +227,7 @@ doc.roundedRect(
 14,
 66,
 182,
-38,
+46,
 3,
 3,
 "F"
@@ -248,9 +261,9 @@ doc.text(
 );
 
 doc.text(
-"Exam :",
-110,
-88
+"Group :",
+20,
+98
 );
 
 doc.text(
@@ -277,9 +290,15 @@ String(student.studentId),
 );
 
 doc.text(
-String(student.studentClass),
+String(classLabel),
 130,
 78
+);
+
+doc.text(
+String(groupLabel),
+48,
+98
 );
 
 doc.text(
