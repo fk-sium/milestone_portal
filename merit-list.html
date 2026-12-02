@@ -81,7 +81,7 @@ Select Exam
 
 </div>
 
-<div class="col-md-6 mb-3">
+<div class="col-md-4 mb-3">
 
 <label class="mb-2">
 Select Class
@@ -125,6 +125,16 @@ HSC 2nd Year
 
 </select>
 
+</div>
+
+<div class="col-md-4 mb-3">
+<label class="mb-2">Select Group</label>
+<select id="groupSelect" class="form-control">
+<option value="">All Groups</option>
+<option value="Science">Science</option>
+<option value="Business Studies">Business Studies</option>
+<option value="Humanities">Humanities</option>
+</select>
 </div>
 
 </div>
@@ -191,7 +201,12 @@ style="display:none;">
 
 </div>
 
-<div class="col-md-3">
+<div class="col-md">
+<div><strong>Group</strong></div>
+<div id="topperGroup" class="big-number">-</div>
+</div>
+
+<div class="col-md">
 
 <div>
 <strong>Average GPA</strong>
@@ -245,6 +260,7 @@ Class Merit Ranking
 <th>Student ID</th>
 <th>Name</th>
 <th>Class</th>
+<th>Group</th>
 <th>Total Subjects</th>
 <th>Total Marks</th>
 <th>Average GPA</th>
@@ -284,10 +300,23 @@ getDocs
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let results = [];
+let studentsById = {};
+
+function getClassName(code){
+const names = {"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"};
+return names[code] || code || "-";
+}
 
 /* LOAD RESULTS */
 
 async function loadResults(){
+
+const studentSnapshot = await getDocs(collection(db,"students"));
+studentsById = {};
+studentSnapshot.forEach(doc => {
+const student = doc.data();
+studentsById[student.studentId || doc.id] = student;
+});
 
 const snapshot =
 await getDocs(
@@ -338,6 +367,16 @@ ${exam}
 
 }
 
+const classSelect = document.getElementById("classSelect");
+const groupSelect = document.getElementById("groupSelect");
+function updateGroupFilter(){
+const noGroupClass = ["06","07","08"].includes(classSelect.value);
+groupSelect.disabled = noGroupClass;
+if(noGroupClass) groupSelect.value = "";
+}
+classSelect.addEventListener("change", updateGroupFilter);
+updateGroupFilter();
+
 await loadResults();
 
 /* GENERATE MERIT */
@@ -353,10 +392,8 @@ document
 .getElementById("examSelect")
 .value;
 
-const selectedClass =
-document
-.getElementById("classSelect")
-.value;
+const selectedClass = document.getElementById("classSelect").value;
+const selectedGroup = document.getElementById("groupSelect").value;
 
 if(!examName){
 
@@ -373,9 +410,12 @@ return;
 let filteredResults =
 results.filter(result =>
 
-result.examName ===
-examName
-
+result.examName === examName
+&& (() => {
+const student = studentsById[result.studentId] || {};
+const status = String(student.status || "").toLowerCase();
+return !["left","inactive","dropped"].includes(status);
+})()
 );
 
 if(selectedClass){
@@ -387,7 +427,13 @@ result.studentClass ===
 selectedClass
 
 );
+}
 
+if(selectedGroup){
+filteredResults = filteredResults.filter(result => {
+const student = studentsById[result.studentId] || {};
+return (student.group || result.group || "") === selectedGroup;
+});
 }
 
 /* GROUP BY STUDENT */
@@ -412,8 +458,8 @@ result.studentId,
 studentName:
 result.studentName,
 
-studentClass:
-result.studentClass,
+studentClass: result.studentClass,
+group: (studentsById[result.studentId] || {}).group || result.group || "",
 
 totalMarks:0,
 
@@ -521,12 +567,8 @@ document
 .innerText =
 topper.studentName;
 
-document
-.getElementById(
-"topperClass"
-)
-.innerText =
-topper.studentClass;
+document.getElementById("topperClass").innerText = getClassName(topper.studentClass);
+document.getElementById("topperGroup").innerText = topper.group || "-";
 
 document
 .getElementById(
@@ -598,7 +640,10 @@ ${student.studentName}
 </td>
 
 <td>
-${student.studentClass}
+${getClassName(student.studentClass)}
+</td>
+<td>
+${student.group || "-"}
 </td>
 
 <td>
@@ -650,7 +695,7 @@ html = `
 
 <tr>
 
-<td colspan="8" class="text-center">
+<td colspan="9" class="text-center">
 
 No Result Found
 
@@ -706,10 +751,8 @@ document.getElementById(
 "examSelect"
 ).value,
 
-studentClass:
-document.getElementById(
-"classSelect"
-).value,
+studentClass: document.getElementById("classSelect").value,
+group: document.getElementById("groupSelect").value,
 
 meritList:
 window.currentMeritList
