@@ -124,6 +124,18 @@ style="display:none;">
 
 </div>
 
+<div class="col-md-4 mb-3">
+
+<div class="info-box">
+
+<strong>Group</strong>
+
+<div id="studentGroup"></div>
+
+</div>
+
+</div>
+
 </div>
 
 <!-- EXAM -->
@@ -281,6 +293,20 @@ let selectedStudent = null;
 let selectedExam = null;
 let currentResults = [];
 
+function getClassName(classCode) {
+    const classNames = {
+        "06": "Class 6",
+        "07": "Class 7",
+        "08": "Class 8",
+        "09": "Class 9",
+        "10": "Class 10",
+        "HSC1": "HSC 1st Year",
+        "HSC2": "HSC 2nd Year"
+    };
+
+    return classNames[classCode] || classCode || "";
+}
+
 /* LOAD STUDENTS */
 
 async function loadStudents(){
@@ -331,6 +357,12 @@ return;
 const matches =
 students.filter(student =>
 
+!["Left", "Inactive", "Dropped"].includes(
+    (student.status || "Active").toString().trim()
+)
+
+&&
+(
 (student.studentName || "")
 .toLowerCase()
 .includes(value)
@@ -346,6 +378,7 @@ students.filter(student =>
 (student.guardianMobile || "")
 .toLowerCase()
 .includes(value)
+)
 
 ).slice(0,10);
 
@@ -409,7 +442,10 @@ student.studentName;
 document
 .getElementById("studentClass")
 .innerText =
-student.studentClass;
+getClassName(student.studentClass);
+
+document.getElementById("studentGroup").innerText =
+student.group || "N/A";
 
 /* LOAD EXAMS */
 
@@ -664,6 +700,18 @@ allResultsSnapshot.forEach(doc => {
 const result = doc.data();
 
 if(result.examName !== selectedExam){
+return;
+}
+
+if(result.studentClass !== selectedStudent.studentClass){
+return;
+}
+
+const rankedStudent = students.find(
+    student => student.studentId === result.studentId
+);
+
+if((rankedStudent?.group || "") !== (selectedStudent.group || "")){
 return;
 }
 
