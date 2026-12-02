@@ -242,12 +242,6 @@ admissionMonthFeeInput.addEventListener("input", () => {
     admissionMonthFeeInput.dataset.manuallyEdited = "true";
 });
 
-monthlyFeeInput.addEventListener("input", () => {
-    if (!admissionMonthFeeInput.dataset.manuallyEdited) {
-        admissionMonthFeeInput.value = monthlyFeeInput.value;
-    }
-});
-
 /* CUSTOM STUDENT SUBJECTS */
 const subjectsContainer = document.getElementById("subjectsContainer");
 
