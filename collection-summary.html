@@ -224,6 +224,8 @@ Recent Payments
 import { db }
 from "./js/firebase-config.js";
 
+import { calculateStudentBalance } from "./js/fee-calculator.js";
+
 import {
 collection,
 getDocs
@@ -232,10 +234,8 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 async function loadDashboard(){
 
-const snapshot =
-await getDocs(
-collection(db,"fees")
-);
+const snapshot = await getDocs(collection(db, "fees"));
+const studentsSnapshot = await getDocs(collection(db, "students"));
 
 let todayTotal = 0;
 let monthTotal = 0;
@@ -249,136 +249,48 @@ let transactions = [];
 const today =
 new Date();
 
-/* LATEST DUE TRACKER */
-
-let latestStudentDue = {};
+/* GROUP FEE TRANSACTIONS BY STUDENT */
+const feesByStudent = {};
 
 snapshot.forEach(doc => {
+    const fee = doc.data();
+    const amount = Number(fee.paidAmount || fee.amount || 0);
+    grandTotal += amount;
 
-const fee =
-doc.data();
+    const paymentDate = new Date(fee.paymentDate);
+    transactions.push({
+        ...fee,
+        displayAmount: amount,
+        displayDue: Number(fee.currentDue || 0)
+    });
 
-const amount =
-Number(
-fee.paidAmount || 0
-);
+    if (paymentDate.toDateString() === today.toDateString()) {
+        todayTotal += amount;
+    }
 
-const currentDue =
-Number(
-fee.currentDue || 0
-);
+    if (paymentDate.getMonth() === today.getMonth() &&
+        paymentDate.getFullYear() === today.getFullYear()) {
+        monthTotal += amount;
+        paidStudents.add(fee.studentId);
+    }
 
-grandTotal += amount;
-
-const paymentDate =
-new Date(
-fee.paymentDate
-);
-
-transactions.push({
-
-...fee,
-
-displayAmount:
-amount,
-
-displayDue:
-currentDue
-
+    if (!feesByStudent[fee.studentId]) feesByStudent[fee.studentId] = [];
+    feesByStudent[fee.studentId].push(fee);
 });
 
-/* TODAY */
-
-if(
-
-paymentDate
-.toDateString()
-
-===
-
-today
-.toDateString()
-
-){
-
-todayTotal += amount;
-
-}
-
-/* THIS MONTH */
-
-if(
-
-paymentDate
-.getMonth()
-
-===
-
-today.getMonth()
-
-&&
-
-paymentDate
-.getFullYear()
-
-===
-
-today.getFullYear()
-
-){
-
-monthTotal += amount;
-
-paidStudents.add(
-fee.studentId
-);
-
-}
-
-/* KEEP ONLY LATEST TRANSACTION */
-
-const studentId =
-fee.studentId;
-
-if(
-!latestStudentDue[studentId]
-||
-new Date(fee.paymentDate)
->
-new Date(
-latestStudentDue[studentId].paymentDate
-)
-){
-
-latestStudentDue[studentId] = {
-
-due:
-currentDue,
-
-paymentDate:
-fee.paymentDate
-
-};
-
-}
-
-});
-
-/* ACTIVE DUE ONLY */
-
+/* CALCULATE ACTIVE STUDENT DUES */
 let totalDue = 0;
 
-Object.values(
-latestStudentDue
-)
-.forEach(item => {
+studentsSnapshot.forEach(doc => {
+    const student = doc.data();
+    const status = String(student.status || "Active").trim();
+    if (["Left", "Inactive", "Dropped"].includes(status)) return;
 
-if(item.due > 0){
-
-totalDue += item.due;
-
-}
-
+    const balance = calculateStudentBalance(
+        student,
+        feesByStudent[student.studentId] || []
+    );
+    totalDue += balance.currentDue;
 });
 
 /* SORT */
