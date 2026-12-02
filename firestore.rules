@@ -40,10 +40,15 @@ service cloud.firestore {
         && resource.data.role == 'office_executive';
     }
 
-    // All existing operational collections remain available to active, authenticated staff.
-    // The users collection is deliberately excluded and has its own stricter rules above.
+    // The legacy shared-password document is no longer used by the portal and must not be exposed.
+    match /settings/{documentId} {
+      allow read, write: if documentId != 'login' && activeUser();
+    }
+
+    // All other existing operational collections remain available to active, authenticated staff.
+    // User profiles and settings/login are deliberately excluded from this general rule.
     match /{collectionName}/{document=**} {
-      allow read, write: if collectionName != 'users' && activeUser();
+      allow read, write: if collectionName != 'users' && collectionName != 'settings' && activeUser();
     }
   }
 }
