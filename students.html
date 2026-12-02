@@ -87,6 +87,7 @@ Total Students:
 <th>Name</th>
 <th>Class</th>
 <th>Group</th>
+<th>Subjects</th>
 <th>Mobile</th>
 <th>Monthly Fee</th>
 <th>Action</th>
@@ -107,6 +108,21 @@ Total Students:
 
 </div>
 
+</div>
+
+<div class="modal fade" id="viewStudentModal" tabindex="-1" aria-labelledby="viewStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewStudentModalLabel">Student Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewStudentDetails"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script type="module">
@@ -184,6 +200,10 @@ function renderStudents(students){
 
         <td>${student.group || ""}</td>
 
+        <td>${Array.isArray(student.subjects) && student.subjects.length
+            ? student.subjects.map(subject => String(subject)).join(", ")
+            : "Not assigned"}</td>
+
         <td>${student.guardianMobile || ""}</td>
 
         <td>${student.monthlyFee || ""}</td>
@@ -237,33 +257,31 @@ window.viewStudent = function(firebaseId){
 
     if(!student) return;
 
-    alert(
+    const subjects = Array.isArray(student.subjects) && student.subjects.length
+        ? student.subjects.map(subject => String(subject)).join(", ")
+        : "Not assigned";
 
-`Student ID: ${student.studentId || ""}
+    document.getElementById("viewStudentDetails").innerHTML = `
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Student ID:</strong><br>${student.studentId || "-"}</div>
+            <div class="col-md-6"><strong>Name:</strong><br>${student.studentName || "-"}</div>
+            <div class="col-md-6"><strong>Guardian:</strong><br>${student.guardianName || "-"}</div>
+            <div class="col-md-6"><strong>Relation:</strong><br>${student.guardianRelation || "-"}</div>
+            <div class="col-md-6"><strong>Mobile:</strong><br>${student.guardianMobile || "-"}</div>
+            <div class="col-md-6"><strong>Class:</strong><br>${getClassName(student.studentClass)}</div>
+            <div class="col-md-6"><strong>Group:</strong><br>${student.group || "N/A"}</div>
+            <div class="col-md-6"><strong>Shift:</strong><br>${student.shift || "-"}</div>
+            <div class="col-12"><strong>Assigned Subjects:</strong><br>${subjects}</div>
+            <div class="col-md-6"><strong>School:</strong><br>${student.schoolName || "-"}</div>
+            <div class="col-md-6"><strong>School Roll:</strong><br>${student.schoolRoll || "-"}</div>
+            <div class="col-md-6"><strong>Monthly Fee:</strong><br>${student.monthlyFee || "-"}</div>
+            <div class="col-md-6"><strong>Referred By:</strong><br>${student.referredBy || "-"}</div>
+        </div>
+    `;
 
-Name: ${student.studentName || ""}
-
-Guardian: ${student.guardianName || ""}
-
-Relation: ${student.guardianRelation || ""}
-
-Mobile: ${student.guardianMobile || ""}
-
-Class: ${getClassName(student.studentClass)}
-
-Group: ${student.group || ""}
-
-Shift: ${student.shift || ""}
-
-School: ${student.schoolName || ""}
-
-School Roll: ${student.schoolRoll || ""}
-
-Monthly Fee: ${student.monthlyFee || ""}
-
-Referred By: ${student.referredBy || ""}`
-
-    );
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("viewStudentModal")
+    ).show();
 
 };
 
