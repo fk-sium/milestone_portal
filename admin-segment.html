@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Segment | Milestone</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+body{background:#f5f7fa}.admin-wrap{max-width:760px;margin:48px auto;padding:0 16px}.admin-card{border:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.08)}.lock-icon{font-size:38px}
+</style>
+</head>
+<body>
+<main class="admin-wrap">
+  <div class="mb-4">
+    <h2 class="fw-bold">Admin Segment</h2>
+    <p class="text-muted mb-0">Restricted area for Milestone administration.</p>
+  </div>
+  <section class="card admin-card">
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="lock-icon mb-3">🔐</div>
+      <h4 id="gateTitle">Admin Segment Locked</h4>
+      <p id="gateDescription" class="text-muted">Enter your separate Admin Segment password to continue.</p>
+      <form id="passwordForm" class="mx-auto" style="max-width:380px">
+        <div id="setupFields" class="d-none">
+          <div class="mb-3 text-start">
+            <label for="newPassword" class="form-label">Create a separate password</label>
+            <input id="newPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
+          </div>
+          <div class="mb-3 text-start">
+            <label for="confirmPassword" class="form-label">Confirm password</label>
+            <input id="confirmPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
+          </div>
+        </div>
+        <div id="unlockField" class="mb-3">
+          <label for="adminPassword" class="form-label visually-hidden">Admin Segment password</label>
+          <input id="adminPassword" type="password" class="form-control form-control-lg" placeholder="Admin Segment password" autocomplete="current-password">
+        </div>
+        <div id="gateMessage" class="small text-danger mb-3" role="alert"></div>
+        <button id="submitButton" class="btn btn-primary btn-lg w-100" type="submit">Unlock Admin Segment</button>
+      </form>
+    </div>
+  </section>
+  <section id="adminContent" class="card admin-card mt-4 d-none">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><h4 class="mb-1">Admin Segment</h4><p class="text-muted mb-0">You have unlocked this section on this browser session.</p></div>
+        <button id="lockButton" class="btn btn-outline-secondary">Lock</button>
+      </div>
+      <hr>
+      <p class="mb-0">The Admin Segment is ready. Administrative options can be added here without changing the other portal modules.</p>
+    </div>
+  </section>
+</main>
+<script>
+const STORAGE_KEY = "milestoneAdminSegmentPasswordHash";
+const SESSION_KEY = "milestoneAdminSegmentUnlocked";
+const $ = id => document.getElementById(id);
+const encoder = new TextEncoder();
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:150000,hash:"SHA-256"},key,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+}
+function showUnlocked() {
+  $("passwordForm").classList.add("d-none");
+  $("gateTitle").textContent = "Admin Segment Unlocked";
+  $("gateDescription").textContent = "Access granted.";
+  $("adminContent").classList.remove("d-none");
+}
+function configureGate() {
+  const configured = Boolean(localStorage.getItem(STORAGE_KEY));
+  $("setupFields").classList.toggle("d-none", configured);
+  $("unlockField").classList.toggle("d-none", !configured);
+  $("gateTitle").textContent = configured ? "Admin Segment Locked" : "Set Admin Segment Password";
+  $("gateDescription").textContent = configured ? "Enter your separate Admin Segment password to continue." : "Create a separate password for this section. Use at least 8 characters.";
+  $("submitButton").textContent = configured ? "Unlock Admin Segment" : "Set Password";
+}
+$("passwordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("gateMessage").textContent = "";
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) {
+    const password = $("newPassword").value;
+    const confirm = $("confirmPassword").value;
+    if (password.length < 8) { $("gateMessage").textContent = "Use at least 8 characters."; return; }
+    if (password !== confirm) { $("gateMessage").textContent = "The passwords do not match."; return; }
+    const salt = crypto.randomUUID();
+    const hash = await hashPassword(password, salt);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({salt,hash}));
+    sessionStorage.setItem(SESSION_KEY,"yes");
+    showUnlocked();
+    return;
+  }
+  const password = $("adminPassword").value;
+  const saved = JSON.parse(stored);
+  const hash = await hashPassword(password, saved.salt);
+  if (hash !== saved.hash) { $("gateMessage").textContent = "Incorrect password. Try again."; return; }
+  sessionStorage.setItem(SESSION_KEY,"yes");
+  showUnlocked();
+});
+$("lockButton").addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  $("adminContent").classList.add("d-none");
+  $("passwordForm").classList.remove("d-none");
+  $("adminPassword").value = "";
+  configureGate();
+});
+configureGate();
+if (sessionStorage.getItem(SESSION_KEY) === "yes") showUnlocked();
+</script>
+<script src="js/navbar.js"></script>
+<script src="js/theme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
