@@ -104,6 +104,16 @@ Student List
 </li>
 
 <li>
+<a
+class="dropdown-item"
+href="promote-students.html">
+
+Student Promotion
+
+</a>
+</li>
+
+<li>
 <hr class="dropdown-divider">
 </li>
 
