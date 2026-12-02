@@ -136,7 +136,8 @@ function startEdit(id) {
   const teacher = teacherData.find(item => item.id === id);
   if (!teacher) return;
   document.getElementById("editingDocId").value = id;
-  document.getElementById("teacherName").value = teacher.employeeName || teacher.teacherName || "";\n  document.getElementById("employeeType").value = teacher.employeeType || "Teacher";
+  document.getElementById("teacherName").value = teacher.employeeName || teacher.teacherName || "";
+  document.getElementById("employeeType").value = teacher.employeeType || "Teacher";
   document.getElementById("designation").value = teacher.designation || "";
   document.getElementById("mobile").value = teacher.mobile || "";
   document.getElementById("joiningDate").value = teacher.joiningDate || "";
@@ -181,7 +182,7 @@ function renderTeachers() {
     const subjects = (teacher.assignedSubjects || []).map(escapeHtml).join(", ") || "—";
     return '<tr>' +
       '<td>' + escapeHtml(teacher.teacherId || "—") + '</td>' +
-      '<td><strong>' + escapeHtml(teacher.employeeName || teacher.employeeName || teacher.teacherName || "—") + '</strong><br><small class="text-muted">' + escapeHtml(teacher.employeeType || "Teacher") + ' · ' + escapeHtml(teacher.designation || "") + '</small><br><small>' + escapeHtml(teacher.mobile || "") + '</small></td>' +
+      '<td><strong>' + escapeHtml(teacher.employeeName || teacher.teacherName || "—") + '</strong><br><small class="text-muted">' + escapeHtml(teacher.employeeType || "Teacher") + ' · ' + escapeHtml(teacher.designation || "") + '</small><br><small>' + escapeHtml(teacher.mobile || "") + '</small></td>' +
       '<td><strong>Classes:</strong> ' + classes + '<br><strong>Subjects:</strong> ' + subjects + '</td>' +
       '<td>Fixed: ' + Number(teacher.fixedSalary || 0).toLocaleString() + ' BDT<br>Per class: ' + Number(teacher.perClassRate || 0).toLocaleString() + ' BDT</td>' +
       '<td><span class="badge bg-' + (active ? "success" : "secondary") + '">' + (active ? "Active" : "Inactive") + '</span></td>' +
@@ -201,7 +202,7 @@ async function loadTeachers() {
   try {
     const snapshot = await getDocs(collection(db, "teachers"));
     teacherData = snapshot.docs.map(item => ({id: item.id, ...item.data()}));
-    teacherData.sort((a, b) => String(a.teacherName || "").localeCompare(String(b.teacherName || "")));
+    teacherData.sort((a, b) => String(a.employeeName || a.teacherName || "").localeCompare(String(b.employeeName || b.teacherName || "")));
     renderTeachers();
   } catch (error) {
     console.error(error);
