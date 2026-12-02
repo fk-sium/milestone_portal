@@ -193,6 +193,25 @@ student.referredBy || "";
 
 loadStudent();
 
+const classSelect = document.getElementById("studentClass");
+const groupSelect = document.getElementById("group");
+
+function updateGroupField() {
+    const groupRequired = ["09", "10", "HSC1", "HSC2"].includes(classSelect.value);
+
+    groupSelect.disabled = !groupRequired;
+    groupSelect.required = groupRequired;
+
+    if (!groupRequired) {
+        groupSelect.value = "";
+    }
+}
+
+classSelect.addEventListener("change", updateGroupField);
+
+// Apply the correct state after the existing student's class and group are loaded.
+updateGroupField();
+
 document
 .getElementById("editForm")
 .addEventListener(
