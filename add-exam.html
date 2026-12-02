@@ -92,7 +92,7 @@ required>
 
 </div>
 
-<div class="col-md-6 mb-3">
+<div class="col-md-4 mb-3">
 
 <label class="mb-2">
 Class
@@ -137,6 +137,16 @@ HSC 2nd Year
 
 </select>
 
+</div>
+
+<div class="col-md-4 mb-3">
+<label class="mb-2">Group</label>
+<select id="group" class="form-control" disabled>
+<option value="">Select Group</option>
+<option value="Science">Science</option>
+<option value="Business Studies">Business Studies</option>
+<option value="Humanities">Humanities</option>
+</select>
 </div>
 
 </div>
@@ -226,6 +236,7 @@ Exam List
 
 <th>Exam</th>
 <th>Class</th>
+<th>Group</th>
 <th>Subjects</th>
 <th>Date</th>
 
@@ -259,10 +270,18 @@ getDocs
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const subjectsContainer =
-document.getElementById(
-"subjectsContainer"
-);
+const subjectsContainer = document.getElementById("subjectsContainer");
+const classSelect = document.getElementById("studentClass");
+const groupSelect = document.getElementById("group");
+
+function updateGroupField(){
+const groupRequired = ["09","10","HSC1","HSC2"].includes(classSelect.value);
+groupSelect.disabled = !groupRequired;
+groupSelect.required = groupRequired;
+if(!groupRequired) groupSelect.value = "";
+}
+classSelect.addEventListener("change", updateGroupField);
+updateGroupField();
 
 /* =========================
 ADD SUBJECT ROW
@@ -387,10 +406,12 @@ document
 .getElementById("examName")
 .value;
 
-const studentClass =
-document
-.getElementById("studentClass")
-.value;
+const studentClass = document.getElementById("studentClass").value;
+const group = groupSelect.value;
+if(["09","10","HSC1","HSC2"].includes(studentClass) && !group){
+alert("Please select a group for this class.");
+return;
+}
 
 const examDate =
 document
@@ -453,6 +474,7 @@ collection(db,"exams"),
 
 examName,
 studentClass,
+group,
 subjects,
 examDate,
 remarks,
@@ -531,7 +553,10 @@ ${exam.examName}
 </td>
 
 <td>
-${exam.studentClass}
+${({"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"})[exam.studentClass] || exam.studentClass || "-"}
+</td>
+<td>
+${exam.group || "-"}
 </td>
 
 <td>
@@ -556,7 +581,7 @@ html = `
 
 <tr>
 
-<td colspan="4" class="text-center">
+<td colspan="5" class="text-center">
 
 No Exam Found
 
