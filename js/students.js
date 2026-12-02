@@ -81,6 +81,25 @@ async function(e){
         )
         .value;
 
+        const subjectInputs = Array.from(
+            document.querySelectorAll(".student-subject")
+        );
+
+        const subjects = subjectInputs
+            .map(input => input.value.trim())
+            .filter(Boolean);
+
+        const uniqueSubjects = subjects.filter((subject, index, allSubjects) =>
+            allSubjects.findIndex(
+                item => item.toLowerCase() === subject.toLowerCase()
+            ) === index
+        );
+
+        if (!uniqueSubjects.length) {
+            alert("Please add at least one subject.");
+            return;
+        }
+
         let studentId =
         await generateStudentId(
             studentClass
@@ -126,6 +145,8 @@ async function(e){
                 "group"
             )
             .value,
+
+            subjects: uniqueSubjects,
 
             shift:
             document
