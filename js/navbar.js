@@ -1,3 +1,13 @@
+/* PORTAL DATE DISPLAY: DD/MM/YYYY (Bangladesh/UK day-first format) */
+const nativeToLocaleDateString = Date.prototype.toLocaleDateString;
+Date.prototype.toLocaleDateString = function(locales, options) {
+    return nativeToLocaleDateString.call(
+        this,
+        locales === undefined ? "en-GB" : locales,
+        options
+    );
+};
+
 /* AUTH CHECK */
 
 const currentPage =
