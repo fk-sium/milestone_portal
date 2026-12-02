@@ -135,7 +135,9 @@ async function loadRecap(){
   console.error("2026 recap load failed",error);
   $("loading").classList.add("d-none");
   $("error").classList.remove("d-none");
-  $("error").textContent="Could not load the recap. Please check your Firestore access and try again.";
+  const errorCode = error && error.code ? error.code : "unknown";
+  const errorMessage = error && error.message ? error.message : String(error);
+  $("error").textContent = "Firebase error (" + errorCode + "): " + errorMessage;
  }
 }
 loadRecap();
