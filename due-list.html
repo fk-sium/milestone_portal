@@ -196,12 +196,11 @@ studentsSnapshot.forEach(doc => {
 const student =
 doc.data();
 
-/* SKIP DROPPED */
+/* EXCLUDE FORMER STUDENTS; LEGACY RECORDS WITHOUT STATUS ARE ACTIVE */
 
-if(
-student.status === "Dropped"
-){
-return;
+const status = String(student.status || "Active").trim();
+if (["Left", "Inactive", "Dropped"].includes(status)) {
+    return;
 }
 
 /* STUDENT FEES */
