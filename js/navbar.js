@@ -44,7 +44,7 @@ const navbar = `
 href="dashboard.html">
 
 <span>Milestone</span>
-<span id="liveClock" class="badge bg-light text-primary fw-semibold" style="font-size:.78rem;" aria-live="off" title="Bangladesh Standard Time">--:--:-- --</span>
+<span id="liveDateTime" class="badge bg-light text-primary fw-semibold" style="font-size:.78rem; white-space:nowrap;" aria-live="off" title="Bangladesh date and time">--/--/---- · --:--:-- --</span>
 
 </a>
 
@@ -442,19 +442,27 @@ navbar
 );
 
 // Live Bangladesh clock; updates every second and is independent of device timezone.
-const clockElement = document.getElementById("liveClock");
-function updateBangladeshClock() {
-    if (!clockElement) return;
-    clockElement.textContent = new Intl.DateTimeFormat("en-BD", {
+const dateTimeElement = document.getElementById("liveDateTime");
+function updateBangladeshDateTime() {
+    if (!dateTimeElement) return;
+    const now = new Date();
+    const date = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+    }).format(now);
+    const time = new Intl.DateTimeFormat("en-BD", {
         timeZone: "Asia/Dhaka",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
         hour12: true
-    }).format(new Date()) + " · BD";
+    }).format(now);
+    dateTimeElement.textContent = date + " · " + time + " BD";
 }
-updateBangladeshClock();
-setInterval(updateBangladeshClock, 1000);
+updateBangladeshDateTime();
+setInterval(updateBangladeshDateTime, 1000);
 
 });
 
