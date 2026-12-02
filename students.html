@@ -178,12 +178,12 @@ async function loadStudents(){
     });
 
     const activeStudents = allStudents.filter(student =>
-        !["Left", "Inactive", "Dropped"].includes(
+        !["Left", "Inactive", "Dropped", "Graduated"].includes(
             String(student.status || "Active").trim()
         )
     );
     const formerStudents = allStudents.filter(student =>
-        ["Left", "Inactive", "Dropped"].includes(
+        ["Left", "Inactive", "Dropped", "Graduated"].includes(
             String(student.status || "Active").trim()
         )
     );
@@ -198,7 +198,7 @@ async function loadStudents(){
 let showingFormerStudents = false;
 
 function isFormerStudent(student) {
-    return ["Left", "Inactive", "Dropped"].includes(
+    return ["Left", "Inactive", "Dropped", "Graduated"].includes(
         String(student.status || "Active").trim()
     );
 }
