@@ -57,7 +57,10 @@ function isPeriodDue(index, asOf) {
 
     const fifthDay = fifthWorkingDay(year, monthIndex);
     if (!fifthDay) return false;
+    // Fees become due on the next working day after the fifth working day.
+    // If that falls on Friday, move the due date to Saturday.
     const dueStart = new Date(year, monthIndex, fifthDay.getDate() + 1);
+    while (dueStart.getDay() === 5) dueStart.setDate(dueStart.getDate() + 1);
     return asOf >= dueStart;
 }
 
@@ -94,8 +97,8 @@ export function calculateStudentBalance(student, transactions = [], asOf = new D
 
     for (let period = admissionPeriod; period <= currentPeriod; period += 1) {
         const paidInPeriod = paymentsByPeriod.get(period) || 0;
-        const hasPayment = paidInPeriod > 0;
-        const chargeThisPeriod = isPeriodDue(period, asOf) || hasPayment;
+        // An advance payment is a credit; it must not make the period due early.
+        const chargeThisPeriod = isPeriodDue(period, asOf);
 
         if (chargeThisPeriod) {
             totalCharged += getApplicableMonthlyFee(student, period);
@@ -106,10 +109,11 @@ export function calculateStudentBalance(student, transactions = [], asOf = new D
 
     const currentDue = Math.max(totalCharged - totalPaid, 0);
     const currentPeriodPaid = paymentsByPeriod.get(currentPeriod) || 0;
-    const currentMonthCharge = (isPeriodDue(currentPeriod, asOf) || currentPeriodPaid > 0)
+    const currentMonthCharge = isPeriodDue(currentPeriod, asOf)
         ? getApplicableMonthlyFee(student, currentPeriod)
         : 0;
-    previousDue = Math.max(currentDue - currentMonthCharge + currentPeriodPaid, 0);
+    const priorPeriodPaid = totalPaid - currentPeriodPaid;
+    previousDue = Math.max(totalCharged - currentMonthCharge - priorPeriodPaid, 0);
 
     return {
         previousDue,
