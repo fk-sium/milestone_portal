@@ -137,6 +137,16 @@ Attendance Report
 </a>
 </li>
 
+<li>
+<a
+class="dropdown-item"
+href="attendance-edit.html">
+
+Edit / Correct Attendance
+
+</a>
+</li>
+
 </ul>
 
 </li>
