@@ -392,6 +392,13 @@ results.appendChild(item);
 
 async function loadResultHistory(student){
 
+// Clear the previous student's history while the new one loads.
+document.getElementById("resultTable").innerHTML = "";
+document.getElementById("totalExams").innerText = "0";
+document.getElementById("averageGpa").innerText = "0";
+document.getElementById("passedExams").innerText = "0";
+document.getElementById("failedExams").innerText = "0";
+
 document
 .getElementById(
 "searchResults"
@@ -455,11 +462,13 @@ let results = [];
 let totalGpa = 0;
 let passed = 0;
 let failed = 0;
+const examOutcomes = {};
 
 resultSnapshot.forEach(doc => {
 
-const result =
-doc.data();
+const result = doc.data();
+const resultGroup = result.group || student.group || "";
+if(resultGroup !== (student.group || "")) return;
 
 results.push(result);
 
@@ -468,17 +477,21 @@ Number(
 result.gpa || 0
 );
 
+if(!examOutcomes[result.examName]){
+examOutcomes[result.examName] = { hasPass: false, hasFail: false };
+}
 if(result.status === "Pass"){
-
-passed++;
-
+examOutcomes[result.examName].hasPass = true;
 }
 else{
-
-failed++;
-
+examOutcomes[result.examName].hasFail = true;
 }
 
+});
+
+/* COUNT DISTINCT EXAM OUTCOMES */
+Object.values(examOutcomes).forEach(outcome => {
+if(outcome.hasFail){ failed++; } else if(outcome.hasPass){ passed++; }
 });
 
 /* SORT */
@@ -624,12 +637,7 @@ No Result Found
 
 /* UPDATE */
 
-document
-.getElementById(
-"totalExams"
-)
-.innerText =
-results.length;
+document.getElementById("totalExams").innerText = Object.keys(examOutcomes).length;
 
 document
 .getElementById(
