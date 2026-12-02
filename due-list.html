@@ -137,6 +137,8 @@ Active Due Records:
 import { db }
 from "./js/firebase-config.js";
 
+import { calculateStudentBalance } from "./js/fee-calculator.js";
+
 import {
 collection,
 getDocs
@@ -183,109 +185,34 @@ doc.data()
 
 });
 
-/* REPORT */
-
+/* CALCULATE ACCRUED FEES FOR EVERY ACTIVE STUDENT */
 let report = [];
-
 let grandTotal = 0;
-
 let dueTransactions = 0;
 
 studentsSnapshot.forEach(doc => {
+    const student = doc.data();
+    const status = String(student.status || "Active").trim();
+    if (["Left", "Inactive", "Dropped"].includes(status)) return;
 
-const student =
-doc.data();
+    const studentFees = allFees.filter(fee => fee.studentId === student.studentId);
+    const balance = calculateStudentBalance(student, studentFees);
 
-/* EXCLUDE FORMER STUDENTS; LEGACY RECORDS WITHOUT STATUS ARE ACTIVE */
+    if (balance.currentDue > 0) {
+        grandTotal += balance.currentDue;
+        dueTransactions++;
 
-const status = String(student.status || "Active").trim();
-if (["Left", "Inactive", "Dropped"].includes(status)) {
-    return;
+        report.push({
+            studentId: student.studentId,
+            studentName: student.studentName,
+            mobile: student.guardianMobile,
+            studentClass: student.studentClass,
+            monthlyFee: balance.monthlyFee,
+            previousDue: balance.previousDue,
+            currentDue: balance.currentDue
+        });
+    }
 }
-
-/* STUDENT FEES */
-
-const studentFees =
-allFees.filter(fee =>
-
-fee.studentId ===
-student.studentId
-
-);
-
-/* NO HISTORY */
-
-if(studentFees.length === 0){
-return;
-}
-
-/* SORT LATEST */
-
-studentFees.sort(
-
-(a,b)=>
-
-new Date(
-b.paymentDate
-)
-
--
-
-new Date(
-a.paymentDate
-)
-
-);
-
-/* LATEST TRANSACTION ONLY */
-
-const latestFee =
-studentFees[0];
-
-const currentDue =
-Number(
-latestFee.currentDue || 0
-);
-
-const previousDue =
-Number(
-latestFee.previousDue || 0
-);
-
-/* ONLY ACTIVE DUE */
-
-if(currentDue > 0){
-
-grandTotal += currentDue;
-
-dueTransactions++;
-
-report.push({
-
-studentId:
-student.studentId,
-
-studentName:
-student.studentName,
-
-mobile:
-student.guardianMobile,
-
-studentClass:
-student.studentClass,
-
-monthlyFee:
-student.monthlyFee,
-
-previousDue,
-
-currentDue
-
-});
-
-}
-
-});
 
 /* SORT */
 
