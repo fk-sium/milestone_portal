@@ -380,6 +380,18 @@ Payment History
 
 </li>
 
+<li>
+
+<a
+class="dropdown-item"
+href="teacher-class-attendance.html">
+
+Teacher Class Attendance
+
+</a>
+
+</li>
+
 </ul>
 
 </li>
