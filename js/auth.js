@@ -45,7 +45,7 @@ form?.addEventListener("submit", async event => {
     window.location.replace("dashboard.html");
   } catch (error) {
     console.error(error);
-    if (auth.currentUser) await auth.signOut();
+    if (auth.currentUser) await signOut(auth);
     const messageText = error.code === "auth/invalid-credential"
       ? "Incorrect email or password."
       : error.code === "auth/too-many-requests"
