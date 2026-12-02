@@ -265,6 +265,22 @@ function getPeriodIndex(month, year) {
     return numericYear * 12 + monthIndex;
 }
 
+function getApplicableMonthlyFee(student, month, year) {
+    const regularFee = Number(student.monthlyFee || 0);
+    const admissionMonth = String(student.admissionMonth || "");
+    const selectedPeriod = `${Number(year)}-${String(monthNames.indexOf(month) + 1).padStart(2, "0")}`;
+
+    // Older student records without admissionMonth/admissionMonthFee use regular monthly fee.
+    if (admissionMonth && selectedPeriod === admissionMonth) {
+        const admissionFee = Number(student.admissionMonthFee);
+        return Number.isFinite(admissionFee) && admissionFee >= 0
+            ? admissionFee
+            : regularFee;
+    }
+
+    return regularFee;
+}
+
 function updatePaymentAmounts() {
     if (!currentStudent) return;
 
@@ -294,7 +310,7 @@ function updatePaymentAmounts() {
         }
     }
 
-    const monthlyFee = Number(currentStudent.monthlyFee || 0);
+    const monthlyFee = getApplicableMonthlyFee(currentStudent, selectedMonth, selectedYear);
     const totalPayable = previousDue + monthlyFee;
     const alreadyPaid = monthFees.reduce((sum, fee) =>
         sum + Number(fee.paidAmount || fee.amount || 0), 0
@@ -468,10 +484,7 @@ document.getElementById("month").value;
 const year =
 document.getElementById("year").value;
 
-const monthlyFee =
-Number(
-currentStudent.monthlyFee || 0
-);
+const monthlyFee = getApplicableMonthlyFee(currentStudent, month, year);
 
 const previousDue = Number(
     document.getElementById("previousDue").value || 0
