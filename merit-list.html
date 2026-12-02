@@ -414,7 +414,7 @@ result.examName === examName
 && (() => {
 const student = studentsById[result.studentId] || {};
 const status = String(student.status || "").toLowerCase();
-return !["left","inactive","dropped"].includes(status);
+return !["left","inactive","dropped","graduated"].includes(status);
 })()
 );
 
