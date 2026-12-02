@@ -38,22 +38,30 @@ let activeProfile = null;
       window.location.replace("dashboard.html");
       return;
     }
-    const navList = document.querySelector(".navbar-nav");
-    if (navList && profile.role === "admin" && !document.getElementById("userManagementNav")) {
-      const item = document.createElement("li");
-      item.className = "nav-item";
-      item.id = "userManagementNav";
-      item.innerHTML = '<a class="nav-link" href="user-management.html">User Management</a>';
-      navList.appendChild(item);
-    }
-    const actions = document.querySelector(".navbar .navbar-collapse > .d-flex.align-items-center.gap-2");
-    if (actions && !document.getElementById("accountSettingsNav")) {
-      const account = document.createElement("a");
-      account.id = "accountSettingsNav";
-      account.href = "account.html";
-      account.className = "btn btn-outline-light btn-sm";
-      account.textContent = profile.displayName || "My Account";
-      actions.prepend(account);
+    // Wait until the shared navbar has been inserted before adding role-specific links.
+    const addAccountNavigation = () => {
+      const navList = document.querySelector(".navbar-nav");
+      if (navList && profile.role === "admin" && !document.getElementById("userManagementNav")) {
+        const item = document.createElement("li");
+        item.className = "nav-item";
+        item.id = "userManagementNav";
+        item.innerHTML = '<a class="nav-link" href="user-management.html">User Management</a>';
+        navList.appendChild(item);
+      }
+      const actions = document.querySelector(".navbar .navbar-collapse > .d-flex.align-items-center.gap-2");
+      if (actions && !document.getElementById("accountSettingsNav")) {
+        const account = document.createElement("a");
+        account.id = "accountSettingsNav";
+        account.href = "account.html";
+        account.className = "btn btn-outline-light btn-sm";
+        account.textContent = profile.displayName || "My Account";
+        actions.prepend(account);
+      }
+    };
+    if (document.querySelector(".navbar")) {
+      addAccountNavigation();
+    } else {
+      document.addEventListener("DOMContentLoaded", addAccountNavigation, { once: true });
     }
   } catch (error) {
     console.error("Milestone authentication check failed:", error);
