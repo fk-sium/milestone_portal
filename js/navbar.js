@@ -1,3 +1,5 @@
+const NAVBAR_SCRIPT_URL = document.currentScript?.src || new URL("js/navbar.js", window.location.href).href;
+
 /* PORTAL DATE DISPLAY: DD/MM/YYYY (Bangladesh/UK day-first format) */
 const nativeToLocaleDateString = Date.prototype.toLocaleDateString;
 Date.prototype.toLocaleDateString = function(locales, options) {
@@ -56,7 +58,7 @@ return true;
 async function startGlobalSessionWatch(){
 if(globalSessionUnsubscribe) return;
 try{
-const { db } = await import("./firebase-config.js");
+const { db } = await import(new URL("./firebase-config.js",NAVBAR_SCRIPT_URL).href);
 const { doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 const sessionRef = doc(db,"settings","sessionControl");
 globalSessionUnsubscribe = onSnapshot(sessionRef,snapshot=>{
@@ -601,7 +603,7 @@ if(!confirm("Log out every device currently signed in to Milestone? This will al
 return;
 }
 try{
-const { db } = await import("./firebase-config.js");
+const { db } = await import(new URL("./firebase-config.js",NAVBAR_SCRIPT_URL).href);
 const { doc, runTransaction } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 const sessionRef = doc(db,"settings","sessionControl");
 await runTransaction(db,async transaction=>{
