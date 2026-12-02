@@ -27,3 +27,13 @@ border:none;
 .btn-primary:hover{
 background:#132f6b;
 }
+
+
+.site-footer{
+width:100%;
+padding:12px 16px;
+color:#6c757d;
+text-align:center;
+font-size:12px;
+letter-spacing:.02em;
+}
