@@ -567,7 +567,9 @@ e => e.id === examId
 );
 
 if(!selectedExam){
-return;
+    document.getElementById("subjectsContainer").innerHTML = "";
+    document.getElementById("summarySection").style.display = "none";
+    return;
 }
 
 /* LOAD SUBJECTS */
@@ -590,7 +592,45 @@ document.getElementById(
 
 container.innerHTML = "";
 
-selectedExam.subjects.forEach((subject,index) => {
+const examSubjects = Array.isArray(selectedExam.subjects)
+    ? selectedExam.subjects
+    : [];
+
+const hasAssignedSubjects = Array.isArray(selectedStudent.subjects) &&
+    selectedStudent.subjects.length > 0;
+
+const assignedSubjectNames = new Set(
+    (selectedStudent.subjects || [])
+        .map(subject => String(subject || "").trim().toLowerCase())
+        .filter(Boolean)
+);
+
+const visibleSubjects = hasAssignedSubjects
+    ? examSubjects.filter(subject =>
+        assignedSubjectNames.has(
+            String(subject.subject || "").trim().toLowerCase()
+        )
+    )
+    : examSubjects;
+
+if (!visibleSubjects.length) {
+    container.innerHTML = `
+        <div class="alert alert-warning">
+            ${hasAssignedSubjects
+                ? "No subjects assigned to this student are included in the selected exam."
+                : "No subjects are available for this exam."}
+        </div>
+    `;
+    document.getElementById("summarySection").style.display = "none";
+    return;
+}
+
+selectedExam = {
+    ...selectedExam,
+    entrySubjects: visibleSubjects
+};
+
+visibleSubjects.forEach((subject,index) => {
 
 container.innerHTML += `
 
@@ -748,7 +788,7 @@ const marks =
 Number(input.value || 0);
 
 const subject =
-selectedExam.subjects[index];
+selectedExam.entrySubjects[index];
 
 const fullMarks =
 Number(subject.fullMarks);
@@ -837,7 +877,7 @@ failed++;
 const averageGpa =
 (
 totalGpa /
-selectedExam.subjects.length
+selectedExam.entrySubjects.length
 ).toFixed(2);
 
 document
@@ -866,7 +906,7 @@ document
 "totalSubjects"
 )
 .innerText =
-selectedExam.subjects.length;
+selectedExam.entrySubjects.length;
 
 }
 
@@ -934,7 +974,7 @@ inputs[i].value || 0
 );
 
 const subject =
-selectedExam.subjects[i];
+selectedExam.entrySubjects[i];
 
 const grade =
 document.getElementById(
