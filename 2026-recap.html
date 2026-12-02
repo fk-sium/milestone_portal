@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Recap | Milestone</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+body{background:#f5f7fa}.recap-title{color:#0b1f4d;font-weight:700}.recap-card{border:0;border-radius:16px;box-shadow:0 0 15px rgba(0,0,0,.07);height:100%}.recap-number{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;margin-top:8px;overflow-wrap:anywhere}.section-title{color:#0b1f4d;font-weight:650}.table{vertical-align:middle}
+</style>
+</head>
+<body>
+<main class="container py-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div><div class="text-muted small">MILESTONE · ANNUAL OVERVIEW</div><h2 class="recap-title mb-1">2026 Recap</h2><div class="text-muted">A year-end snapshot of students, collections, attendance and employees</div></div>
+<a href="dashboard.html" class="btn btn-outline-primary">← Dashboard</a>
+</div>
+<div id="loading" class="alert alert-info">Loading 2026 records from Firestore…</div>
+<div id="error" class="alert alert-danger d-none"></div>
+<section class="mb-4">
+<h4 class="section-title mb-3">Student Overview</h4>
+<div class="row g-3">
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Total Registered Students</div><div class="recap-number" id="totalStudents">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Active Students</div><div class="recap-number" id="activeStudents">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Former Students</div><div class="recap-number" id="formerStudents">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Admissions During 2026</div><div class="recap-number" id="newAdmissions">—</div></div></div></div>
+</div>
+</section>
+<section class="mb-4">
+<h4 class="section-title mb-3">Class-wise Student Count <small class="text-muted fs-6 fw-normal">(current class; active students)</small></h4>
+<div class="row g-3" id="classCards"></div>
+</section>
+<section class="mb-4">
+<h4 class="section-title mb-3">Financial Overview</h4>
+<div class="row g-3">
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Total Collected in 2026</div><div class="recap-number" id="totalEarned">—</div><div class="small text-muted">From recorded fee transactions</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Fee Transactions</div><div class="recap-number" id="feeTransactions">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Average per Transaction</div><div class="recap-number" id="averageTransaction">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Current Active Due</div><div class="recap-number text-danger" id="activeDue">—</div><div class="small text-muted">Current balance, not 2026-only</div></div></div></div>
+</div>
+<div class="card recap-card mt-3"><div class="card-body"><h5 class="mb-3">Monthly Collection · 2026</h5><div class="table-responsive"><table class="table table-sm table-bordered mb-0"><thead class="table-light"><tr><th>Month</th><th>Collection (BDT)</th><th>Transactions</th></tr></thead><tbody id="monthlyCollections"></tbody></table></div></div></div>
+</section>
+<section class="mb-4">
+<h4 class="section-title mb-3">Attendance Overview · 2026</h4>
+<div class="row g-3">
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Attendance Records</div><div class="recap-number" id="attendanceTotal">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Present</div><div class="recap-number text-success" id="attendancePresent">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Absent</div><div class="recap-number text-danger" id="attendanceAbsent">—</div></div></div></div>
+<div class="col-6 col-lg-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">Attendance Rate</div><div class="recap-number" id="attendanceRate">—</div></div></div></div>
+</div>
+</section>
+<section class="mb-4">
+<h4 class="section-title mb-3">Employees</h4>
+<div class="row g-3">
+<div class="col-6 col-lg-4"><div class="card recap-card"><div class="card-body"><div class="text-muted">Employees Listed</div><div class="recap-number" id="employeeTotal">—</div></div></div></div>
+<div class="col-6 col-lg-4"><div class="card recap-card"><div class="card-body"><div class="text-muted">Salary Payments Marked Paid · 2026</div><div class="recap-number" id="salaryPaid">—</div></div></div></div>
+<div class="col-6 col-lg-4"><div class="card recap-card"><div class="card-body"><div class="text-muted">Salary Amount Marked Paid · 2026</div><div class="recap-number" id="salaryTotal">—</div></div></div></div>
+</div>
+</section>
+<p class="small text-muted mb-0">Figures are calculated from records currently stored in Firestore. Class counts reflect each student's current class, not their historical class on a past date. Collection totals include fee transactions dated in 2026; current active due is a live balance.</p>
+</main>
+<script type="module">
+import {db} from "./js/firebase-config.js";
+import {collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {calculateStudentBalance} from "./js/fee-calculator.js";
+const $=id=>document.getElementById(id);
+const formerStatuses=["Left","Inactive","Dropped","Graduated"];
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const classList=[["06","Class 6"],["07","Class 7"],["08","Class 8"],["09","Class 9"],["10","Class 10"],["HSC1","HSC 1st Year"],["HSC2","HSC 2nd Year"]];
+function asDate(value){
+ if(!value)return null;
+ if(typeof value.toDate==="function")return value.toDate();
+ if(value instanceof Date)return value;
+ if(typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value))return new Date(value+"T12:00:00");
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?null:d;
+}
+function isIn2026(value){const d=asDate(value);return !!d&&d.getFullYear()===2026;}
+function money(value){return Number(value||0).toLocaleString("en-BD")+" BDT";}
+function set(id,value){$(id).textContent=value;}
+async function loadRecap(){
+ try{
+  const [studentSnap,feeSnap,attendanceSnap,teacherSnap,salarySnap]=await Promise.all([
+   getDocs(collection(db,"students")),getDocs(collection(db,"fees")),getDocs(collection(db,"attendance")),getDocs(collection(db,"teachers")),getDocs(collection(db,"teacher_salary"))
+  ]);
+  const students=studentSnap.docs.map(d=>d.data());
+  const fees=feeSnap.docs.map(d=>d.data());
+  const attendance=attendanceSnap.docs.map(d=>d.data());
+  const teachers=teacherSnap.docs.map(d=>d.data());
+  const salaries=salarySnap.docs.map(d=>d.data());
+  const active=students.filter(s=>!formerStatuses.includes(String(s.status||"Active").trim()));
+  const former=students.length-active.length;
+  const newAdmissions=students.filter(s=>isIn2026(s.admissionDate)).length;
+  set("totalStudents",students.length);set("activeStudents",active.length);set("formerStudents",former);set("newAdmissions",newAdmissions);
+  $("classCards").innerHTML=classList.map(([code,label])=>{
+   const count=active.filter(s=>String(s.studentClass||"")===code).length;
+   return '<div class="col-6 col-md-3"><div class="card recap-card"><div class="card-body"><div class="text-muted">'+label+'</div><div class="recap-number">'+count+'</div></div></div></div>';
+  }).join("");
+  const fees2026=fees.filter(f=>isIn2026(f.paymentDate));
+  const totalEarned=fees2026.reduce((sum,f)=>sum+Number(f.paidAmount??f.amount??0),0);
+  set("totalEarned",money(totalEarned));set("feeTransactions",fees2026.length);set("averageTransaction",money(fees2026.length?totalEarned/fees2026.length:0));
+  const feesByStudent={};
+  fees.forEach(f=>{if(!feesByStudent[f.studentId])feesByStudent[f.studentId]=[];feesByStudent[f.studentId].push(f);});
+  const activeDue=active.reduce((sum,s)=>sum+calculateStudentBalance(s,feesByStudent[s.studentId]||[]).currentDue,0);
+  set("activeDue",money(activeDue));
+  const monthly=Array.from({length:12},()=>({amount:0,count:0}));
+  fees2026.forEach(f=>{const d=asDate(f.paymentDate);if(d){monthly[d.getMonth()].amount+=Number(f.paidAmount??f.amount??0);monthly[d.getMonth()].count++;}});
+  $("monthlyCollections").innerHTML=monthly.map((m,i)=>'<tr><td>'+months[i]+'</td><td>'+money(m.amount)+'</td><td>'+m.count+'</td></tr>').join("");
+  const attendance2026=attendance.filter(a=>isIn2026(a.attendanceDate));
+  const present=attendance2026.filter(a=>a.status==="Present").length;
+  const absent=attendance2026.filter(a=>a.status==="Absent").length;
+  set("attendanceTotal",attendance2026.length);set("attendancePresent",present);set("attendanceAbsent",absent);
+  set("attendanceRate",attendance2026.length?(present/attendance2026.length*100).toFixed(1)+"%":"0%");
+  set("employeeTotal",teachers.length);
+  const paidSalaries=salaries.filter(s=>s.paymentStatus==="Paid"&&(isIn2026(s.createdAt)||Number(s.year)===2026));
+  const salaryTotal=paidSalaries.reduce((sum,s)=>sum+Number(s.netSalary||0),0);
+  set("salaryPaid",paidSalaries.length);set("salaryTotal",money(salaryTotal));
+  $("loading").classList.add("d-none");
+ }catch(error){
+  console.error("2026 recap load failed",error);
+  $("loading").classList.add("d-none");
+  $("error").classList.remove("d-none");
+  $("error").textContent="Could not load the recap. Please check your Firestore access and try again.";
+ }
+}
+loadRecap();
+</script>
+<script src="js/navbar.js"></script><script src="js/theme.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
