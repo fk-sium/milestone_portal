@@ -50,6 +50,16 @@ username === data.username &&
 password === data.password
 ){
 
+const sessionControl = await getDoc(doc(db,"settings","sessionControl"));
+const sessionVersion = sessionControl.exists()
+    ? Number(sessionControl.data().version || 0)
+    : 0;
+
+localStorage.setItem(
+"sessionVersion",
+String(sessionVersion)
+);
+
 localStorage.setItem(
 "loggedIn",
 "true"
