@@ -55,6 +55,11 @@ localStorage.setItem(
 "true"
 );
 
+localStorage.setItem(
+"loginTimestamp",
+String(Date.now())
+);
+
 window.location.href =
 "dashboard.html";
 
