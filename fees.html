@@ -283,6 +283,11 @@ document
 .trim()
 .toLowerCase();
 
+if (!searchValue) {
+    alert("Enter a Student ID, Name or Mobile Number");
+    return;
+}
+
 const snapshot =
 await getDocs(
 collection(db,"students")
@@ -294,6 +299,11 @@ snapshot.forEach(doc => {
 
 const student =
 doc.data();
+
+const status = String(student.status || "Active").trim();
+if (["Left", "Inactive", "Dropped"].includes(status)) {
+    return;
+}
 
 const id =
 (student.studentId || "")
@@ -440,6 +450,12 @@ alert(
 
 return;
 
+}
+
+const studentStatus = String(currentStudent.status || "Active").trim();
+if (["Left", "Inactive", "Dropped"].includes(studentStatus)) {
+    alert("Fee collection is not available for former students.");
+    return;
 }
 
 const month =
