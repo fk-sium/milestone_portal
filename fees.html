@@ -213,6 +213,14 @@ class="form-control">
 
 </div>
 
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="collectorName">Collected by <span class="text-danger">*</span></label>
+<input type="text" id="collectorName" class="form-control" placeholder="Enter collector's full name" autocomplete="name" required>
+<div class="form-text">Required for every fee collection.</div>
+</div>
+</div>
+
 <button
 id="collectBtn"
 class="btn btn-success">
@@ -455,6 +463,13 @@ if (["Left", "Inactive", "Dropped", "Graduated"].includes(studentStatus)) {
     return;
 }
 
+const collectorName = document.getElementById("collectorName").value.trim();
+if (!collectorName) {
+    alert("Enter the collector's name before collecting the fee.");
+    document.getElementById("collectorName").focus();
+    return;
+}
+
 const month =
 document.getElementById("month").value;
 
@@ -544,6 +559,8 @@ paidAmount,
 currentDue,
 
 paymentStatus,
+
+collectorName,
 
 paymentDate:
 new Date().toISOString()
