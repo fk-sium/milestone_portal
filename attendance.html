@@ -31,7 +31,7 @@ body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rg
 </div></div></main>
 <script type="module">
 import {db} from "./js/firebase-config.js";
-import {collection,getDocs,query,where,writeBatch,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {collection,getDocs,writeBatch,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const formerStatuses=["Left","Inactive","Dropped","Graduated"];
 let allStudents=[],loadedStudents=[],subjectRoster=[];
@@ -70,9 +70,10 @@ async function loadStudents(){
  if(!loadedStudents.length){container.innerHTML='<div class="alert alert-warning">No active students are enrolled in '+subject+'.</div>';$("saveAttendance").style.display="none";return;}
  const sessionType=$("sessionType").value,sessionLabel=sessionType==="Extra"?$("sessionLabel").value.trim():"Regular";
  try{
-  const existing=await getDocs(query(collection(db,"attendance"),where("attendanceDate","==",date),where("studentClass","==",code),where("subject","==",subject),where("sessionType","==",sessionType),where("sessionLabel","==",sessionLabel),where("group","==",group||"")));
-  if(!existing.empty){container.innerHTML='<div class="alert alert-warning">Attendance already exists for this subject and session on this date. Use Attendance Report to review it.</div>';$("saveAttendance").style.display="none";return;}
- }catch(e){console.warn("Could not run indexed duplicate check; fallback check will be used.",e);}
+  const existing=await getDocs(collection(db,"attendance"));
+  const duplicate=existing.docs.some(d=>{const x=d.data();return x.attendanceDate===date&&x.studentClass===code&&(x.group||"")===(group||"")&&(x.subject||"General")===subject&&(x.sessionType||"Regular")===sessionType&&(x.sessionLabel||"Regular")===sessionLabel;});
+  if(duplicate){container.innerHTML='<div class="alert alert-warning">Attendance already exists for this subject and session on this date. Use Attendance Report to review it.</div>';$("saveAttendance").style.display="none";return;}
+ }catch(e){console.error(e);alert("Could not check existing attendance. Please retry.");return;}
  const sessionText=sessionType==="Extra"?"Extra: "+sessionLabel:"Regular Class";
  container.innerHTML='<div class="alert alert-warning">Tick only the students who are present. Unchecked students will be saved as Absent.</div><div class="alert alert-primary">Subject: <strong>'+subject+'</strong> · '+sessionText+' · Students: <strong>'+loadedStudents.length+'</strong></div>'+loadedStudents.map(s=>'<div class="student-row"><div class="form-check"><input class="form-check-input attendance-check" type="checkbox" data-id="'+s.firebaseId+'" checked><label class="form-check-label">'+(s.studentId||"")+' - '+(s.studentName||"")+'</label></div></div>').join("");
  $("saveAttendance").style.display="inline-block";
