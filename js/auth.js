@@ -1,5 +1,5 @@
 import { auth, db } from "./firebase-config.js";
-import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
@@ -28,7 +28,7 @@ onAuthStateChanged(auth, async user => {
     await getActiveProfile(user);
     window.location.replace("dashboard.html");
   } catch (error) {
-    await auth.signOut();
+    await signOut(auth);
     showMessage(error.message || "Unable to verify your account.");
   }
 });
