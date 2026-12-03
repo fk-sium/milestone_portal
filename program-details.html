@@ -113,20 +113,31 @@ function openAdmission(){
 function toggleStudentType(){const type=document.querySelector('input[name="studentType"]:checked').value;$("existingStudentFields").style.display=type==="existing"?"block":"none";$("newStudentFields").style.display=type==="new"?"block":"none";if(type==="existing"&&!existingStudents.length)loadExistingStudents();}
 function openPayment(id){const a=admissions.find(x=>x.id===id);if(!a)return;activePaymentAdmission=a;$("paymentStudent").textContent=a.studentName+" · Due "+money(a.dueAmount);$("paymentAmount").value=Number(a.dueAmount||0);$("paymentAmount").max=Number(a.dueAmount||0);$("paymentCollector").value="";$("paymentRemarks").value="";$("paymentMessage").textContent="";paymentModal.show()}
 function downloadCsv(filename,rows){const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
-function generateProgramReceipt(data){
+async function generateProgramReceipt(data){
  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a5"}),pageW=148;
- doc.setTextColor(18,43,82);doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text("M I L E S T O N E",pageW/2,18,{align:"center"});
- doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("A DIGITAL LEARNING CENTRE",pageW/2,24,{align:"center"});doc.setDrawColor(80);doc.line(10,30,138,30);
- doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(data.title||"PROGRAM RECEIPT",pageW/2,39,{align:"center"});
- doc.setFont("helvetica","normal");doc.setFontSize(9);let y=50;
- const line=(label,value)=>{doc.setFont("helvetica","bold");doc.text(label,12,y);doc.setFont("helvetica","normal");doc.text(String(value??"—"),55,y);y+=7};
- line("Receipt No:",data.receiptNo);line("Date:",new Date(data.date||Date.now()).toLocaleString("en-GB"));line("Program:",data.programName);line("Student:",data.studentName);line("Student ID:",data.studentId);line("Admission date:",data.admissionDate||"—");
- doc.setDrawColor(190);doc.line(12,y,136,y);y+=9;
- line("Program fee:",money(data.programFee??data.totalFee));if(Number(data.admissionFee||0)>0)line("Admission fee:",money(data.admissionFee));line("Total fee:",money(data.totalFee));line("Discount:",money(data.discount));line("Net payable:",money(data.netFee));line("Amount paid:",money(data.amount));line("Remaining due:",money(data.dueAfter));
- if(data.collectedBy)line("Collected by:",data.collectedBy);
- if(data.paymentMethod)line("Payment method:",data.paymentMethod);
- y+=8;doc.setFont("helvetica","italic");doc.setFontSize(9);doc.text("Thank you. Please keep this receipt for your records.",pageW/2,y,{align:"center"});
- doc.save(data.receiptNo+".pdf");
+ let logo=null;
+ try{const img=new Image();img.src="images/logo.png";await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;canvas.getContext("2d").drawImage(img,0,0);logo=canvas.toDataURL("image/png");}catch(err){console.warn("Milestone logo could not be loaded for program receipt.",err);}
+ if(logo)doc.addImage(logo,"PNG",13,7,23,23);
+ doc.setTextColor(15,32,80);doc.setFont("times","bold");doc.setFontSize(23);doc.text("M I L E S T O N E",85,14,{align:"center"});
+ doc.setTextColor(0,0,0);doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.text("A DIGITAL LEARNING CENTRE",85,21,{align:"center"});
+ doc.setFontSize(10.5);doc.text(data.title||"PROGRAM RECEIPT",85,29,{align:"center"});doc.setDrawColor(150);doc.line(10,36,138,36);
+ let y=46;doc.setFontSize(9);doc.text("Receipt No: "+String(data.receiptNo||"—"),10,y);doc.text("Date: "+new Date(data.date||Date.now()).toLocaleDateString("en-GB"),95,y);y+=10;
+ const section=(title,top,height)=>{doc.setFillColor(245,245,245);doc.rect(10,top,128,height,"F");doc.setTextColor(0,0,0);doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text(title,14,top+7);};
+ section("Student & Program Information",y,39);doc.setFontSize(9);
+ doc.text("Program: "+String(data.programName||"—"),14,y+15);doc.text("Student: "+String(data.studentName||"—"),14,y+22);doc.text("Student ID: "+String(data.studentId||"—"),14,y+29);doc.text("Admission date: "+String(data.admissionDate||"—"),78,y+15);
+ y+=49;section("Payment Information",y,65);doc.setFontSize(9);
+ const left=(label,value,yy)=>{doc.text(label,14,yy);doc.text(String(value??"—"),14,yy+5);};
+ const right=(label,value,yy)=>{doc.text(label,78,yy);doc.text(String(value??"—"),78,yy+5);};
+ left("Program fee",money(data.programFee??data.totalFee),y+15);right("Admission fee",money(data.admissionFee||0),y+15);
+ left("Total fee",money(data.totalFee),y+28);right("Discount",money(data.discount),y+28);
+ left("Net payable",money(data.netFee),y+41);right("Amount received",money(data.amount),y+41);
+ left("Total paid to date",money(data.totalPaid??data.amount),y+54);right("Remaining due",money(data.dueAfter),y+54);
+ y+=73;doc.setFontSize(10.5);doc.setFont("helvetica","bold");
+ const paymentStatus=Number(data.dueAfter)<=0?"PAID":Number(data.totalPaid??data.amount)>0?"PARTIAL":"UNPAID";doc.text("Payment Status: "+paymentStatus,10,y);
+ y+=18;doc.setDrawColor(80);doc.line(10,y,50,y);doc.line(90,y,130,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(8.5);
+ doc.text("Prepared By",30,y,{align:"center"});doc.text("Approved By",110,y,{align:"center"});y+=5;
+ doc.text("Office Admin",30,y,{align:"center"});doc.text("Nurul Abshar (Sabik)",110,y,{align:"center"});y+=5;doc.text(" ",30,y,{align:"center"});doc.text("Founder & CEO",110,y,{align:"center"});
+ doc.setFontSize(8);doc.text("Please keep this receipt for your records.",pageW/2,202,{align:"center"});doc.save(data.receiptNo+".pdf");
 }
 $("quickAdmit").addEventListener("click",openAdmission);$("admitBtn").addEventListener("click",openAdmission);
 document.querySelectorAll('input[name="studentType"]').forEach(x=>x.addEventListener("change",toggleStudentType));
@@ -150,7 +161,7 @@ $("admissionForm").addEventListener("submit",async e=>{
  tx.set(admissionRef,record);
  if(initialTx)tx.set(initialTx,{programId,programName:program.programName,admissionId:admissionRef.id,admissionNo,studentId:student.studentId,studentName:student.studentName,transactionType:"Payment",receiptNo:paymentNo,amount:initial,paymentMethod:$("paymentMethod").value,collectedBy:collector,remarks:"Initial admission payment",paymentDate:created,status:"Recorded",createdAt:created});
  });
- generateProgramReceipt({title:"PROGRAM ADMISSION RECEIPT",receiptNo:admissionNo,date:created,programName:program.programName,studentName:student.studentName,studentId:student.studentId,admissionDate,programFee,admissionFee:registrationFee,totalFee:total,discount,netFee:net,amount:initial,dueAfter:due,collectedBy:collector,paymentMethod:$("paymentMethod").value});
+ generateProgramReceipt({title:"PROGRAM ADMISSION RECEIPT",receiptNo:admissionNo,date:created,programName:program.programName,studentName:student.studentName,studentId:student.studentId,admissionDate,programFee,admissionFee:registrationFee,totalFee:total,discount,netFee:net,amount:initial,totalPaid:initial,dueAfter:due,collectedBy:collector,paymentMethod:$("paymentMethod").value});
  if(initialTx)generateProgramReceipt({title:"PROGRAM PAYMENT RECEIPT",receiptNo:paymentNo,date:created,programName:program.programName,studentName:student.studentName,studentId:student.studentId,admissionDate,programFee,admissionFee:registrationFee,totalFee:total,discount,netFee:net,amount:initial,dueAfter:due,collectedBy:collector,paymentMethod:$("paymentMethod").value});
  admissionModal.hide();await load();
  }catch(err){console.error(err);$("admissionMessage").textContent=err.message||"Could not save admission.";}finally{btn.disabled=false;}
@@ -163,7 +174,7 @@ $("paymentForm").addEventListener("submit",async e=>{
  try{
  let updated;
  await runTransaction(db,async tx=>{const snap=await tx.get(admissionRef);if(!snap.exists())throw new Error("Admission record no longer exists.");const a=snap.data(),dueNow=Number(a.dueAmount||0);if(amount>dueNow)throw new Error("Payment exceeds the current outstanding due of "+money(dueNow));updated={...a,paidAmount:Number(a.paidAmount||0)+amount,dueAmount:Math.max(dueNow-amount,0),updatedAt:date};tx.update(admissionRef,{paidAmount:updated.paidAmount,dueAmount:updated.dueAmount,updatedAt:date});tx.set(txRef,{programId,programName:program.programName,admissionId:activePaymentAdmission.id,admissionNo:a.admissionNo,studentId:a.studentId,studentName:a.studentName,transactionType:"Payment",receiptNo,amount,paymentMethod,collectedBy:collector,remarks:$("paymentRemarks").value.trim(),paymentDate:date,status:"Recorded",createdAt:date});});
- generateProgramReceipt({title:"PROGRAM PAYMENT RECEIPT",receiptNo,date,programName:program.programName,studentName:updated.studentName,studentId:updated.studentId,admissionDate:updated.admissionDate,programFee:updated.programFee,admissionFee:updated.admissionFee,totalFee:updated.totalFee,discount:updated.discount,netFee:updated.netFee,amount,dueAfter:updated.dueAmount,collectedBy:collector,paymentMethod});
+ generateProgramReceipt({title:"PROGRAM PAYMENT RECEIPT",receiptNo,date,programName:program.programName,studentName:updated.studentName,studentId:updated.studentId,admissionDate:updated.admissionDate,programFee:updated.programFee,admissionFee:updated.admissionFee,totalFee:updated.totalFee,discount:updated.discount,netFee:updated.netFee,amount,totalPaid:updated.paidAmount,dueAfter:updated.dueAmount,collectedBy:collector,paymentMethod});
  paymentModal.hide();await load();
  }catch(err){console.error(err);$("paymentMessage").textContent=err.message||"Payment could not be recorded.";}finally{btn.disabled=false}
 });
