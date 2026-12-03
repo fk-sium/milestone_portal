@@ -102,12 +102,19 @@ async function(e){
 
         const monthlyFee = Number(document.getElementById("monthlyFee").value);
         const admissionMonthFee = Number(document.getElementById("admissionMonthFee").value);
+        const admissionFee = Number(document.getElementById("admissionFee").value || 0);
+        const admissionDiscount = Number(document.getElementById("admissionDiscount").value || 0);
 
         if (!Number.isFinite(monthlyFee) || monthlyFee < 0 ||
-            !Number.isFinite(admissionMonthFee) || admissionMonthFee < 0) {
-            alert("Please enter valid non-negative monthly and admission-month fees.");
+            !Number.isFinite(admissionMonthFee) || admissionMonthFee < 0 ||
+            !Number.isFinite(admissionFee) || admissionFee < 0 ||
+            !Number.isFinite(admissionDiscount) || admissionDiscount < 0 ||
+            admissionDiscount > admissionFee) {
+            alert("Please enter valid fees and a discount that does not exceed the admission fee.");
             return;
         }
+
+        const admissionFeeNetAmount = admissionFee - admissionDiscount;
 
         const admissionDate = new Date();
         const admissionMonth = [
@@ -190,19 +197,13 @@ async function(e){
 
             admissionMonth,
 
-            admissionFee:
-            document
-            .getElementById(
-                "admissionFee"
-            )
-            .value,
-
-            admissionDiscount:
-            document
-            .getElementById(
-                "admissionDiscount"
-            )
-            .value,
+            admissionFee,
+            admissionDiscount,
+            admissionFeeNetAmount,
+            admissionFeePaidAmount: 0,
+            admissionFeeDue: admissionFeeNetAmount,
+            admissionFeeStatus: admissionFeeNetAmount > 0 ? "Unpaid" : "Not Applicable",
+            admissionFeeTrackingStatus: "tracked",
 
             remarks:
             document
