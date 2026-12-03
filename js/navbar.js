@@ -1,14 +1,36 @@
 const NAVBAR_SCRIPT_URL = document.currentScript?.src || new URL("js/navbar.js", window.location.href).href;
 
-/* PORTAL DATE DISPLAY: DD/MM/YYYY (Bangladesh/UK day-first format) */
+/* PORTAL DATE DISPLAY: enforce DD/MM/YYYY across every authenticated page.
+   Keep stored dates in ISO format; this changes display only. */
+document.documentElement.lang = "en-GB";
 const nativeToLocaleDateString = Date.prototype.toLocaleDateString;
-Date.prototype.toLocaleDateString = function(locales, options) {
-    return nativeToLocaleDateString.call(
-        this,
-        locales === undefined ? "en-GB" : locales,
-        options
-    );
+Date.prototype.toLocaleDateString = function(_locales, options) {
+    return nativeToLocaleDateString.call(this, "en-GB", options);
 };
+const nativeToLocaleString = Date.prototype.toLocaleString;
+Date.prototype.toLocaleString = function(_locales, options) {
+    return nativeToLocaleString.call(this, "en-GB", options);
+};
+function applyPortalDateInputLocale(root = document) {
+    root.querySelectorAll?.('input[type="date"]').forEach(input => {
+        input.lang = "en-GB";
+        input.setAttribute("lang", "en-GB");
+    });
+}
+applyPortalDateInputLocale();
+new MutationObserver(records => {
+    for (const record of records) {
+        record.addedNodes.forEach(node => {
+            if (node.nodeType === 1) {
+                if (node.matches?.('input[type="date"]')) {
+                    node.lang = "en-GB";
+                    node.setAttribute("lang", "en-GB");
+                }
+                applyPortalDateInputLocale(node);
+            }
+        });
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });
 
 /* AUTH CHECK */
 
