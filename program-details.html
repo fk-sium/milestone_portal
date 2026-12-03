@@ -99,7 +99,7 @@ function renderExistingResults(value){
  $("existingResults").innerHTML=matches.length?matches.map((s,i)=>'<button type="button" class="list-group-item list-group-item-action existing-result" data-index="'+i+'"><strong>'+esc(s.studentName)+'</strong><span class="small muted d-block">'+esc(s.studentId)+' · '+esc(s.guardianMobile||"")+'</span></button>').join(""):'<div class="list-group-item muted">No matching active student.</div>';
  document.querySelectorAll(".existing-result").forEach((b,i)=>b.addEventListener("click",()=>{selectedExisting=matches[i];$("selectedExisting").style.display="block";$("selectedExisting").textContent="Selected: "+(selectedExisting.studentName||"")+" · "+(selectedExisting.studentId||"");$("existingResults").innerHTML="";}));
 }
-function updatePreview(){const net=Math.max(Number($("admissionFeeTotal").value||0)-Number($("admissionDiscount").value||0),0),paid=Number($("initialPayment").value||0);$("netPayablePreview").textContent=money(net);$("remainingPreview").textContent=money(Math.max(net-paid,0))}
+function updatePreview(){const total=Number($("admissionProgramFee").value||0)+Number($("admissionRegistrationFee").value||0),net=Math.max(total-Number($("admissionDiscount").value||0),0),paid=Number($("initialPayment").value||0);$("netPayablePreview").textContent=money(net)+" (total fee "+money(total)+")";$("remainingPreview").textContent=money(Math.max(net-paid,0))}
 function openAdmission(){
  if(!["Open","Upcoming"].includes(program.status||"Open")){alert("Admissions are not open for this program.");return}
  if(program.capacity&&admissions.filter(a=>a.status!=="Cancelled").length>=Number(program.capacity)){alert("This program has reached its student capacity.");return}
