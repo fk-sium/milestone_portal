@@ -75,6 +75,27 @@ Search Student
 id="studentInfo"
 style="display:none;">
 
+<div id="admissionFeePanel" class="card border-warning mb-4" style="display:none;">
+    <div class="card-body">
+        <h5 class="mb-2">Admission Fee</h5>
+        <div id="admissionFeeSummary" class="mb-3"></div>
+        <div id="admissionFeeLegacyNote" class="alert alert-warning mb-3" style="display:none;"></div>
+        <div id="admissionFeePaymentForm" style="display:none;">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="admissionFeePaidAmount">Payment Amount (BDT)</label>
+                    <input type="number" id="admissionFeePaidAmount" class="form-control" min="0.01" step="0.01">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="admissionFeeCollectorName">Collected by <span class="text-danger">*</span></label>
+                    <input type="text" id="admissionFeeCollectorName" class="form-control" placeholder="Enter collector's full name" autocomplete="name">
+                </div>
+            </div>
+            <button type="button" id="collectAdmissionFeeBtn" class="btn btn-warning">Collect Admission Fee</button>
+        </div>
+    </div>
+</div>
+
 <div class="row">
 
 <div class="col-md-4 mb-3">
@@ -249,7 +270,9 @@ collection,
 getDocs,
 query,
 where,
-addDoc
+addDoc,
+doc,
+writeBatch
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -269,6 +292,36 @@ let currentStudent = null;
 let currentStudentFees = [];
 
 const monthNames = FEE_MONTHS;
+
+function updateAdmissionFeePanel() {
+    const panel = document.getElementById("admissionFeePanel");
+    const summary = document.getElementById("admissionFeeSummary");
+    const legacyNote = document.getElementById("admissionFeeLegacyNote");
+    const paymentForm = document.getElementById("admissionFeePaymentForm");
+    const gross = Number(currentStudent.admissionFee || 0);
+    const discount = Number(currentStudent.admissionDiscount || 0);
+    const net = Number(currentStudent.admissionFeeNetAmount ?? Math.max(gross - discount, 0));
+
+    if (!Number.isFinite(net) || net <= 0) {
+        panel.style.display = "none";
+        return;
+    }
+    panel.style.display = "block";
+    if (currentStudent.admissionFeeTrackingStatus !== "tracked") {
+        summary.textContent = "Recorded admission fee: " + net + " BDT. Payment status has not been tracked for this older student record.";
+        legacyNote.style.display = "block";
+        legacyNote.textContent = "Historical payment status is unknown. Reconcile the amount with your records before collecting or marking it as due.";
+        paymentForm.style.display = "none";
+        return;
+    }
+    const paid = Number(currentStudent.admissionFeePaidAmount || 0);
+    const due = Math.max(Number(currentStudent.admissionFeeDue ?? (net - paid)), 0);
+    summary.textContent = "Net admission fee: " + net + " BDT · Paid: " + paid + " BDT · Outstanding: " + due + " BDT";
+    legacyNote.style.display = "none";
+    paymentForm.style.display = due > 0 ? "block" : "none";
+    document.getElementById("admissionFeePaidAmount").value = due > 0 ? due : "";
+    if (due <= 0) summary.textContent += " · Fully paid";
+}
 
 function updatePaymentAmounts() {
     if (!currentStudent) return;
@@ -380,7 +433,7 @@ name.includes(searchValue)
 mobile.includes(searchValue)
 ){
 
-foundStudent = student;
+foundStudent = { ...student, firebaseId: doc.id };
 
 }
 
@@ -429,10 +482,94 @@ const feeSnapshot = await getDocs(
 currentStudentFees = [];
 feeSnapshot.forEach(doc => currentStudentFees.push(doc.data()));
 
+updateAdmissionFeePanel();
 updatePaymentAmounts();
 
 }
 );
+
+/* COLLECT ADMISSION FEE SEPARATELY FROM MONTHLY TUITION */
+document.getElementById("collectAdmissionFeeBtn").addEventListener("click", async function() {
+    if (!currentStudent || currentStudent.admissionFeeTrackingStatus !== "tracked") return;
+    const dueBefore = Math.max(Number(currentStudent.admissionFeeDue || 0), 0);
+    const paidAmount = Number(document.getElementById("admissionFeePaidAmount").value || 0);
+    const collectorName = document.getElementById("admissionFeeCollectorName").value.trim();
+    if (!collectorName) {
+        alert("Enter the collector's name before collecting the admission fee.");
+        document.getElementById("admissionFeeCollectorName").focus();
+        return;
+    }
+    if (!Number.isFinite(paidAmount) || paidAmount <= 0) {
+        alert("Enter a payment amount greater than 0.");
+        return;
+    }
+    if (paidAmount > dueBefore) {
+        alert("Payment cannot exceed the outstanding admission fee of " + dueBefore + " BDT.");
+        return;
+    }
+
+    const paidAfter = Number(currentStudent.admissionFeePaidAmount || 0) + paidAmount;
+    const dueAfter = Math.max(dueBefore - paidAmount, 0);
+    const paymentDate = new Date().toISOString();
+    const receiptNo = "AF-" + Date.now();
+    const netFee = Number(currentStudent.admissionFeeNetAmount || 0);
+    const paymentRecord = {
+        receiptNo,
+        feeType: "Admission Fee",
+        studentId: currentStudent.studentId,
+        studentName: currentStudent.studentName,
+        studentClass: currentStudent.studentClass,
+        guardianMobile: currentStudent.guardianMobile,
+        admissionFeeAmount: netFee,
+        admissionFeeGross: Number(currentStudent.admissionFee || 0),
+        admissionDiscount: Number(currentStudent.admissionDiscount || 0),
+        totalPayable: netFee,
+        paidAmount,
+        currentDue: dueAfter,
+        paymentStatus: dueAfter > 0 ? "Partial" : "Paid",
+        collectorName,
+        paymentDate
+    };
+    const paymentRef = doc(collection(db, "fees"));
+    const studentRef = doc(db, "students", currentStudent.firebaseId);
+    const batch = writeBatch(db);
+    batch.set(paymentRef, paymentRecord);
+    batch.update(studentRef, {
+        admissionFeePaidAmount: paidAfter,
+        admissionFeeDue: dueAfter,
+        admissionFeeStatus: dueAfter > 0 ? "Partial" : "Paid",
+        admissionFeeLastPaymentAt: paymentDate
+    });
+
+    const button = document.getElementById("collectAdmissionFeeBtn");
+    button.disabled = true;
+    try {
+        await batch.commit();
+        currentStudent.admissionFeePaidAmount = paidAfter;
+        currentStudent.admissionFeeDue = dueAfter;
+        currentStudent.admissionFeeStatus = dueAfter > 0 ? "Partial" : "Paid";
+        updateAdmissionFeePanel();
+        try {
+            await generateFeeReceipt({
+                ...paymentRecord,
+                month: "Admission Fee",
+                year: new Date(paymentDate).getFullYear(),
+                monthlyFee: 0,
+                previousDue: dueBefore
+            });
+            alert("Admission fee payment recorded and receipt generated successfully.");
+        } catch (receiptError) {
+            console.error("Admission fee receipt generation failed:", receiptError);
+            alert("Admission fee payment was recorded, but the receipt could not be generated. You can verify it in Fee History.");
+        }
+        window.location.reload();
+    } catch (error) {
+        console.error("Admission fee collection failed:", error);
+        alert("The admission fee payment could not be completed. Please check the connection before trying again.");
+    } finally {
+        button.disabled = false;
+    }
+});
 
 /* RECALCULATE WHEN THE SELECTED BILLING PERIOD CHANGES */
 
