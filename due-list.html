@@ -201,6 +201,8 @@ studentsSnapshot.forEach(doc => {
     const balance = calculateStudentBalance(student, studentFees);
 
     const admissionDue = student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) : 0;
+    // Split the outstanding monthly balance into previous-period and current-period portions.
+    const monthlyDue = Math.max(balance.currentDue - balance.previousDue, 0);
     const totalStudentDue = balance.currentDue + admissionDue;
     if (totalStudentDue > 0) {
         grandTotal += totalStudentDue;
@@ -214,6 +216,7 @@ studentsSnapshot.forEach(doc => {
             monthlyFee: balance.monthlyFee,
             previousDue: balance.previousDue,
             currentDue: balance.currentDue,
+            monthlyDue,
             admissionFeeDue: admissionDue,
             totalDue: totalStudentDue
         });
@@ -272,7 +275,7 @@ ${student.previousDue} BDT
 
 <span class="badge bg-danger">
 
-${student.currentDue} BDT
+${student.monthlyDue} BDT
 
 </span>
 
