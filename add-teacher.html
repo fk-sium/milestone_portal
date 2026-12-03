@@ -71,14 +71,26 @@ function splitList(value) {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
-async function generateTeacherId() {
+async function generateTeacherId(employeeType) {
+  const prefix = employeeType === "Teacher" ? "T"
+    : employeeType === "Administrative" ? "A"
+    : employeeType === "Support" ? "S" : "O";
   const snapshot = await getDocs(collection(db, "teachers"));
   let highest = 0;
   snapshot.forEach(item => {
-    const match = String(item.data().teacherId || "").match(/^T(\d+)$/i);
-    if (match) highest = Math.max(highest, Number(match[1]));
+    const match = String(item.data().teacherId || "").match(/^([TASO])(\d+)$/i);
+    if (match && match[1].toUpperCase() === prefix) highest = Math.max(highest, Number(match[2]));
   });
-  return "T" + String(highest + 1).padStart(3, "0");
+  return prefix + String(highest + 1).padStart(3, "0");
+}
+function updateEmployeeTypeFields() {
+  const isTeacher = document.getElementById("employeeType").value === "Teacher";
+  ["assignedClasses","assignedSubjects","perClassRate"].forEach(id => {
+    const field = document.getElementById(id);
+    field.closest(".col-md-6").classList.toggle("d-none", !isTeacher);
+    if (!isTeacher && id === "perClassRate") field.value = "0";
+    if (!isTeacher && id !== "perClassRate") field.value = "";
+  });
 }
 function resetForm() {
   form.reset();
@@ -89,6 +101,7 @@ function resetForm() {
   document.getElementById("fixedSalary").value = "0";
   document.getElementById("perClassRate").value = "0";
   document.getElementById("employmentStatus").value = "Active";
+  updateEmployeeTypeFields();
 }
 form.addEventListener("submit", async event => {
   event.preventDefault();
@@ -120,7 +133,7 @@ form.addEventListener("submit", async event => {
       await updateDoc(doc(db, "teachers", editingId), payload);
       alert("Employee profile updated.");
     } else {
-      payload.teacherId = await generateTeacherId();
+      payload.teacherId = await generateTeacherId(payload.employeeType);
       payload.createdAt = new Date().toISOString();
       await addDoc(collection(db, "teachers"), payload);
       alert("Employee added successfully. ID: " + payload.teacherId);
@@ -138,6 +151,7 @@ function startEdit(id) {
   document.getElementById("editingDocId").value = id;
   document.getElementById("teacherName").value = teacher.employeeName || teacher.teacherName || "";
   document.getElementById("employeeType").value = teacher.employeeType || "Teacher";
+  updateEmployeeTypeFields();
   document.getElementById("designation").value = teacher.designation || "";
   document.getElementById("mobile").value = teacher.mobile || "";
   document.getElementById("joiningDate").value = teacher.joiningDate || "";
@@ -197,6 +211,8 @@ table.addEventListener("click", event => {
   if (button.dataset.action === "status") toggleStatus(button.dataset.id);
 });
 document.getElementById("teacherSearch").addEventListener("input", renderTeachers);
+document.getElementById("employeeType").addEventListener("change", updateEmployeeTypeFields);
+updateEmployeeTypeFields();
 document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
 async function loadTeachers() {
   try {
