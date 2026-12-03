@@ -372,7 +372,7 @@ window.viewStudent = function(firebaseId){
             <div class="col-md-6"><strong>Monthly Fee:</strong><br>${student.monthlyFee || "-"}</div>
             <div class="col-md-6"><strong>Admission Fee:</strong><br>${student.admissionFee ?? "-"}</div>
             <div class="col-md-6"><strong>Admission Discount:</strong><br>${student.admissionDiscount ?? "-"}</div>
-            <div class="col-md-6"><strong>Net Admission Fee:</strong><br>${student.admissionFeeNetAmount ?? (Number(student.admissionFee || 0) - Number(student.admissionDiscount || 0))}</div>
+            <div class="col-md-6"><strong>Net Admission Fee:</strong><br>${student.admissionFeeNetAmount ?? Math.max(Number(student.admissionFee || 0) - Number(student.admissionDiscount || 0), 0)}</div>
             <div class="col-md-6"><strong>Admission Fee Status:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? (student.admissionFeeStatus || "Unpaid") : "Historical status not tracked"}</div>
             <div class="col-md-6"><strong>Admission Fee Paid:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeePaidAmount || 0) + " BDT" : "—"}</div>
             <div class="col-md-6"><strong>Admission Fee Due:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) + " BDT" : "—"}</div>
