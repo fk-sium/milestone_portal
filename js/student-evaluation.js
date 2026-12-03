@@ -147,6 +147,65 @@ function filteredEvaluations(){
  const cls=$("classFilter").value,group=$("groupFilter").value;
  return evaluations.filter(e=>(!cls||e.studentClass===cls)&&(!group||e.group===group));
 }
+
+function rankingFrame(){
+ const mode=$("rankingTimeframe").value;
+ if(mode==="month")return {mode,start:activePeriod?.startDate||"",end:activePeriod?.endDate||"",label:activePeriod?.name||activePeriod?.id||"Selected month"};
+ if(mode==="all")return {mode,start:"",end:"",label:"All available evaluation periods"};
+ const start=$("rankingFrom").value,end=$("rankingTo").value;
+ if(!start||!end||start>end)throw new Error("Choose a valid custom date range (From date must be before To date).");
+ return {mode,start,end,label:start+" to "+end};
+}
+function updateRankingTimeframeControls(){
+ const custom=$("rankingTimeframe").value==="custom";
+ $("rankingFrom").disabled=!custom;$("rankingTo").disabled=!custom;
+ $("rankingFromWrap").classList.toggle("opacity-50",!custom);$("rankingToWrap").classList.toggle("opacity-50",!custom);
+ $("rankingReportHint").textContent=custom?"Custom range includes saved evaluation months that overlap the selected dates.":$("rankingTimeframe").value==="all"?"All saved evaluation periods are included.":"The currently selected evaluation month is included.";
+}
+async function exportRankingPdf(){
+ const button=$("exportRankingPdf"),oldText=button.textContent;button.disabled=true;button.textContent="Preparing…";
+ try{
+  if(!window.jspdf?.jsPDF)throw new Error("The PDF library could not load. Refresh the page and try again.");
+  const frame=rankingFrame(),type=$("rankingType").value,scope=$("rankingScope").value,cls=$("rankingClass").value;
+  if(scope==="class"&&!cls)throw new Error("Choose a class for the class ranking.");
+  const snapshot=await getDocs(collection(db,"studentEvaluations"));
+  const records=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(e=>{
+   if(!e.complete||!Number.isFinite(Number(e.totalScore)))return false;
+   const period=periods.find(p=>p.id===e.periodId);
+   const start=period?.startDate||String(e.periodId||"")+"-01";
+   const end=period?.endDate||start;
+   if(frame.mode==="month")return e.periodId===activePeriod.id;
+   if(frame.mode==="all")return true;
+   return start<=frame.end&&end>=frame.start;
+  });
+  const byStudent=new Map();
+  records.forEach(e=>{
+   if(scope==="class"&&e.studentClass!==cls)return;
+   const key=e.studentFirebaseId||e.studentId||e.studentName;
+   if(!byStudent.has(key))byStudent.set(key,{name:e.studentName||"—",studentId:e.studentId||"—",studentClass:e.studentClass||"",group:e.group||"",total:[],academic:[],attendance:[],teacher:[],development:[],periods:new Set()});
+   const row=byStudent.get(key);row.total.push(n(e.totalScore));row.academic.push(n(e.academic?.score));row.attendance.push(n(e.attendance?.score));row.teacher.push(n(e.teacherScore));row.development.push(n(e.developmentScore));row.periods.add(e.periodId);
+  });
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+  const field=type==="academic"?"academic":type==="attendance"?"attendance":type==="teacher"?"teacher":"total";
+  const rows=[...byStudent.values()].map(x=>({...x,score:avg(x[field]),academicAvg:avg(x.academic),attendanceAvg:avg(x.attendance),teacherAvg:avg(x.teacher),developmentAvg:avg(x.development),periodCount:x.periods.size})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+  if(!rows.length)throw new Error("No complete evaluation records were found for this time frame and class.");
+  const labels={overall:"Overall",academic:"Academic",attendance:"Attendance",teacher:"Teacher evaluation"};
+  const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("MILESTONE",14,16);
+  doc.setFontSize(13);doc.text("Student Final Ranking",14,24);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  doc.text("Time frame: "+frame.label,14,31);
+  doc.text("Category: "+labels[type]+" ranking",14,36);
+  doc.text("Scope: "+(scope==="class"?(classNames[cls]||cls):"All active students"),14,41);
+  doc.text("Generated: "+new Date().toLocaleString("en-GB",{timeZone:"Asia/Dhaka"}),14,46);
+  doc.autoTable({startY:52,head:[["Rank","Student name","Student ID","Class","Group","Final score","Academic","Attendance","Teacher","Development","Months"]],body:rows.map((x,i)=>[i+1,x.name,x.studentId,classNames[x.studentClass]||x.studentClass,x.group,fmt(x.score),fmt(x.academicAvg),fmt(x.attendanceAvg),fmt(x.teacherAvg),fmt(x.developmentAvg),x.periodCount]),styles:{fontSize:8,cellPadding:2.4},headStyles:{fillColor:[23,63,112]},alternateRowStyles:{fillColor:[245,248,252]},margin:{left:14,right:14}});
+  const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.text("Milestone – A Digital Learning Centre",14,doc.internal.pageSize.height-7);doc.text("Page "+i+" of "+pages,doc.internal.pageSize.width-14,doc.internal.pageSize.height-7,{align:"right"});}
+  const safe=frame.label.replace(/[^a-z0-9-]+/gi,"-").replace(/^-|-$/g,"");
+  doc.save("Milestone-Final-Ranking-"+safe+".pdf");
+ }catch(error){console.error("Ranking PDF failed:",error);alert(error.message||"Could not generate the ranking PDF.");}
+ finally{button.disabled=false;button.textContent=oldText;}
+}
+
 function renderRankings(){
  const type=$("rankingType").value,scope=$("rankingScope").value,cls=$("rankingClass").value;
  let list=evaluations.filter(e=>e.complete);
@@ -192,6 +251,9 @@ $("calculateBtn").addEventListener("click",refreshScores);
 $("evaluationRows").addEventListener("click",event=>{const button=event.target.closest(".edit-score");if(button)openStudent(Number(button.dataset.index));});
 $("saveStudentScore").addEventListener("click",saveStudentScore);
 ["classFilter","groupFilter","rankingType","rankingScope","rankingClass"].forEach(id=>$(id).addEventListener("change",()=>{renderEvaluationTable();renderRankings();}));
+$("rankingTimeframe").addEventListener("change",updateRankingTimeframeControls);
+$("exportRankingPdf").addEventListener("click",exportRankingPdf);
 modal=new bootstrap.Modal($("studentModal"));
 setGate();
+updateRankingTimeframeControls();
 refreshScores();
