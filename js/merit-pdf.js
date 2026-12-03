@@ -10,6 +10,7 @@ meritList
 const classNames = {"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"};
 const classLabel = classNames[studentClass] || (studentClass || "All Classes");
 const groupLabel = group || "All Groups";
+const examLabel = examName === "__ALL_EXAMS__" ? "All Exams" : (examName || "—");
 const meritListTitle = studentClass
   ? (group ? "GROUP MERIT LIST" : "CLASS MERIT LIST")
   : (group ? "GROUP MERIT LIST" : "OVERALL MERIT LIST");
@@ -142,7 +143,7 @@ doc.setTextColor(
 doc.setFontSize(10);
 
 doc.text(
-`Exam: ${examName}`,
+`Exam: ${examLabel}`,
 110,
 37,
 {align:"center"}
@@ -464,7 +465,7 @@ doc.text(
 /* SAVE */
 
 doc.save(
-`${examName}_Class_${studentClass || "All"}_${group || "All_Groups"}_Merit_List.pdf`
+`${examLabel.replace(/[^a-z0-9]+/gi, "_")}_Class_${studentClass || "All"}_${group || "All_Groups"}_Merit_List.pdf`
 );
 
 }
