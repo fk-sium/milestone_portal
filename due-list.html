@@ -111,7 +111,9 @@ Active Due Records:
 <th>Class</th>
 <th>Monthly Fee</th>
 <th>Previous Due</th>
-<th>Current Due</th>
+<th>Monthly Due</th>
+<th>Admission Fee Due</th>
+<th>Total Due</th>
 <th>Status</th>
 
 </tr>
@@ -198,8 +200,10 @@ studentsSnapshot.forEach(doc => {
     const studentFees = allFees.filter(fee => fee.studentId === student.studentId);
     const balance = calculateStudentBalance(student, studentFees);
 
-    if (balance.currentDue > 0) {
-        grandTotal += balance.currentDue;
+    const admissionDue = student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) : 0;
+    const totalStudentDue = balance.currentDue + admissionDue;
+    if (totalStudentDue > 0) {
+        grandTotal += totalStudentDue;
         dueTransactions++;
 
         report.push({
@@ -209,7 +213,9 @@ studentsSnapshot.forEach(doc => {
             studentClass: student.studentClass,
             monthlyFee: balance.monthlyFee,
             previousDue: balance.previousDue,
-            currentDue: balance.currentDue
+            currentDue: balance.currentDue,
+            admissionFeeDue: admissionDue,
+            totalDue: totalStudentDue
         });
     }
 });
@@ -274,6 +280,26 @@ ${student.currentDue} BDT
 
 <td>
 
+<span class="badge ${student.admissionFeeDue > 0 ? "bg-warning text-dark" : "bg-success"}">
+
+${student.admissionFeeDue} BDT
+
+</span>
+
+</td>
+
+<td>
+
+<span class="badge bg-danger">
+
+${student.totalDue} BDT
+
+</span>
+
+</td>
+
+<td>
+
 <span class="badge bg-danger">
 
 Due Pending
@@ -296,7 +322,7 @@ html = `
 
 <tr>
 
-<td colspan="8" class="text-center">
+<td colspan="10" class="text-center">
 
 No Due Found
 
