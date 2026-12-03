@@ -1,353 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Create Program</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Management | Milestone</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<style>
-
-body{
-background:#f5f7fa;
-}
-
-.card{
-border:none;
-border-radius:16px;
-box-shadow:0 0 15px rgba(0,0,0,.08);
-}
-
-</style>
-
 <link rel="stylesheet" href="css/theme.css">
-
+<style>
+body{background:#f4f6fb}.hero{background:linear-gradient(120deg,#10264a,#1d4f91);color:#fff;border-radius:22px;padding:28px}.card{border:0;border-radius:16px;box-shadow:0 5px 22px rgba(20,40,80,.07)}.stat{background:var(--bs-tertiary-bg);border-radius:14px;padding:16px;height:100%}.program-card{transition:.18s;border:1px solid var(--bs-border-color)}.program-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(20,40,80,.12)}.muted{color:var(--bs-secondary-color)}
+</style>
 </head>
-
 <body>
-
-<div class="container mt-4">
-
-<div class="card">
-
-<div class="card-body">
-
-<h2 class="mb-4">
-Create Program
-</h2>
-
-<form id="programForm">
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-
-<label class="mb-2">
-Program Name
-</label>
-
-<input
-type="text"
-id="programName"
-class="form-control"
-placeholder="IELTS Batch"
-required>
-
+<div class="container py-4">
+<div class="hero mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div><div class="text-uppercase small opacity-75 mb-1">Milestone · Special courses & activities</div><h1 class="h2 mb-2">Program Management</h1><p class="mb-0 opacity-75">Manage programs, admissions, receipts and collections in one place.</p></div>
+<button class="btn btn-light btn-lg fw-semibold" data-bs-toggle="collapse" data-bs-target="#createPanel">＋ Create Program</button>
 </div>
-
-<div class="col-md-6 mb-3">
-
-<label class="mb-2">
-Program Fee
-</label>
-
-<input
-type="number"
-id="programFee"
-class="form-control"
-placeholder="5000">
-
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Total programs</div><div class="h3 mb-0" id="statPrograms">—</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Open for admission</div><div class="h3 mb-0" id="statOpen">—</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Total admissions</div><div class="h3 mb-0" id="statAdmissions">—</div></div></div>
+<div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Total collected</div><div class="h3 mb-0" id="statCollected">৳—</div></div></div>
 </div>
-
+<div class="collapse mb-4" id="createPanel"><div class="card"><div class="card-body p-4">
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h4 mb-1">Create a new program</h2><div class="small muted">Set up a course, workshop, batch or special event.</div></div></div>
+<form id="programForm"><div class="row g-3">
+<div class="col-md-6"><label class="form-label">Program name *</label><input id="programName" class="form-control" required maxlength="120" placeholder="e.g. IELTS Preparation"></div>
+<div class="col-md-3"><label class="form-label">Category</label><select id="category" class="form-select"><option>Language Course</option><option>IT & Technology</option><option>Professional Training</option><option>Workshop</option><option>Seminar / Event</option><option>Other</option></select></div>
+<div class="col-md-3"><label class="form-label">Batch / Intake</label><input id="intakeMonth" class="form-control" placeholder="e.g. January 2027"></div>
+<div class="col-md-3"><label class="form-label">Total program fee (BDT) *</label><input id="programFee" type="number" class="form-control" min="0" step="0.01" required value="0"></div>
+<div class="col-md-3"><label class="form-label">Admission fee (BDT)</label><input id="admissionFee" type="number" class="form-control" min="0" step="0.01" value="0"></div>
+<div class="col-md-3"><label class="form-label">Start date</label><input id="startDate" type="date" class="form-control"></div>
+<div class="col-md-3"><label class="form-label">End date</label><input id="endDate" type="date" class="form-control"></div>
+<div class="col-md-4"><label class="form-label">Assigned teacher (optional)</label><input id="teacherName" class="form-control" placeholder="Teacher / instructor name"></div>
+<div class="col-md-4"><label class="form-label">Student capacity (optional)</label><input id="capacity" type="number" class="form-control" min="1" step="1" placeholder="No limit"></div>
+<div class="col-md-4"><label class="form-label">Admission status</label><select id="status" class="form-select"><option value="Open">Open</option><option value="Upcoming">Upcoming</option><option value="Closed">Closed</option><option value="Ongoing">Ongoing</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+<div class="col-12"><label class="form-label">Description / remarks</label><textarea id="remarks" class="form-control" rows="2" maxlength="1000" placeholder="Program details, schedule or notes"></textarea></div>
+</div><div class="d-flex gap-2 mt-4"><button id="saveProgramBtn" class="btn btn-primary px-4" type="submit">Save Program</button><button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#createPanel">Cancel</button></div><div id="formMessage" class="small mt-2" role="status"></div></form>
+</div></div></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h2 class="h4 mb-1">Your programs</h2><div class="small muted">Open a program to manage its students and finances.</div></div><div class="d-flex gap-2"><input id="searchPrograms" class="form-control" placeholder="Search programs" style="max-width:220px"><select id="statusFilter" class="form-select" style="max-width:160px"><option value="">All statuses</option><option>Open</option><option>Upcoming</option><option>Ongoing</option><option>Closed</option><option>Completed</option><option>Cancelled</option></select></div></div>
+<div id="programGrid" class="row g-3"><div class="col-12"><div class="card"><div class="card-body text-center muted py-5">Loading programs…</div></div></div></div>
+<div class="small muted mt-4">Program admissions and transactions are kept separate from regular student tuition records.</div>
 </div>
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-
-<label class="mb-2">
-Intake Month
-</label>
-
-<input
-type="text"
-id="intakeMonth"
-class="form-control"
-placeholder="July 2026">
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label class="mb-2">
-Status
-</label>
-
-<select
-id="status"
-class="form-control">
-
-<option value="Open">
-Open
-</option>
-
-<option value="Closed">
-Closed
-</option>
-
-</select>
-
-</div>
-
-</div>
-
-<div class="mb-3">
-
-<label class="mb-2">
-Remarks
-</label>
-
-<textarea
-id="remarks"
-class="form-control"
-rows="3">
-</textarea>
-
-</div>
-
-<button
-type="submit"
-class="btn btn-primary">
-
-Save Program
-
-</button>
-
-</form>
-
-<hr class="my-4">
-
-<h4>
-Program List
-</h4>
-
-<div class="table-responsive">
-
-<table class="table table-bordered table-hover">
-
-<thead class="table-light">
-
-<tr>
-
-<th>Program</th>
-<th>Fee</th>
-<th>Intake</th>
-<th>Status</th>
-<th>Remarks</th>
-
-</tr>
-
-</thead>
-
-<tbody id="programTable">
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
 <script type="module">
-
-import { db }
-from "./js/firebase-config.js";
-
-import {
-collection,
-addDoc,
-getDocs
+import {db} from "./js/firebase-config.js";
+import {collection,addDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let programs=[],admissions=[],transactions=[];
+async function loadAll(){
+ try{
+ const [p,a,t]=await Promise.all([getDocs(collection(db,"programs")),getDocs(collection(db,"program_admissions")),getDocs(collection(db,"program_transactions"))]);
+ programs=p.docs.map(d=>({id:d.id,...d.data()}));
+ admissions=a.docs.map(d=>d.data()); transactions=t.docs.map(d=>d.data());
+ $("statPrograms").textContent=programs.length;
+ $("statOpen").textContent=programs.filter(x=>x.status==="Open").length;
+ $("statAdmissions").textContent=admissions.filter(x=>x.status!=="Cancelled").length;
+ $("statCollected").textContent=money(transactions.filter(x=>x.transactionType==="Payment"&&x.status!=="Voided").reduce((s,x)=>s+Number(x.amount||0),0));
+ render();
+ }catch(e){console.error(e);$("programGrid").innerHTML='<div class="col-12"><div class="alert alert-danger">Could not load program data. Check your connection or Firebase permissions.</div></div>';}
 }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* SAVE PROGRAM */
-
-document
-.getElementById("programForm")
-.addEventListener(
-"submit",
-async function(e){
-
-e.preventDefault();
-
-const programName =
-document
-.getElementById("programName")
-.value;
-
-const programFee =
-Number(
-document
-.getElementById("programFee")
-.value || 0
-);
-
-const intakeMonth =
-document
-.getElementById("intakeMonth")
-.value;
-
-const status =
-document
-.getElementById("status")
-.value;
-
-const remarks =
-document
-.getElementById("remarks")
-.value;
-
-await addDoc(
-collection(db,"programs"),
-{
-
-programName,
-programFee,
-intakeMonth,
-status,
-remarks,
-
-createdAt:
-new Date().toISOString()
-
+function render(){
+ const q=$("searchPrograms").value.trim().toLowerCase(),status=$("statusFilter").value;
+ const list=programs.filter(p=>(!status||p.status===status)&&(!q||[p.programName,p.category,p.intakeMonth,p.teacherName].join(" ").toLowerCase().includes(q)));
+ if(!list.length){$("programGrid").innerHTML='<div class="col-12"><div class="card"><div class="card-body text-center py-5"><div class="h5">No programs found</div><div class="muted mb-3">Create your first program to start accepting admissions.</div><button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#createPanel">Create Program</button></div></div></div>';return;}
+ $("programGrid").innerHTML=list.map(p=>{
+ const count=admissions.filter(a=>a.programId===p.id&&a.status!=="Cancelled").length;
+ const collected=transactions.filter(t=>t.programId===p.id&&t.transactionType==="Payment"&&t.status!=="Voided").reduce((s,t)=>s+Number(t.amount||0),0);
+ const badge=p.status==="Open"?"success":p.status==="Ongoing"?"primary":p.status==="Upcoming"?"info":p.status==="Completed"?"secondary":"warning";
+ return '<div class="col-md-6 col-xl-4"><div class="card program-card h-100"><div class="card-body p-4 d-flex flex-column"><div class="d-flex justify-content-between gap-2 mb-3"><span class="badge text-bg-light">'+esc(p.category||"Program")+'</span><span class="badge text-bg-'+badge+'">'+esc(p.status||"Open")+'</span></div><h3 class="h5">'+esc(p.programName)+'</h3><div class="small muted mb-3">'+esc(p.intakeMonth||"No batch specified")+(p.teacherName?" · "+esc(p.teacherName):"")+'</div><div class="row g-2 mt-auto"><div class="col-6"><div class="small muted">Program fee</div><strong>'+money(p.programFee)+'</strong></div><div class="col-6"><div class="small muted">Admissions</div><strong>'+count+'</strong></div><div class="col-12"><div class="small muted">Collected</div><strong>'+money(collected)+'</strong></div></div><a class="btn btn-primary w-100 mt-3" href="program-details.html?id='+encodeURIComponent(p.id)+'">Open program →</a></div></div></div>';
+ }).join("");
 }
-);
-
-alert(
-"Program Created Successfully"
-);
-
-document
-.getElementById("programForm")
-.reset();
-
-loadPrograms();
-
-}
-);
-
-/* LOAD PROGRAMS */
-
-async function loadPrograms(){
-
-const snapshot =
-await getDocs(
-collection(db,"programs")
-);
-
-let html = "";
-
-snapshot.forEach(doc=>{
-
-const program =
-doc.data();
-
-html += `
-
-<tr>
-
-<td>
-${program.programName}
-</td>
-
-<td>
-${program.programFee || 0} BDT
-</td>
-
-<td>
-${program.intakeMonth || "-"}
-</td>
-
-<td>
-
-${
-program.status === "Open"
-
-?
-
-'<span class="badge bg-success">Open</span>'
-
-:
-
-'<span class="badge bg-danger">Closed</span>'
-
-}
-
-</td>
-
-<td>
-${program.remarks || "-"}
-</td>
-
-</tr>
-
-`;
-
+$("programForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveProgramBtn");btn.disabled=true;$("formMessage").textContent="Saving program…";
+ const name=$("programName").value.trim(),fee=Number($("programFee").value),admissionFee=Number($("admissionFee").value||0),capacity=$("capacity").value?Number($("capacity").value):null;
+ if(!name||!Number.isFinite(fee)||fee<0||!Number.isFinite(admissionFee)||admissionFee<0||(capacity!==null&&(!Number.isInteger(capacity)||capacity<1))){$("formMessage").textContent="Please check the program details and amounts.";btn.disabled=false;return;}
+ const now=new Date().toISOString();
+ const record={programName:name,category:$("category").value,intakeMonth:$("intakeMonth").value.trim(),programFee:fee,admissionFee,startDate:$("startDate").value||"",endDate:$("endDate").value||"",teacherName:$("teacherName").value.trim(),capacity,status:$("status").value,remarks:$("remarks").value.trim(),createdAt:now,updatedAt:now,recordVersion:2};
+ try{await addDoc(collection(db,"programs"),record);$("programForm").reset();$("programFee").value="0";$("admissionFee").value="0";$("formMessage").textContent="Program created successfully.";await loadAll();}catch(err){console.error(err);$("formMessage").textContent="Could not save the program: "+(err.message||"check Firebase permissions");}finally{btn.disabled=false;}
 });
-
-if(html === ""){
-
-html = `
-
-<tr>
-
-<td colspan="5" class="text-center">
-
-No Program Found
-
-</td>
-
-</tr>
-
-`;
-
-}
-
-document
-.getElementById("programTable")
-.innerHTML =
-html;
-
-}
-
-loadPrograms();
-
+$("searchPrograms").addEventListener("input",render);$("statusFilter").addEventListener("change",render);
+loadAll();
 </script>
-
-<script src="js/navbar.js"></script>
-<script src="js/theme.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-
-</html>
+<script src="js/navbar.js"></script><script src="js/theme.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
