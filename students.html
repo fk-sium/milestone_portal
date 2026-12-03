@@ -370,6 +370,12 @@ window.viewStudent = function(firebaseId){
             <div class="col-md-6"><strong>School:</strong><br>${student.schoolName || "-"}</div>
             <div class="col-md-6"><strong>School Roll:</strong><br>${student.schoolRoll || "-"}</div>
             <div class="col-md-6"><strong>Monthly Fee:</strong><br>${student.monthlyFee || "-"}</div>
+            <div class="col-md-6"><strong>Admission Fee:</strong><br>${student.admissionFee ?? "-"}</div>
+            <div class="col-md-6"><strong>Admission Discount:</strong><br>${student.admissionDiscount ?? "-"}</div>
+            <div class="col-md-6"><strong>Net Admission Fee:</strong><br>${student.admissionFeeNetAmount ?? (Number(student.admissionFee || 0) - Number(student.admissionDiscount || 0))}</div>
+            <div class="col-md-6"><strong>Admission Fee Status:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? (student.admissionFeeStatus || "Unpaid") : "Historical status not tracked"}</div>
+            <div class="col-md-6"><strong>Admission Fee Paid:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeePaidAmount || 0) + " BDT" : "—"}</div>
+            <div class="col-md-6"><strong>Admission Fee Due:</strong><br>${student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) + " BDT" : "—"}</div>
             <div class="col-md-6"><strong>Referred By:</strong><br>${student.referredBy || "-"}</div>
         </div>
     `;
