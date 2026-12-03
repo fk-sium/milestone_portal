@@ -134,8 +134,7 @@ class="form-control">
 <input
 type="number"
 id="year"
-class="form-control"
-value="2026">
+class="form-control">
 
 </div>
 
@@ -265,6 +264,15 @@ Save Salary
 </div>
 
 </div>
+
+<script>
+(function () {
+    const now = new Date();
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    document.getElementById("month").value = months[now.getMonth()];
+    document.getElementById("year").value = now.getFullYear();
+})();
+</script>
 
 <script type="module">
 
