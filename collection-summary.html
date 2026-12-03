@@ -290,7 +290,7 @@ studentsSnapshot.forEach(doc => {
         student,
         feesByStudent[student.studentId] || []
     );
-    totalDue += balance.currentDue;
+    totalDue += balance.currentDue + (student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) : 0);
 });
 
 /* SORT */
@@ -334,7 +334,7 @@ ${fee.studentName}
 </td>
 
 <td>
-${fee.month} ${fee.year || ""}
+${fee.feeType || ((fee.month || "") + " " + (fee.year || ""))}
 </td>
 
 <td>
