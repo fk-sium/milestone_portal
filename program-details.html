@@ -124,7 +124,7 @@ async function generateProgramReceipt(data){
  let y=44;doc.setFontSize(9);doc.text("Receipt No: "+String(data.receiptNo||"—"),10,y);doc.text("Date: "+new Date(data.date||Date.now()).toLocaleDateString("en-GB"),95,y);y+=9;
  const section=(title,top,height)=>{doc.setFillColor(245,245,245);doc.rect(10,top,128,height,"F");doc.setTextColor(0,0,0);doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text(title,14,top+7);};
  section("Student Information",y,34);doc.setFontSize(9);
- doc.text("Student: "+String(data.studentName||"—"),14,y+14);doc.text("Student ID: "+String(data.studentId||"—"),14,y+21);doc.text("Program: "+String(data.programName||"—"),78,y+14);doc.text("Admission date: "+String(data.admissionDate||"—"),78,y+21);
+ doc.text("Student: "+String(data.studentName||"—"),14,y+14);doc.text("Student ID: "+String(data.studentId||"—"),14,y+21);doc.text("Program: "+String(data.programName||"—"),78,y+14);doc.text("Admission date: "+(data.admissionDate?dateLabel(data.admissionDate):"—"),78,y+21);
  y+=43;section("Payment Information",y,59);doc.setFontSize(8.5);
  const bdt=value=>Number(value||0).toLocaleString("en-BD")+" BDT";
  const left=(label,value,yy)=>{doc.text(label+": "+String(value??"—"),14,yy);};
