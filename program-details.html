@@ -1,12 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Program Workspace | Milestone</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link rel="stylesheet" href="css/theme.css">
-<style>body{background:#f4f6fb}.card{border:0;border-radius:15px;box-shadow:0 5px 20px rgba(20,40,80,.06)}.program-hero{background:linear-gradient(120deg,#10264a,#1d4f91);color:#fff;border-radius:20px;padding:24px}.stat{background:var(--bs-tertiary-bg);border-radius:13px;padding:15px;height:100%}.nav-tabs .nav-link{font-weight:600}.table td,.table th{vertical-align:middle}.muted{color:var(--bs-secondary-color)}.required:after{content:" *";color:#dc3545}</style></head>
+<style>body{background:#f4f6fb}.card{border:0;border-radius:15px;box-shadow:0 5px 20px rgba(20,40,80,.06)}.program-hero{background:linear-gradient(120deg,#10264a,#1d4f91);color:#fff;border-radius:20px;padding:24px}.stat{background:var(--bs-tertiary-bg);border-radius:13px;padding:15px;height:100%}.nav-tabs .nav-link{font-weight:600}.table td,.table th{vertical-align:middle}.muted{color:var(--bs-secondary-color)}.required:after{content:" *";color:#dc3545}
+/* Keep long admission forms usable on short screens and laptops. */
+#admissionModal .modal-dialog{height:calc(100% - 1rem);max-height:calc(100vh - 1rem);margin:.5rem auto;}
+#admissionModal .modal-content{max-height:calc(100vh - 1rem);height:100%;overflow:hidden;}
+#admissionModal .modal-body{min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#admissionModal .modal-header,#admissionModal .modal-footer{flex-shrink:0;}
+@media(max-width:575.98px){#admissionModal .modal-dialog{margin:.5rem;height:calc(100% - 1rem);max-height:calc(100vh - 1rem)}#admissionModal .modal-content{max-height:calc(100vh - 1rem)}}
+.program-status-pill{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;padding:.4rem .7rem!important;border-radius:999px!important;font-size:.78rem!important;font-weight:700!important;line-height:1.2!important;border:1px solid rgba(255,255,255,.35)!important;min-width:64px}
+.program-status-open{background:#d1fae5!important;color:#065f46!important}.program-status-upcoming{background:#dbeafe!important;color:#1e40af!important}.program-status-ongoing{background:#ede9fe!important;color:#5b21b6!important}.program-status-closed{background:#fef3c7!important;color:#92400e!important}.program-status-completed{background:#e5e7eb!important;color:#374151!important}.program-status-cancelled{background:#fee2e2!important;color:#991b1b!important}
+</style></head>
 <body><div class="container py-4">
 <div class="mb-3"><a href="create-program.html" class="text-decoration-none">← All Programs</a></div>
 <div id="loading" class="alert alert-info">Loading program workspace…</div>
 <div id="workspace" style="display:none">
-<div class="program-hero mb-4"><div class="d-flex flex-wrap justify-content-between align-items-start gap-3"><div><div id="programCategory" class="small text-uppercase opacity-75"></div><h1 id="programName" class="h2 my-2"></h1><div id="programMeta" class="opacity-75"></div></div><div class="d-flex gap-2 align-items-center"><span id="programStatus" class="badge text-bg-light text-dark"></span><button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editModal">Edit program</button></div></div></div>
+<div class="program-hero mb-4"><div class="d-flex flex-wrap justify-content-between align-items-start gap-3"><div><div id="programCategory" class="small text-uppercase opacity-75"></div><h1 id="programName" class="h2 my-2"></h1><div id="programMeta" class="opacity-75"></div></div><div class="d-flex gap-2 align-items-center"><span id="programStatus" class="program-status-pill program-status-open">Open</span><button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editModal">Edit program</button></div></div></div>
 <div class="row g-3 mb-4">
 <div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Admitted students</div><div class="h3 mb-0" id="statStudents">0</div></div></div>
 <div class="col-6 col-lg-3"><div class="stat"><div class="small muted">Expected revenue</div><div class="h3 mb-0" id="statExpected">৳0</div></div></div>
@@ -63,7 +72,7 @@ async function load(){
 }
 function renderAll(){
  $("programName").textContent=program.programName||"Untitled program";$("programCategory").textContent=program.category||"Program";$("programMeta").textContent=[program.intakeMonth,program.startDate&&dateLabel(program.startDate),program.teacherName].filter(Boolean).join(" · ");
- $("programStatus").textContent=program.status||"Open";$("programDescription").textContent=program.remarks||"No description added.";
+ $("programStatus").textContent=program.status||"Open";$("programStatus").className="program-status-pill program-status-"+String(program.status||"Open").toLowerCase().replace(/[^a-z]+/g,"-");$("programDescription").textContent=program.remarks||"No description added.";
  $("detailFee").textContent=money(program.programFee);$("detailAdmissionFee").textContent=money(program.admissionFee);$("detailStart").textContent=dateLabel(program.startDate);$("detailEnd").textContent=dateLabel(program.endDate);$("detailTeacher").textContent=program.teacherName||"Not assigned";
  const validAdmissions=admissions.filter(a=>a.status!=="Cancelled"),gross=validAdmissions.reduce((s,a)=>s+Number(a.totalFee||0),0),discount=validAdmissions.reduce((s,a)=>s+Number(a.discount||0),0),expected=validAdmissions.reduce((s,a)=>s+Number(a.netFee||0),0),collected=transactions.filter(t=>t.transactionType==="Payment"&&t.status!=="Voided").reduce((s,t)=>s+Number(t.amount||0),0),due=Math.max(expected-collected,0);
  $("statStudents").textContent=validAdmissions.length;$("statExpected").textContent=money(expected);$("statCollected").textContent=money(collected);$("statDue").textContent=money(due);
