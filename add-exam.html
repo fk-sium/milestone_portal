@@ -183,12 +183,26 @@ class="btn btn-success btn-sm">
 <div class="col-md-6 mb-3">
 
 <label class="mb-2">
-Exam Date
+Exam Start Date
 </label>
 
 <input
 type="date"
-id="examDate"
+id="examStartDate"
+class="form-control"
+required>
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label class="mb-2">
+Exam End Date
+</label>
+
+<input
+type="date"
+id="examEndDate"
 class="form-control"
 required>
 
@@ -238,7 +252,8 @@ Exam List
 <th>Class</th>
 <th>Group</th>
 <th>Subjects</th>
-<th>Date</th>
+<th>Exam Period</th>
+<th>Actions</th>
 
 </tr>
 
@@ -266,7 +281,9 @@ from "./js/firebase-config.js";
 import {
 collection,
 addDoc,
-getDocs
+getDocs,
+doc,
+updateDoc
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -275,6 +292,8 @@ const classSelect = document.getElementById("studentClass");
 const groupSelect = document.getElementById("group");
 
 let suggestedSubjects = [];
+let editingExamId = null;
+let loadedExams = new Map();
 
 async function loadSuggestedSubjects() {
     const studentClass = classSelect.value;
@@ -341,7 +360,7 @@ updateGroupField();
 ADD SUBJECT ROW
 ========================= */
 
-function addSubjectRow(subjectName = ""){
+function addSubjectRow(subjectName = "", fullMarks = "", passMarks = ""){
 
 const div =
 document.createElement("div");
@@ -392,6 +411,7 @@ Full Marks
 type="number"
 class="form-control full-marks"
 placeholder="100"
+value="${fullMarks}"
 required>
 
 </div>
@@ -406,6 +426,7 @@ Pass Marks
 type="number"
 class="form-control pass-marks"
 placeholder="33"
+value="${passMarks}"
 required>
 
 </div>
@@ -481,10 +502,12 @@ return;
 
 // Preserve the subject rows entered by the user.
 
-const examDate =
-document
-.getElementById("examDate")
-.value;
+const startDate = document.getElementById("examStartDate").value;
+const endDate = document.getElementById("examEndDate").value;
+if (endDate < startDate) {
+    alert("The exam end date cannot be earlier than the start date.");
+    return;
+}
 
 const remarks =
 document
@@ -536,22 +559,30 @@ passMarks
 
 /* SAVE */
 
-await addDoc(
-collection(db,"exams"),
-{
+const examData = {
+    examName,
+    studentClass,
+    group,
+    subjects,
+    startDate,
+    endDate,
+    // Keep the original field for compatibility with older portal pages.
+    examDate: startDate,
+    remarks,
+    updatedAt: new Date().toISOString()
+};
 
-examName,
-studentClass,
-group,
-subjects,
-examDate,
-remarks,
-
-createdAt:
-new Date().toISOString()
-
+if (editingExamId) {
+    await updateDoc(doc(db, "exams", editingExamId), examData);
+    alert("Exam updated successfully.");
+} else {
+    examData.createdAt = new Date().toISOString();
+    await addDoc(collection(db, "exams"), examData);
+    alert("Exam created successfully.");
 }
-);
+editingExamId = null;
+document.querySelector('#examForm button[type="submit"]').textContent = "Create Exam";
+
 
 alert(
 "Exam Created Successfully"
@@ -565,9 +596,42 @@ document
 
 subjectsContainer.innerHTML = "";
 suggestedSubjects = [];
+editingExamId = null;
+document.querySelector('#examForm button[type="submit"]').textContent = "Create Exam";
 classSelect.value = "";
 updateGroupField();
 addSubjectRow();
+
+document.getElementById("examTable").addEventListener("click", event => {
+    const button = event.target.closest(".edit-exam-btn");
+    if (!button) return;
+    const examId = button.dataset.id;
+    const exam = loadedExams.get(examId);
+    if (!exam) return;
+
+    editingExamId = examId;
+    document.getElementById("examName").value = exam.examName || "";
+    classSelect.value = exam.studentClass || "";
+    updateGroupField();
+    groupSelect.value = exam.group || "";
+    document.getElementById("examStartDate").value = exam.startDate || exam.examDate || "";
+    document.getElementById("examEndDate").value = exam.endDate || exam.examDate || "";
+    document.getElementById("remarks").value = exam.remarks || "";
+    subjectsContainer.innerHTML = "";
+
+    const subjects = Array.isArray(exam.subjects) ? exam.subjects : [];
+    if (subjects.length) {
+        subjects.forEach(sub => {
+            if (typeof sub === "string") addSubjectRow(sub);
+            else addSubjectRow(sub.subject || sub.name || sub.subjectName || "", sub.fullMarks ?? "", sub.passMarks ?? "");
+        });
+    } else {
+        addSubjectRow();
+    }
+
+    document.querySelector('#examForm button[type="submit"]').textContent = "Save Exam Changes";
+    document.getElementById("examForm").scrollIntoView({behavior:"smooth", block:"start"});
+});
 
 loadExams();
 
@@ -579,87 +643,48 @@ LOAD EXAMS
 ========================= */
 
 async function loadExams(){
+    const snapshot = await getDocs(collection(db, "exams"));
+    let html = "";
+    loadedExams = new Map();
 
-const snapshot =
-await getDocs(
-collection(db,"exams")
-);
+    snapshot.forEach(examDoc => {
+        const exam = examDoc.data();
+        loadedExams.set(examDoc.id, exam);
 
-let html = "";
+        let subjectHtml = "";
+        const examSubjects = Array.isArray(exam.subjects) ? exam.subjects : [];
+        examSubjects.forEach(sub => {
+            const subjectName = typeof sub === "string" ? sub : (sub && (sub.subject || sub.name || sub.subjectName) || "");
+            if (!String(subjectName).trim()) return;
+            subjectHtml += `<span class="badge bg-primary badge-subject">${String(subjectName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`;
+        });
+        if (!subjectHtml) {
+            subjectHtml = '<span class="text-muted">No subjects saved — use Edit to add them</span>';
+        }
 
-snapshot.forEach(doc => {
+        const start = exam.startDate || exam.examDate || "";
+        const finish = exam.endDate || exam.examDate || "";
+        const period = start && finish
+            ? (start === finish ? start.split("-").reverse().join("/") : start.split("-").reverse().join("/") + " – " + finish.split("-").reverse().join("/"))
+            : "—";
 
-const exam =
-doc.data();
-
-/* SUBJECT BADGES */
-
-let subjectHtml = "";
-
-if (Array.isArray(exam.subjects)) {
-    exam.subjects.forEach(sub => {
-        const subjectName = typeof sub === "string" ? sub : (sub && (sub.subject || sub.name || sub.subjectName) || "");
-        if (!String(subjectName).trim()) return;
-        subjectHtml += `<span class="badge bg-primary badge-subject">${String(subjectName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`;
+        html += `
+            <tr>
+                <td>${exam.examName || "—"}</td>
+                <td>${({"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"})[exam.studentClass] || exam.studentClass || "—"}</td>
+                <td>${exam.group || "—"}</td>
+                <td>${subjectHtml}</td>
+                <td>${period}</td>
+                <td><button type="button" class="btn btn-sm btn-outline-primary edit-exam-btn" data-id="${examDoc.id}">Edit</button></td>
+            </tr>
+        `;
     });
+
+    if (!html) {
+        html = '<tr><td colspan="6" class="text-center">No Exam Found</td></tr>';
+    }
+    document.getElementById("examTable").innerHTML = html;
 }
-
-html += `
-
-<tr>
-
-<td>
-${exam.examName}
-</td>
-
-<td>
-${({"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year"})[exam.studentClass] || exam.studentClass || "-"}
-</td>
-<td>
-${exam.group || "-"}
-</td>
-
-<td>
-
-${subjectHtml}
-
-</td>
-
-<td>
-${exam.examDate}
-</td>
-
-</tr>
-
-`;
-
-});
-
-if(html === ""){
-
-html = `
-
-<tr>
-
-<td colspan="5" class="text-center">
-
-No Exam Found
-
-</td>
-
-</tr>
-
-`;
-
-}
-
-document
-.getElementById("examTable")
-.innerHTML =
-html;
-
-}
-
 loadExams();
 
 </script>
