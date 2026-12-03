@@ -42,6 +42,13 @@
 <section class="eval-card p-3 p-lg-4 mb-4">
  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Rankings</h5><p class="muted-note mb-0">Rankings are calculated automatically from saved evaluation data.</p></div><span id="publishedBadge" class="badge text-bg-success">Live ranking</span></div>
  <div class="row g-2 mb-3">
+  <div class="col-md-4"><label class="form-label" for="rankingTimeframe">Report time frame</label><select id="rankingTimeframe" class="form-select"><option value="month">Selected month</option><option value="custom">Custom date range</option><option value="all">All available time</option></select></div>
+  <div class="col-md-3" id="rankingFromWrap"><label class="form-label" for="rankingFrom">From date</label><input id="rankingFrom" type="date" class="form-control" disabled></div>
+  <div class="col-md-3" id="rankingToWrap"><label class="form-label" for="rankingTo">To date</label><input id="rankingTo" type="date" class="form-control" disabled></div>
+  <div class="col-md-2 d-flex align-items-end"><button id="exportRankingPdf" class="btn btn-danger w-100">Download PDF</button></div>
+ </div>
+ <div id="rankingReportHint" class="muted-note mb-3">PDF ranking uses saved evaluation periods and the selected ranking category.</div>
+ <div class="row g-2 mb-3">
   <div class="col-md-4"><label class="form-label" for="rankingType">Ranking category</label><select id="rankingType" class="form-select"><option value="overall">Overall ranking</option><option value="academic">Academic ranking</option><option value="attendance">Attendance ranking</option><option value="teacher">Teacher evaluation ranking</option></select></div>
   <div class="col-md-4"><label class="form-label" for="rankingScope">Ranking scope</label><select id="rankingScope" class="form-select"><option value="all">All active students</option><option value="class">Selected class</option></select></div>
   <div class="col-md-4"><label class="form-label" for="rankingClass">Class</label><select id="rankingClass" class="form-select"><option value="">Choose class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option></select></div>
@@ -51,6 +58,8 @@
 <div class="alert alert-info small">Scoring note: each calendar month is evaluated separately. Exams within the month currently receive equal weight. Academic scores use recorded results only; attendance counts recorded attendance sessions in that month. Evaluation access uses the portal's existing staff login. No additional role or account is required.</div>
 </main>
 <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Student evaluation details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="studentModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="saveStudentScore" class="btn btn-primary">Save evaluation</button></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script type="module" src="js/student-evaluation.js"></script>
 <script src="js/navbar.js"></script><script src="js/theme.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body></html>
