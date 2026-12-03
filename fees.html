@@ -180,8 +180,7 @@ Year
 <input
 type="number"
 id="year"
-class="form-control"
-value="2026">
+class="form-control">
 
 </div>
 
@@ -259,6 +258,19 @@ Collect Fee
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+// Always open Fee Collection on the browser's current local month and year.
+(function () {
+    const now = new Date();
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+    document.getElementById("month").value = monthNames[now.getMonth()];
+    document.getElementById("year").value = now.getFullYear();
+})();
+</script>
 
 <script type="module">
 
