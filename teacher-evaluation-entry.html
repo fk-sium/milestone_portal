@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Evaluation Entry | Milestone</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+.wrap{max-width:1450px;margin:28px auto;padding:0 16px}.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-card)}.muted{color:var(--muted);font-size:.9rem}.student-row{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}.score-input{max-width:105px}.criterion{font-size:.82rem;color:var(--muted)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div><div class="small text-uppercase fw-bold text-secondary">Milestone · Admin tools</div><h2 class="mb-1">Teacher Evaluation Entry</h2><p class="muted mb-0">Enter a whole class's teacher feedback from written or verbal reports.</p></div>
+<div class="d-flex gap-2"><a href="student-evaluation.html" class="btn btn-outline-secondary">Student Evaluation</a><a href="dashboard.html" class="btn btn-outline-secondary">Dashboard</a></div>
+</header>
+<div id="gateNotice" class="alert alert-warning hidden">Unlock the Admin Segment in this browser before entering evaluation scores. <a href="admin-segment.html" class="alert-link">Open Admin Segment</a>, unlock it, then return here.</div>
+<section class="panel p-3 p-lg-4 mb-4">
+<h5>Evaluation details</h5><p class="muted">Choose the class, subject and report type. Monthly and daily reports use the same five-criterion rubric.</p>
+<div class="row g-3">
+<div class="col-md-3"><label class="form-label" for="classSelect">Class</label><select id="classSelect" class="form-select"><option value="">Choose class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option></select></div>
+<div class="col-md-3"><label class="form-label" for="groupSelect">Group</label><select id="groupSelect" class="form-select"><option value="">All / Not applicable</option><option>Science</option><option>Business Studies</option><option>Humanities</option></select></div>
+<div class="col-md-3"><label class="form-label" for="subjectSelect">Subject</label><select id="subjectSelect" class="form-select" disabled><option value="">Choose class first</option></select></div>
+<div class="col-md-3"><label class="form-label" for="typeSelect">Report type</label><select id="typeSelect" class="form-select"><option value="monthly">Monthly report</option><option value="daily">Daily report</option></select></div>
+<div class="col-md-3"><label class="form-label" for="periodSelect">Evaluation month</label><input id="periodSelect" type="month" class="form-control"></div>
+<div class="col-md-3" id="dateWrap"><label class="form-label" for="evaluationDate">Evaluation date (daily only)</label><input id="evaluationDate" type="date" class="form-control" disabled></div>
+<div class="col-md-6 d-flex align-items-end"><div id="classSummary" class="muted">Choose a class to load its active students.</div></div>
+</div>
+</section>
+<section class="panel p-3 p-lg-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Class-wide rubric</h5><p class="muted mb-0">Each criterion is scored from 0 to 20. Total per student: 100.</p></div><div class="d-flex gap-2"><button id="loadBtn" class="btn btn-outline-primary">Load class</button><button id="saveBtn" class="btn btn-primary" disabled>Save class report</button></div></div>
+<div class="row g-2 mb-3">
+<div class="col-md-4"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><strong>1. Class participation</strong><div class="criterion">Engagement and contribution · /20</div></div></div>
+<div class="col-md-4"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><strong>2. Homework & assignments</strong><div class="criterion">Completion and quality · /20</div></div></div>
+<div class="col-md-4"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><strong>3. Discipline & responsibility</strong><div class="criterion">Conduct and reliability · /20</div></div></div>
+<div class="col-md-6"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><strong>4. Effort & improvement</strong><div class="criterion">Consistency and progress · /20</div></div></div>
+<div class="col-md-6"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><strong>5. Subject engagement & understanding</strong><div class="criterion">Interest and understanding · /20</div></div></div>
+</div>
+<div id="studentsList"><div class="text-center text-secondary py-5">Select a class and click “Load class”.</div></div>
+<div id="saveMessage" class="muted mt-3" aria-live="polite"></div>
+</section>
+<div class="alert alert-info small mt-4">Scoring guidance: 17–20 Excellent · 13–16 Good · 9–12 Satisfactory · 5–8 Needs improvement · 0–4 Significant improvement needed. Only Admin enters and edits these reports.</div>
+</main>
+<script type="module" src="js/teacher-evaluation-entry.js"></script>
+<script src="js/navbar.js"></script><script src="js/theme.js"></script>
+</body></html>
