@@ -17,15 +17,12 @@
 </header>
 <div id="gateNotice" class="alert alert-warning hidden">The Admin Segment must be unlocked in this browser before managing evaluations. <a href="admin-segment.html" class="alert-link">Open Admin Segment</a>, unlock it, then return here.</div>
 <section class="eval-card p-3 p-lg-4 mb-4">
- <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Evaluation periods</h5><p class="muted-note mb-0">Create any custom date range. Each period keeps its own saved results.</p></div><span id="periodStatus" class="badge text-bg-secondary">No period selected</span></div>
- <div class="row g-3 align-items-end">
-  <div class="col-md-4"><label class="form-label" for="periodSelect">Existing period</label><select id="periodSelect" class="form-select"><option value="">Select an evaluation period</option></select></div>
-  <div class="col-md-3"><label class="form-label" for="periodName">New period name</label><input id="periodName" class="form-control" placeholder="e.g. Term 1 Evaluation"></div>
-  <div class="col-md-2"><label class="form-label" for="periodStart">Start date</label><input id="periodStart" type="date" class="form-control"></div>
-  <div class="col-md-2"><label class="form-label" for="periodEnd">End date</label><input id="periodEnd" type="date" class="form-control"></div>
-  <div class="col-md-1 d-grid"><button id="createPeriod" class="btn btn-primary">Create</button></div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Automatic monthly evaluation</h5><p class="muted-note mb-0">A new evaluation is created and saved automatically every month. No manual period setup is needed.</p></div><span id="periodStatus" class="badge text-bg-secondary">Loading current month…</span></div>
+ <div class="row g-2 mb-3">
+  <div class="col-md-5"><label class="form-label" for="periodSelect">Evaluation month</label><select id="periodSelect" class="form-select"><option value="">Loading months…</option></select></div>
+  <div class="col-md-7 d-flex align-items-end"><div class="muted-note">Scores are saved as you calculate them and whenever teacher/Admin scores are updated. Previous months remain available here.</div></div>
  </div>
- <div class="row g-2 mt-3">
+ <div class="row g-2 mt-2">
   <div class="col-6 col-md-3"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><div class="small text-secondary">Academic</div><div class="metric">30%</div></div></div>
   <div class="col-6 col-md-3"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><div class="small text-secondary">Attendance</div><div class="metric">30%</div></div></div>
   <div class="col-6 col-md-3"><div class="p-3 rounded-3" style="background:var(--surface-soft)"><div class="small text-secondary">Teacher</div><div class="metric">30%</div></div></div>
@@ -37,21 +34,21 @@
  <div class="row g-3">
   <div class="col-md-3"><label class="form-label" for="classFilter">Class</label><select id="classFilter" class="form-select"><option value="">All active students</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option></select></div>
   <div class="col-md-3"><label class="form-label" for="groupFilter">Group</label><select id="groupFilter" class="form-select"><option value="">All groups</option><option>Science</option><option>Business Studies</option><option>Humanities</option></select></div>
-  <div class="col-md-6 d-flex align-items-end"><div id="calcMessage" class="muted-note" aria-live="polite">Select or create an evaluation period to begin.</div></div>
+  <div class="col-md-6 d-flex align-items-end"><div id="calcMessage" class="muted-note" aria-live="polite">Evaluation data will load automatically.</div></div>
  </div>
  <div class="table-responsive mt-3"><table class="table table-hover align-middle"><thead><tr><th>Student</th><th>Academic /30</th><th>Attendance /30</th><th>Teacher /30</th><th>Development /10</th><th>Total /100</th><th>Review</th><th>Action</th></tr></thead><tbody id="evaluationRows"><tr><td colspan="8" class="text-center text-secondary py-4">No evaluation calculated yet.</td></tr></tbody></table></div>
- <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span id="reviewSummary" class="muted-note">Draft evaluations are not published.</span><button id="publishBtn" class="btn btn-success" disabled>Review & Publish Rankings</button></div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span id="reviewSummary" class="muted-note">Draft evaluations are not published.</span><button id="publishBtn" class="btn btn-success" disabled>Rankings update automatically</button></div>
 </section>
 <section class="eval-card p-3 p-lg-4 mb-4">
- <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Rankings</h5><p class="muted-note mb-0">Rankings are available after Admin publishes the selected period.</p></div><span id="publishedBadge" class="badge text-bg-secondary">Not published</span></div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Rankings</h5><p class="muted-note mb-0">Rankings are calculated automatically from saved evaluation data.</p></div><span id="publishedBadge" class="badge text-bg-secondary">Not published</span></div>
  <div class="row g-2 mb-3">
   <div class="col-md-4"><label class="form-label" for="rankingType">Ranking category</label><select id="rankingType" class="form-select"><option value="overall">Overall ranking</option><option value="academic">Academic ranking</option><option value="attendance">Attendance ranking</option><option value="teacher">Teacher evaluation ranking</option></select></div>
   <div class="col-md-4"><label class="form-label" for="rankingScope">Ranking scope</label><select id="rankingScope" class="form-select"><option value="all">All active students</option><option value="class">Selected class</option></select></div>
   <div class="col-md-4"><label class="form-label" for="rankingClass">Class</label><select id="rankingClass" class="form-select"><option value="">Choose class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option></select></div>
  </div>
- <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Score</th><th>Academic</th><th>Attendance</th><th>Teacher</th><th>Development</th></tr></thead><tbody id="rankingRows"><tr><td colspan="8" class="text-center text-secondary py-4">No published ranking available.</td></tr></tbody></table></div>
+ <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Score</th><th>Academic</th><th>Attendance</th><th>Teacher</th><th>Development</th></tr></thead><tbody id="rankingRows"><tr><td colspan="8" class="text-center text-secondary py-4">Evaluation data is loading.</td></tr></tbody></table></div>
 </section>
-<div class="alert alert-info small">Scoring note: exams within the period currently receive equal weight. Academic scores use recorded results only; attendance counts recorded attendance sessions in the selected date range. Please verify the first period against your source records before relying on published rankings. Admin access currently uses the portal's existing browser-level Admin Segment lock, not server-side role permissions.</div>
+<div class="alert alert-info small">Scoring note: each calendar month is evaluated separately. Exams within the month currently receive equal weight. Academic scores use recorded results only; attendance counts recorded attendance sessions in that month. Admin access uses the portal's existing browser-level Admin Segment lock, not server-side role permissions.</div>
 </main>
 <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Student evaluation details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="studentModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="saveStudentScore" class="btn btn-primary">Save evaluation</button></div></div></div></div>
 <script type="module" src="js/student-evaluation.js"></script>
