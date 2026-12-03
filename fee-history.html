@@ -414,11 +414,12 @@ new Date(a.paymentDate)
 
 let latestDue = 0;
 
-if(fees.length > 0){
+const latestMonthlyFee = fees.find(fee => fee.feeType !== "Admission Fee");
+if(latestMonthlyFee){
 
 latestDue =
 Number(
-fees[0].displayDue || 0
+latestMonthlyFee.displayDue || 0
 );
 
 }
