@@ -117,426 +117,158 @@ validatePortalSession();
 document.addEventListener("DOMContentLoaded", () => {
 
 const navbar = `
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-
-<div class="container-fluid">
-
-<a class="navbar-brand d-flex align-items-center gap-2"
-href="dashboard.html">
-
-<span>Milestone</span>
-<span class="badge bg-light text-primary fw-semibold d-flex flex-column align-items-center" style="font-size:.78rem; line-height:1.25; padding:.35rem .55rem;" title="Bangladesh date and time"><span id="liveTime">--:--:-- --</span><span id="liveDate">--/--/----</span></span>
-
-</a>
-
-<button
-class="navbar-toggler"
-type="button"
-data-bs-toggle="collapse"
-data-bs-target="#navbarNav">
-
-<span class="navbar-toggler-icon"></span>
-
-</button>
-
-<div
-class="collapse navbar-collapse"
-id="navbarNav">
-
-<ul class="navbar-nav me-auto">
-
-<!-- DASHBOARD -->
-
-<li class="nav-item">
-
-<a
-class="nav-link"
-href="dashboard.html">
-
-Dashboard
-
-</a>
-
-</li>
-
-<!-- STUDENT MANAGEMENT -->
-
-<li class="nav-item dropdown">
-
-<a
-class="nav-link dropdown-toggle"
-href="#"
-role="button"
-data-bs-toggle="dropdown">
-
-Student Management
-
-</a>
-
-<ul class="dropdown-menu">
-
-<li>
-<a
-class="dropdown-item"
-href="add-student.html">
-
-Add Student
-
-</a>
-</li>
-
-<li>
-<a
-class="dropdown-item"
-href="students.html">
-
-Student List
-
-</a>
-</li>
-
-<li>
-<a
-class="dropdown-item"
-href="promote-students.html">
-
-Student Promotion
-
-</a>
-</li>
-
-<li>
-<hr class="dropdown-divider">
-</li>
-
-<li>
-<a
-class="dropdown-item"
-href="attendance.html">
-
-Take Attendance
-
-</a>
-</li>
-
-<li>
-<a
-class="dropdown-item"
-href="attendance-report.html">
-
-Attendance Report
-
-</a>
-</li>
-
-<li>
-<a
-class="dropdown-item"
-href="attendance-edit.html">
-
-Edit / Correct Attendance
-
-</a>
-</li>
-
-</ul>
-
-</li>
-
-<!-- FEE MANAGEMENT -->
-
-<li class="nav-item dropdown">
-
-<a
-class="nav-link dropdown-toggle"
-href="#"
-role="button"
-data-bs-toggle="dropdown">
-
-Fee Management
-
-</a>
-
-<ul class="dropdown-menu">
-
-<li>
-
-<a
-class="dropdown-item"
-href="fees.html">
-
-Fee Collection
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="fee-history.html">
-
-Fee History
-
-</a>
-
-</li>
-
-</ul>
-
-</li>
-
-<!-- DUE MANAGEMENT -->
-
-<li class="nav-item dropdown">
-
-<a
-class="nav-link dropdown-toggle"
-href="#"
-role="button"
-data-bs-toggle="dropdown">
-
-Due Management
-
-</a>
-
-<ul class="dropdown-menu">
-
-<li>
-
-<a
-class="dropdown-item"
-href="due-list.html">
-
-Global Due List
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="due-report.html">
-
-Due Report
-
-</a>
-
-</li>
-
-</ul>
-
-</li>
-
-<li class="nav-item"><a class="nav-link" href="student-evaluation.html">Student Evaluation</a></li>\n\n<!-- EXAM MANAGEMENT -->
-
-<li class="nav-item dropdown">
-
-<a
-class="nav-link dropdown-toggle"
-href="#"
-role="button"
-data-bs-toggle="dropdown">
-
-Exam Management
-
-</a>
-
-<ul class="dropdown-menu">
-
-<li>
-
-<a
-class="dropdown-item"
-href="add-exam.html">
-
-Add Exam
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="mark-entry.html">
-
-Mark Entry
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="generate-result.html">
-
-Generate Result
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="result-history.html">
-
-Result History
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="merit-list.html">
-
-Merit List
-
-</a>
-
-</li>
-
-</ul>
-
-</li>
-
-<li class="nav-item dropdown">
-
-<a
-class="nav-link dropdown-toggle"
-href="#"
-role="button"
-data-bs-toggle="dropdown">
-
-Teachers & Employees
-
-</a>
-
-<ul class="dropdown-menu">
-
-<li>
-
-<a
-class="dropdown-item"
-href="add-teacher.html">
-
-Add Employee
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="salary-payment.html">
-
-Salary Payment
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="salary-history.html">
-
-Payment History
-
-</a>
-
-</li>
-
-<li>
-
-<a
-class="dropdown-item"
-href="teacher-class-attendance.html">
-
-Teacher Class Attendance
-
-</a>
-
-</li>
-
-</ul>
-
-</li>
-
-<!-- REPORTS -->
-
-<li class="nav-item">
-
-<a
-class="nav-link"
-href="collection-summary.html">
-
-Collection Summary
-
-</a>
-
-</li>
-
-</ul>
-
-<div class="d-flex align-items-center gap-2 flex-wrap">
-
-<button
-id="themeToggle"
-class="btn btn-outline-light btn-sm">
-
-🌙 Dark
-
-</button>
-
-<button
-class="btn btn-warning btn-sm"
-onclick="hardReload()">
-
-🔄 Reload
-
-</button>
-
-<button
-class="btn btn-outline-light btn-sm"
-onclick="logoutAllDevices()">
-
-Log out all devices
-
-</button>
-
-<button
-class="btn btn-danger btn-sm"
-onclick="logout()">
-
-Logout
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
+<style>
+/* Milestone navigation — compact, calm and responsive */
+.milestone-navbar {
+  position: relative;
+  z-index: 1030;
+  padding: .7rem 0;
+  background: linear-gradient(115deg,#102b50 0%,#173f70 58%,#20558b 100%);
+  box-shadow: 0 5px 22px rgba(15,35,65,.16);
+}
+.milestone-navbar .container-fluid { gap: 1rem; }
+.milestone-navbar .navbar-brand { color:#fff; font-weight:800; letter-spacing:-.035em; font-size:1.25rem; }
+.milestone-brand-mark {
+  display:inline-grid; place-items:center; width:36px; height:36px; border-radius:11px;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2);
+  font-size:.95rem; letter-spacing:0;
+}
+.milestone-clock {
+  display:flex; flex-direction:column; gap:1px; padding:.34rem .65rem;
+  border:1px solid rgba(255,255,255,.2); border-radius:10px;
+  background:rgba(255,255,255,.10); color:#fff; line-height:1.2;
+}
+.milestone-clock #liveTime { font-size:.76rem; font-weight:700; }
+.milestone-clock #liveDate { font-size:.67rem; color:rgba(255,255,255,.72); }
+.milestone-navbar .navbar-nav { gap:.18rem; align-items:center; }
+.milestone-navbar .nav-link {
+  color:rgba(255,255,255,.82)!important; padding:.58rem .72rem!important;
+  border-radius:9px; font-size:.86rem; font-weight:600; white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
+}
+.milestone-navbar .nav-link:hover,
+.milestone-navbar .nav-link:focus,
+.milestone-navbar .nav-link.active,
+.milestone-navbar .show>.nav-link {
+  color:#fff!important; background:rgba(255,255,255,.14);
+}
+.milestone-navbar .dropdown-menu {
+  min-width:220px; margin-top:.55rem; padding:.5rem;
+  border:1px solid #e5eaf1; border-radius:13px;
+  box-shadow:0 16px 38px rgba(15,35,65,.18);
+}
+.milestone-navbar .dropdown-item {
+  padding:.58rem .72rem; border-radius:8px; color:#26364a;
+  font-size:.88rem; font-weight:500;
+}
+.milestone-navbar .dropdown-item:hover,
+.milestone-navbar .dropdown-item:focus { background:#edf4fc; color:#173f70; }
+.milestone-navbar .dropdown-divider { margin:.35rem .2rem; }
+.milestone-nav-actions { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+.milestone-nav-actions .btn {
+  border-radius:9px; padding:.48rem .68rem; font-size:.78rem; font-weight:650;
+  white-space:nowrap;
+}
+.milestone-navbar .navbar-toggler {
+  border:1px solid rgba(255,255,255,.3); border-radius:9px; padding:.4rem .58rem;
+}
+.milestone-navbar .navbar-toggler:focus { box-shadow:0 0 0 .18rem rgba(255,255,255,.18); }
+@media (max-width:1199.98px) {
+  .milestone-navbar .navbar-collapse { padding-top:.8rem; }
+  .milestone-navbar .navbar-nav { align-items:stretch; gap:.15rem; }
+  .milestone-navbar .nav-link { padding:.62rem .75rem!important; }
+  .milestone-navbar .dropdown-menu { margin:.2rem 0 .5rem; }
+  .milestone-nav-actions { padding-top:.65rem; border-top:1px solid rgba(255,255,255,.15); }
+}
+@media (min-width:1200px) and (max-width:1450px) {
+  .milestone-navbar .nav-link { padding-left:.5rem!important; padding-right:.5rem!important; font-size:.8rem; }
+  .milestone-nav-actions .btn { padding:.42rem .52rem; font-size:.73rem; }
+}
+</style>
+
+<nav class="navbar navbar-expand-xl navbar-dark milestone-navbar">
+  <div class="container-fluid px-3 px-xl-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html" aria-label="Milestone dashboard">
+      <span class="milestone-brand-mark">M</span>
+      <span>Milestone</span>
+      <span class="milestone-clock" title="Bangladesh date and time">
+        <span id="liveTime">--:--:-- --</span>
+        <span id="liveDate">--/--/----</span>
+      </span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+      data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+      aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="dashboard.html">Dashboard</a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Students</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="add-student.html">Add Student</a></li>
+            <li><a class="dropdown-item" href="students.html">Student List</a></li>
+            <li><a class="dropdown-item" href="promote-students.html">Student Promotion</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="attendance.html">Take Attendance</a></li>
+            <li><a class="dropdown-item" href="attendance-report.html">Attendance Report</a></li>
+            <li><a class="dropdown-item" href="attendance-edit.html">Edit / Correct Attendance</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="student-evaluation.html">Student Evaluation</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Finance</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="fees.html">Fee Collection</a></li>
+            <li><a class="dropdown-item" href="fee-history.html">Fee History</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="due-list.html">Global Due List</a></li>
+            <li><a class="dropdown-item" href="due-report.html">Due Report</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="collection-summary.html">Collection Summary</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Exams</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="add-exam.html">Add Exam</a></li>
+            <li><a class="dropdown-item" href="mark-entry.html">Mark Entry</a></li>
+            <li><a class="dropdown-item" href="generate-result.html">Generate Result</a></li>
+            <li><a class="dropdown-item" href="result-history.html">Result History</a></li>
+            <li><a class="dropdown-item" href="merit-list.html">Merit List</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Team</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="add-teacher.html">Add Employee</a></li>
+            <li><a class="dropdown-item" href="salary-payment.html">Salary Payment</a></li>
+            <li><a class="dropdown-item" href="salary-history.html">Payment History</a></li>
+            <li><a class="dropdown-item" href="teacher-class-attendance.html">Teacher Class Attendance</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="milestone-nav-actions">
+        <button id="themeToggle" class="btn btn-outline-light btn-sm">🌙 Dark</button>
+        <button class="btn btn-outline-light btn-sm" onclick="hardReload()">↻ Reload</button>
+        <button class="btn btn-outline-light btn-sm" onclick="logoutAllDevices()">Log out all devices</button>
+        <button class="btn btn-warning btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
 </nav>
-
-`;
+`;;
 
 document.body.insertAdjacentHTML(
 "afterbegin",
