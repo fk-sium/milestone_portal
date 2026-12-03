@@ -458,10 +458,7 @@ subjectsContainer.appendChild(div);
 
 document
 .getElementById("addSubjectBtn")
-.addEventListener(
-"click",
-addSubjectRow
-);
+.addEventListener("click", () => addSubjectRow());
 
 classSelect.addEventListener("change", async () => {
     updateGroupField();
@@ -584,10 +581,6 @@ editingExamId = null;
 document.querySelector('#examForm button[type="submit"]').textContent = "Create Exam";
 
 
-alert(
-"Exam Created Successfully"
-);
-
 document
 .getElementById("examForm")
 .reset();
@@ -601,6 +594,13 @@ document.querySelector('#examForm button[type="submit"]').textContent = "Create 
 classSelect.value = "";
 updateGroupField();
 addSubjectRow();
+
+
+
+loadExams();
+
+}
+);
 
 document.getElementById("examTable").addEventListener("click", event => {
     const button = event.target.closest(".edit-exam-btn");
@@ -632,11 +632,6 @@ document.getElementById("examTable").addEventListener("click", event => {
     document.querySelector('#examForm button[type="submit"]').textContent = "Save Exam Changes";
     document.getElementById("examForm").scrollIntoView({behavior:"smooth", block:"start"});
 });
-
-loadExams();
-
-}
-);
 
 /* =========================
 LOAD EXAMS
