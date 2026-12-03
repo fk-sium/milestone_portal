@@ -95,8 +95,8 @@ Fixed Salary:
 
 <br>
 
-Per Class Rate:
-<span id="perClassRate"></span>
+<span id="perClassRateRow">Per Class Rate:
+<span id="perClassRate"></span></span>
 
 </div>
 
@@ -138,7 +138,7 @@ class="form-control">
 
 </div>
 
-<div class="col-md-3 mb-3">
+<div class="col-md-3 mb-3" id="classesTakenField">
 
 <label>Classes Taken</label>
 
@@ -235,12 +235,13 @@ class="form-control">
 
 <div class="alert alert-success">
 
-Class Earnings:
+<div id="classEarningsRow">Class Earnings:
 <strong id="classEarnings">
 0
 </strong>
+</div>
 
-<br>
+
 
 Net Salary:
 <strong id="netSalary">
@@ -295,6 +296,14 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let teachers = [];
 let selectedTeacher = null;
+function isSelectedTeacher(){return !!selectedTeacher && (selectedTeacher.employeeType || "Teacher") === "Teacher";}
+function updateEmployeeSalaryFields(){
+ const teacher=isSelectedTeacher();
+ document.getElementById("classesTakenField").style.display=teacher?"":"none";
+ document.getElementById("classEarningsRow").style.display=teacher?"":"none";
+ document.getElementById("perClassRateRow").style.display=teacher?"":"none";
+ if(!teacher) document.getElementById("classesTaken").value="0";
+}
 
 const teacherSnapshot =
 await getDocs(
