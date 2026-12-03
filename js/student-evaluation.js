@@ -198,11 +198,22 @@ async function exportRankingPdf(){
   doc.text("Category: "+labels[type]+" ranking",14,36);
   doc.text("Scope: "+(scope==="class"?(classNames[cls]||cls):"All active students"),14,41);
   doc.text("Generated: "+new Date().toLocaleString("en-GB",{timeZone:"Asia/Dhaka"}),14,46);
+  if(typeof doc.autoTable!=="function")throw new Error("The PDF table component did not load. Please refresh the page and try again.");
   doc.autoTable({startY:52,head:[["Rank","Student name","Student ID","Class","Group","Final score","Academic","Attendance","Teacher","Development","Months"]],body:rows.map((x,i)=>[i+1,x.name,x.studentId,classNames[x.studentClass]||x.studentClass,x.group,fmt(x.score),fmt(x.academicAvg),fmt(x.attendanceAvg),fmt(x.teacherAvg),fmt(x.developmentAvg),x.periodCount]),styles:{fontSize:8,cellPadding:2.4},headStyles:{fillColor:[23,63,112]},alternateRowStyles:{fillColor:[245,248,252]},margin:{left:14,right:14}});
-  const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.text("Milestone – A Digital Learning Centre",14,doc.internal.pageSize.height-7);doc.text("Page "+i+" of "+pages,doc.internal.pageSize.width-14,doc.internal.pageSize.height-7,{align:"right"});}
+  
+const pages=doc.internal.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.text("Milestone – A Digital Learning Centre",14,doc.internal.pageSize.height-7);doc.text("Page "+i+" of "+pages,doc.internal.pageSize.width-14,doc.internal.pageSize.height-7,{align:"right"});}
   const safe=frame.label.replace(/[^a-z0-9-]+/gi,"-").replace(/^-|-$/g,"");
   doc.save("Milestone-Final-Ranking-"+safe+".pdf");
- }catch(error){console.error("Ranking PDF failed:",error);alert(error.message||"Could not generate the ranking PDF.");}
+ 
+  const filename="Milestone-Final-Ranking-"+safe+".pdf";
+  const pdfBlob=doc.output("blob");
+  const downloadUrl=URL.createObjectURL(pdfBlob);
+  const downloadLink=document.createElement("a");
+  downloadLink.href=downloadUrl;downloadLink.download=filename;downloadLink.style.display="none";
+  document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+  $("rankingReportHint").textContent="Your ranking PDF has been generated. Check your browser's downloads.";
+  }catch(error){console.error("Ranking PDF failed:",error);alert(error.message||"Could not generate the ranking PDF.");}
  finally{button.disabled=false;button.textContent=oldText;}
 }
 
