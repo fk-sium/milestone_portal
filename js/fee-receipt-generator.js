@@ -116,7 +116,7 @@ export async function generateFeeReceipt(data) {
     doc.setFontSize(11);
 
     doc.text(
-        "MONTHLY FEE RECEIPT",
+        data.feeType === "Admission Fee" ? "ADMISSION FEE RECEIPT" : "MONTHLY FEE RECEIPT",
         80,
         29,
         { align:"center" }
@@ -221,35 +221,18 @@ export async function generateFeeReceipt(data) {
 
     doc.setFontSize(10);
 
-    doc.text(
-        `Month: ${data.month} ${data.year}`,
-        14,
-        y + 16
-    );
-
-    doc.text(
-        `Monthly Fee: ${data.monthlyFee} BDT`,
-        14,
-        y + 24
-    );
-
-    doc.text(
-        `Previous Due: ${data.previousDue} BDT`,
-        14,
-        y + 32
-    );
-
-    doc.text(
-        `Paid Amount: ${data.paidAmount} BDT`,
-        75,
-        y + 24
-    );
-
-    doc.text(
-        `Current Due: ${data.currentDue} BDT`,
-        75,
-        y + 32
-    );
+    if (data.feeType === "Admission Fee") {
+        doc.text("Fee Type: Admission Fee", 14, y + 16);
+        doc.text(`Net Admission Fee: ${data.totalPayable} BDT`, 14, y + 24);
+        doc.text(`Paid Amount: ${data.paidAmount} BDT`, 75, y + 24);
+        doc.text(`Remaining Due: ${data.currentDue} BDT`, 75, y + 32);
+    } else {
+        doc.text(`Month: ${data.month} ${data.year}`, 14, y + 16);
+        doc.text(`Monthly Fee: ${data.monthlyFee} BDT`, 14, y + 24);
+        doc.text(`Previous Due: ${data.previousDue} BDT`, 14, y + 32);
+        doc.text(`Paid Amount: ${data.paidAmount} BDT`, 75, y + 24);
+        doc.text(`Current Due: ${data.currentDue} BDT`, 75, y + 32);
+    }
 
     /* STATUS */
 
