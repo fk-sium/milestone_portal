@@ -24,12 +24,16 @@ body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rg
       <div class="row">
         <div class="col-md-4 mb-3"><label class="form-label" for="reportDate">Date</label><input type="date" id="reportDate" class="form-control" required></div>
         <div class="col-md-4 mb-3"><label class="form-label" for="teacherSelect">Teacher</label><select id="teacherSelect" class="form-select" required><option value="">Loading employees...</option></select></div>
-        <div class="col-md-4 mb-3"><label class="form-label" for="className">Class</label><select id="className" class="form-select" required><option value="">Select class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option><option value="Other">Other</option></select></div>
-        <div class="col-md-4 mb-3"><label class="form-label" for="groupName">Group</label><select id="groupName" class="form-select"><option value="">N/A</option><option>Science</option><option>Business Studies</option><option>Humanities</option></select></div>
-        <div class="col-md-4 mb-3"><label class="form-label" for="subjectName">Subject</label><input type="text" id="subjectName" class="form-control" maxlength="100" placeholder="e.g. Mathematics" required></div>
-        <div class="col-md-4 mb-3"><label class="form-label" for="duration">Class Duration (minutes)</label><input type="number" id="duration" class="form-control" min="1" max="600" step="1" value="45" required><small class="text-muted">Enter the actual teaching time.</small></div>
-        <div class="col-md-4 mb-3"><label class="form-label" for="classUnits">Calculated Class Units</label><input type="text" id="classUnits" class="form-control" readonly value="1.00"><small class="text-muted">Duration ÷ 45, rounded to 2 decimals.</small></div>
-        <div class="col-md-8 mb-3"><label class="form-label" for="topics">Topics Covered</label><textarea id="topics" class="form-control" rows="2" maxlength="2000" required placeholder="Write the chapter, lesson or topics covered..."></textarea></div>
+        <div class="col-md-4 mb-3"><label class="form-label" for="activityType">Report Type</label><select id="activityType" class="form-select"><option value="Teaching Class">Teaching Class</option><option value="Exam Taken">Exam Taken</option><option value="Paper Checking">Paper Checking</option></select></div>
+        <div class="col-md-4 mb-3" id="classNameField"><label class="form-label" for="className">Class</label><select id="className" class="form-select" required><option value="">Select class</option><option value="06">Class 6</option><option value="07">Class 7</option><option value="08">Class 8</option><option value="09">Class 9</option><option value="10">Class 10</option><option value="HSC1">HSC 1st Year</option><option value="HSC2">HSC 2nd Year</option><option value="Other">Other</option></select></div>
+        <div class="col-md-4 mb-3" id="groupNameField"><label class="form-label" for="groupName">Group</label><select id="groupName" class="form-select"><option value="">N/A</option><option>Science</option><option>Business Studies</option><option>Humanities</option></select></div>
+        <div class="col-md-4 mb-3" id="subjectNameField"><label class="form-label" for="subjectName">Subject</label><input type="text" id="subjectName" class="form-control" maxlength="100" placeholder="e.g. Mathematics" required></div>
+        <div class="col-md-4 mb-3" id="durationField"><label class="form-label" for="duration">Class Duration (minutes)</label><input type="number" id="duration" class="form-control" min="1" max="600" step="1" value="45" required><small class="text-muted">Enter the actual teaching time.</small></div>
+        <div class="col-md-4 mb-3" id="classUnitsField"><label class="form-label" for="classUnits">Calculated Class Units</label><input type="text" id="classUnits" class="form-control" readonly value="1.00"><small class="text-muted">Duration ÷ 45, rounded to 2 decimals.</small></div>
+        <div class="col-md-8 mb-3" id="topicsField"><label class="form-label" for="topics">Topics Covered</label><textarea id="topics" class="form-control" rows="2" maxlength="2000" required placeholder="Write the chapter, lesson or topics covered..."></textarea></div>
+        <div class="col-md-8 mb-3 d-none" id="examDetailsField"><label class="form-label" for="examDetails">Exam details</label><textarea id="examDetails" class="form-control" rows="2" maxlength="2000" placeholder="Exam name, subject, date, class, total marks or other details"></textarea></div>
+        <div class="col-md-8 mb-3 d-none" id="paperDetailsField"><label class="form-label" for="paperDetails">Paper checking details</label><textarea id="paperDetails" class="form-control" rows="2" maxlength="2000" placeholder="Exam name, subject, class, paper type or checking details"></textarea></div>
+        <div class="col-md-4 mb-3 d-none" id="papersCheckedField"><label class="form-label" for="papersChecked">Number of papers checked</label><input type="number" id="papersChecked" class="form-control" min="1" step="1" value="1"></div>
         <div class="col-12 mb-3"><label class="form-label" for="remarks">Remarks (Optional)</label><input type="text" id="remarks" class="form-control" maxlength="500" placeholder="Additional details, if any"></div>
       </div>
       <div class="d-flex flex-wrap gap-2"><button type="submit" id="saveBtn" class="btn btn-primary">Save Report</button><button type="button" id="cancelEdit" class="btn btn-outline-secondary d-none">Cancel Edit</button></div>
@@ -37,7 +41,7 @@ body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rg
   </div></section>
 
   <section class="card mb-4"><div class="card-body">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h4 class="mb-1">Teaching Reports</h4><p class="text-muted mb-0">Filter records by date range and optionally by teacher.</p></div><button id="exportExcel" class="btn btn-success">Download Excel</button></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h4 class="mb-1">Teacher Activity Reports</h4><p class="text-muted mb-0">Filter records by date range and optionally by teacher.</p></div><button id="exportExcel" class="btn btn-success">Download Excel</button></div>
     <div class="row align-items-end">
       <div class="col-md-3 mb-3"><label class="form-label" for="fromDate">From Date</label><input type="date" id="fromDate" class="form-control"></div>
       <div class="col-md-3 mb-3"><label class="form-label" for="toDate">To Date</label><input type="date" id="toDate" class="form-control"></div>
@@ -45,11 +49,11 @@ body{background:#f5f7fa}.card{border:0;border-radius:16px;box-shadow:0 0 15px rg
       <div class="col-md-2 mb-3"><button id="applyFilter" class="btn btn-outline-primary w-100">Apply Filter</button></div>
     </div>
     <div class="row g-3 mb-3">
-      <div class="col-md-4"><div class="stat"><small class="text-muted">Teaching Reports</small><div class="fs-4 fw-semibold" id="reportCount">0</div></div></div>
+      <div class="col-md-4"><div class="stat"><small class="text-muted">Activity Reports</small><div class="fs-4 fw-semibold" id="reportCount">0</div></div></div>
       <div class="col-md-4"><div class="stat"><small class="text-muted">Total Teaching Time</small><div class="fs-4 fw-semibold" id="totalMinutes">0 min</div></div></div>
       <div class="col-md-4"><div class="stat"><small class="text-muted">Total 45-Minute Class Units</small><div class="fs-4 fw-semibold" id="totalUnits">0.00</div></div></div>
     </div>
-    <div class="table-responsive"><table class="table table-bordered table-hover"><thead class="table-light"><tr><th>Date</th><th>Teacher</th><th>Class / Group</th><th>Subject</th><th>Duration</th><th>Class Units</th><th>Topics</th><th>Remarks</th><th>Actions</th></tr></thead><tbody id="reportTable"><tr><td colspan="9" class="text-center">Loading reports...</td></tr></tbody></table></div>
+    <div class="table-responsive"><table class="table table-bordered table-hover"><thead class="table-light"><tr><th>Date</th><th>Teacher</th><th>Activity</th><th>Class / Details</th><th>Subject</th><th>Duration / Papers</th><th>Class Units</th><th>Report Details</th><th>Actions</th></tr></thead><tbody id="reportTable"><tr><td colspan="9" class="text-center">Loading reports...</td></tr></tbody></table></div>
     <small class="text-muted">Class units are calculated proportionally: 45 min = 1.00, 60 min = 1.33, 75 min = 1.67, 90 min = 2.00.</small>
   </div></section>
 </main>
@@ -62,6 +66,15 @@ let employees=[],reports=[],visibleReports=[];
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const classLabel=code=>({"06":"Class 6","07":"Class 7","08":"Class 8","09":"Class 9","10":"Class 10","HSC1":"HSC 1st Year","HSC2":"HSC 2nd Year","Other":"Other"})[code]||code||"";
 const units=minutes=>Math.round((Number(minutes)/45+Number.EPSILON)*100)/100;
+function updateActivityFields(){
+ const type=$("activityType").value,teaching=type==="Teaching Class",exam=type==="Exam Taken",paper=type==="Paper Checking";
+ ["classNameField","groupNameField","subjectNameField","durationField","classUnitsField","topicsField"].forEach(id=>$(id).classList.toggle("d-none",!teaching));
+ $("examDetailsField").classList.toggle("d-none",!exam);
+ $("paperDetailsField").classList.toggle("d-none",!paper);
+ $("papersCheckedField").classList.toggle("d-none",!paper);
+ $("className").required=teaching;$("subjectName").required=teaching;$("topics").required=teaching;
+ $("examDetails").required=exam;$("paperDetails").required=paper;$("papersChecked").required=paper;
+}
 const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"});
 $("reportDate").value=today;$("fromDate").value=today;$("toDate").value=today;
 function fillEmployeeOptions(){
@@ -82,19 +95,24 @@ function applyFilter(){
  const from=$("fromDate").value,to=$("toDate").value,teacherId=$("filterTeacher").value;
  if(from&&to&&from>to){alert("The start date cannot be after the end date.");return;}
  visibleReports=reports.filter(r=>(!from||r.reportDate>=from)&&(!to||r.reportDate<=to)&&(!teacherId||r.teacherDocId===teacherId)).sort((a,b)=>String(b.reportDate).localeCompare(String(a.reportDate)));
- const mins=visibleReports.reduce((sum,r)=>sum+Number(r.durationMinutes||0),0),total=visibleReports.reduce((sum,r)=>sum+Number(r.classUnits??units(r.durationMinutes||0)),0);
+ const teachingReports=visibleReports.filter(r=>(r.activityType||"Teaching Class")==="Teaching Class");const mins=teachingReports.reduce((sum,r)=>sum+Number(r.durationMinutes||0),0),total=teachingReports.reduce((sum,r)=>sum+Number(r.classUnits??units(r.durationMinutes||0)),0);
  $("reportCount").textContent=visibleReports.length;$("totalMinutes").textContent=mins+" min";$("totalUnits").textContent=total.toFixed(2);
- $("reportTable").innerHTML=visibleReports.length?visibleReports.map(r=>'<tr><td>'+esc(formatDate(r.reportDate))+'</td><td>'+esc(r.teacherName||"")+'<br><small class="text-muted">'+esc(r.teacherId||"")+'</small></td><td>'+esc(classLabel(r.studentClass))+(r.groupName?' · '+esc(r.groupName):"")+'</td><td>'+esc(r.subject||"")+'</td><td>'+Number(r.durationMinutes||0)+' min</td><td><strong>'+Number(r.classUnits??units(r.durationMinutes||0)).toFixed(2)+'</strong></td><td style="min-width:180px;white-space:pre-wrap">'+esc(r.topics||"")+'</td><td>'+esc(r.remarks||"—")+'</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="'+esc(r.id)+'">Edit</button><button class="btn btn-sm btn-outline-danger" data-action="delete" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join(""):'<tr><td colspan="9" class="text-center text-muted">No teaching reports found in this date range.</td></tr>';
+ $("reportTable").innerHTML=visibleReports.length?visibleReports.map(r=>'<tr><td>'+esc(formatDate(r.reportDate))+'</td><td>'+esc(r.teacherName||"")+'<br><small class="text-muted">'+esc(r.teacherId||"")+'</small></td><td>'+esc(r.activityType||"Teaching Class")+'</td><td>'+esc((r.activityType||"Teaching Class")==="Teaching Class"?(classLabel(r.studentClass)+(r.groupName?' · '+r.groupName:"")):(r.activityDetails||"—"))+'</td><td>'+esc(r.subject||"—")+'</td><td>'+((r.activityType||"Teaching Class")==="Paper Checking"?Number(r.papersChecked||0)+" papers":(r.activityType||"Teaching Class")==="Exam Taken"?"—":Number(r.durationMinutes||0)+" min")+'</td><td><strong>'+((r.activityType||"Teaching Class")==="Teaching Class"?Number(r.classUnits??units(r.durationMinutes||0)).toFixed(2):"—")+'</strong></td><td style="min-width:180px;white-space:pre-wrap">'+esc(r.topics||r.activityDetails||"—")+'<br><small class="text-muted">'+esc(r.remarks||"")+'</small></td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="'+esc(r.id)+'">Edit</button><button class="btn btn-sm btn-outline-danger" data-action="delete" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join(""):'<tr><td colspan="9" class="text-center text-muted">No teaching reports found in this date range.</td></tr>';
 }
 function formatDate(value){if(!value)return "";const p=String(value).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:value;}
 $("duration").addEventListener("input",()=>{$("classUnits").value=units($("duration").value||0).toFixed(2);});
+$("activityType").addEventListener("change",updateActivityFields);
+updateActivityFields();
 $("reportForm").addEventListener("submit",async event=>{
  event.preventDefault();
- const employee=employees.find(e=>e.id===$("teacherSelect").value),duration=Number($("duration").value),editingId=$("editingId").value;
+ const employee=employees.find(e=>e.id===$("teacherSelect").value),duration=Number($("duration").value),editingId=$("editingId").value,type=$("activityType").value;
  if(!employee){alert("Select a teacher.");return;}
- if(!Number.isInteger(duration)||duration<1||duration>600){alert("Enter a valid class duration between 1 and 600 minutes.");return;}
- const payload={reportDate:$("reportDate").value,teacherDocId:employee.id,teacherId:employee.teacherId||"",teacherName:employee.employeeName||employee.teacherName||"",studentClass:$("className").value,groupName:$("groupName").value,subject:$("subjectName").value.trim(),durationMinutes:duration,classUnits:units(duration),topics:$("topics").value.trim(),remarks:$("remarks").value.trim(),updatedAt:new Date().toISOString()};
- if(!payload.reportDate||!payload.studentClass||!payload.subject||!payload.topics){alert("Complete all required fields.");return;}
+ if(type==="Teaching Class"&&(!Number.isInteger(duration)||duration<1||duration>600)){alert("Enter a valid class duration between 1 and 600 minutes.");return;}
+ const activityDetails=type==="Exam Taken"?$("examDetails").value.trim():type==="Paper Checking"?$("paperDetails").value.trim():"";
+ const papers=Number($("papersChecked").value||0);
+ if(type==="Paper Checking"&&(!Number.isInteger(papers)||papers<1)){alert("Enter the number of papers checked.");return;}
+ const payload={reportDate:$("reportDate").value,teacherDocId:employee.id,teacherId:employee.teacherId||"",teacherName:employee.employeeName||employee.teacherName||"",activityType:type,activityDetails,papersChecked:type==="Paper Checking"?papers:0,studentClass:type==="Teaching Class"?$("className").value:"",groupName:type==="Teaching Class"?$("groupName").value:"",subject:type==="Teaching Class"?$("subjectName").value.trim():"",durationMinutes:type==="Teaching Class"?duration:0,classUnits:type==="Teaching Class"?units(duration):0,topics:type==="Teaching Class"?$("topics").value.trim():"",remarks:$("remarks").value.trim(),updatedAt:new Date().toISOString()};
+ if(!payload.reportDate||(type==="Teaching Class"&&(!payload.studentClass||!payload.subject||!payload.topics))||((type==="Exam Taken"||type==="Paper Checking")&&!activityDetails)){alert("Complete all required fields.");return;}
  const button=$("saveBtn");button.disabled=true;
  try{
   if(editingId){await updateDoc(doc(db,"teacher_class_reports",editingId),payload);alert("Teaching report updated.");}
@@ -103,12 +121,13 @@ $("reportForm").addEventListener("submit",async event=>{
  }catch(error){console.error(error);alert("Could not save the teaching report. Check your connection and Firestore permissions.");}
  finally{button.disabled=false;}
 });
-function resetForm(){ $("reportForm").reset();$("editingId").value="";$("reportDate").value=today;$("duration").value=45;$("classUnits").value="1.00";$("formTitle").textContent="Add Teaching Report";$("saveBtn").textContent="Save Report";$("cancelEdit").classList.add("d-none");}
+function resetForm(){ $("reportForm").reset();$("editingId").value="";$("activityType").value="Teaching Class";updateActivityFields();$("reportDate").value=today;$("duration").value=45;$("classUnits").value="1.00";$("formTitle").textContent="Add Teaching Report";$("saveBtn").textContent="Save Report";$("cancelEdit").classList.add("d-none");}
 $("cancelEdit").addEventListener("click",resetForm);
 $("reportTable").addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;
  const report=reports.find(r=>r.id===button.dataset.id);if(!report)return;
  if(button.dataset.action==="edit"){
+  $("activityType").value=report.activityType||"Teaching Class";updateActivityFields();$("examDetails").value=(report.activityType==="Exam Taken"?report.activityDetails:"")||"";$("paperDetails").value=(report.activityType==="Paper Checking"?report.activityDetails:"")||"";$("papersChecked").value=report.papersChecked||1;
   $("editingId").value=report.id;$("reportDate").value=report.reportDate||today;$("teacherSelect").value=report.teacherDocId||"";$("className").value=report.studentClass||"";$("groupName").value=report.groupName||"";$("subjectName").value=report.subject||"";$("duration").value=report.durationMinutes||45;$("classUnits").value=Number(report.classUnits??units(report.durationMinutes||45)).toFixed(2);$("topics").value=report.topics||"";$("remarks").value=report.remarks||"";$("formTitle").textContent="Edit Teaching Report";$("saveBtn").textContent="Update Report";$("cancelEdit").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});
  }
  if(button.dataset.action==="delete"&&confirm("Delete this teaching report? This cannot be undone.")){
@@ -118,7 +137,7 @@ $("reportTable").addEventListener("click",async event=>{
 $("applyFilter").addEventListener("click",applyFilter);
 $("exportExcel").addEventListener("click",()=>{
  if(!visibleReports.length){alert("There are no reports to export for the selected filters.");return;}
- const rows=visibleReports.map(r=>({"Date":formatDate(r.reportDate),"Teacher ID":r.teacherId||"","Teacher":r.teacherName||"","Class":classLabel(r.studentClass),"Group":r.groupName||"","Subject":r.subject||"","Duration (Minutes)":Number(r.durationMinutes||0),"45-Minute Class Units":Number(r.classUnits??units(r.durationMinutes||0)),"Topics Covered":r.topics||"","Remarks":r.remarks||""}));
+ const rows=visibleReports.map(r=>({"Date":formatDate(r.reportDate),"Teacher ID":r.teacherId||"","Teacher":r.teacherName||"","Activity":r.activityType||"Teaching Class","Class":classLabel(r.studentClass),"Group":r.groupName||"","Subject":r.subject||"","Activity Details":r.activityDetails||"","Papers Checked":Number(r.papersChecked||0),"Duration (Minutes)":Number(r.durationMinutes||0),"45-Minute Class Units":Number(r.classUnits??units(r.durationMinutes||0)),"Topics Covered":r.topics||"","Remarks":r.remarks||""}));
  const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[{wch:13},{wch:12},{wch:24},{wch:18},{wch:20},{wch:20},{wch:18},{wch:24},{wch:45},{wch:35}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Teacher Class Reports");
  const from=$("fromDate").value||"all",to=$("toDate").value||"all";XLSX.writeFile(wb,"Teacher_Class_Reports_"+from+"_to_"+to+".xlsx");
