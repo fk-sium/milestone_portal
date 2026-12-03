@@ -268,7 +268,7 @@ const navbar = `
     </div>
   </div>
 </nav>
-`;;
+`;
 
 document.body.insertAdjacentHTML(
 "afterbegin",
