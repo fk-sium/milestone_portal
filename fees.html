@@ -272,7 +272,7 @@ query,
 where,
 addDoc,
 doc,
-writeBatch
+runTransaction
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -508,54 +508,70 @@ document.getElementById("collectAdmissionFeeBtn").addEventListener("click", asyn
         return;
     }
 
-    const paidAfter = Number(currentStudent.admissionFeePaidAmount || 0) + paidAmount;
-    const dueAfter = Math.max(dueBefore - paidAmount, 0);
     const paymentDate = new Date().toISOString();
     const receiptNo = "AF-" + Date.now();
-    const netFee = Number(currentStudent.admissionFeeNetAmount || 0);
-    const paymentRecord = {
-        receiptNo,
-        feeType: "Admission Fee",
-        studentId: currentStudent.studentId,
-        studentName: currentStudent.studentName,
-        studentClass: currentStudent.studentClass,
-        guardianMobile: currentStudent.guardianMobile,
-        admissionFeeAmount: netFee,
-        admissionFeeGross: Number(currentStudent.admissionFee || 0),
-        admissionDiscount: Number(currentStudent.admissionDiscount || 0),
-        totalPayable: netFee,
-        paidAmount,
-        currentDue: dueAfter,
-        paymentStatus: dueAfter > 0 ? "Partial" : "Paid",
-        collectorName,
-        paymentDate
-    };
     const paymentRef = doc(collection(db, "fees"));
     const studentRef = doc(db, "students", currentStudent.firebaseId);
-    const batch = writeBatch(db);
-    batch.set(paymentRef, paymentRecord);
-    batch.update(studentRef, {
-        admissionFeePaidAmount: paidAfter,
-        admissionFeeDue: dueAfter,
-        admissionFeeStatus: dueAfter > 0 ? "Partial" : "Paid",
-        admissionFeeLastPaymentAt: paymentDate
-    });
-
     const button = document.getElementById("collectAdmissionFeeBtn");
     button.disabled = true;
     try {
-        await batch.commit();
-        currentStudent.admissionFeePaidAmount = paidAfter;
-        currentStudent.admissionFeeDue = dueAfter;
-        currentStudent.admissionFeeStatus = dueAfter > 0 ? "Partial" : "Paid";
+        const committedPayment = await runTransaction(db, async transaction => {
+            const studentSnapshot = await transaction.get(studentRef);
+            if (!studentSnapshot.exists()) throw new Error("Student record not found.");
+            const latestStudent = studentSnapshot.data();
+            if (latestStudent.admissionFeeTrackingStatus !== "tracked") {
+                throw new Error("Admission fee tracking is not enabled for this student.");
+            }
+
+            const latestDue = Math.max(Number(latestStudent.admissionFeeDue || 0), 0);
+            if (paidAmount > latestDue) {
+                throw new Error("The outstanding admission fee has changed. Current due: " + latestDue + " BDT.");
+            }
+
+            const paidAfter = Number(latestStudent.admissionFeePaidAmount || 0) + paidAmount;
+            const dueAfter = Math.max(latestDue - paidAmount, 0);
+            const netFee = Number(latestStudent.admissionFeeNetAmount ?? Math.max(
+                Number(latestStudent.admissionFee || 0) - Number(latestStudent.admissionDiscount || 0), 0
+            ));
+            const paymentRecord = {
+                receiptNo,
+                feeType: "Admission Fee",
+                studentId: latestStudent.studentId,
+                studentName: latestStudent.studentName,
+                studentClass: latestStudent.studentClass,
+                guardianMobile: latestStudent.guardianMobile,
+                admissionFeeAmount: netFee,
+                admissionFeeGross: Number(latestStudent.admissionFee || 0),
+                admissionDiscount: Number(latestStudent.admissionDiscount || 0),
+                totalPayable: netFee,
+                paidAmount,
+                currentDue: dueAfter,
+                paymentStatus: dueAfter > 0 ? "Partial" : "Paid",
+                collectorName,
+                paymentDate
+            };
+
+            transaction.set(paymentRef, paymentRecord);
+            transaction.update(studentRef, {
+                admissionFeePaidAmount: paidAfter,
+                admissionFeeDue: dueAfter,
+                admissionFeeStatus: dueAfter > 0 ? "Partial" : "Paid",
+                admissionFeeLastPaymentAt: paymentDate
+            });
+            return { paymentRecord, paidAfter, dueAfter, dueBefore: latestDue };
+        });
+
+        currentStudent.admissionFeePaidAmount = committedPayment.paidAfter;
+        currentStudent.admissionFeeDue = committedPayment.dueAfter;
+        currentStudent.admissionFeeStatus = committedPayment.dueAfter > 0 ? "Partial" : "Paid";
         updateAdmissionFeePanel();
         try {
             await generateFeeReceipt({
-                ...paymentRecord,
+                ...committedPayment.paymentRecord,
                 month: "Admission Fee",
                 year: new Date(paymentDate).getFullYear(),
                 monthlyFee: 0,
-                previousDue: dueBefore
+                previousDue: committedPayment.dueBefore
             });
             alert("Admission fee payment recorded and receipt generated successfully.");
         } catch (receiptError) {
@@ -565,7 +581,7 @@ document.getElementById("collectAdmissionFeeBtn").addEventListener("click", asyn
         window.location.reload();
     } catch (error) {
         console.error("Admission fee collection failed:", error);
-        alert("The admission fee payment could not be completed. Please check the connection before trying again.");
+        alert(error.message || "The admission fee payment could not be completed. Please check the connection before trying again.");
     } finally {
         button.disabled = false;
     }
