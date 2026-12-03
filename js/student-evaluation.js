@@ -8,7 +8,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;",
 const n = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const clamp = (value,min,max) => Math.min(max,Math.max(min,n(value)));
 const fmt = value => Number(value || 0).toFixed(2).replace(/\.00$/,"");
-let students=[], results=[], exams=[], attendance=[], evaluations=[], periods=[], activePeriod=null, selectedEval=null, modal=null;
+let students=[], results=[], exams=[], attendance=[], teacherReports=[], evaluations=[], periods=[], activePeriod=null, selectedEval=null, modal=null;
 
 function adminUnlocked(){ return sessionStorage.getItem("milestoneAdminSegmentUnlocked")==="yes"; }
 function isActive(student){ return !formerStatuses.includes(String(student.status || "Active").trim()); }
@@ -26,14 +26,15 @@ function setGate(){
  if(!allowed) $("calcMessage").textContent="Unlock the Admin Segment in this browser to enter or edit teacher scores.";
 }
 async function loadSourceData(){
- const [studentSnap,resultSnap,examSnap,attendanceSnap,periodSnap]=await Promise.all([
-  getDocs(collection(db,"students")),getDocs(collection(db,"results")),getDocs(collection(db,"exams")),getDocs(collection(db,"attendance")),getDocs(collection(db,"evaluationPeriods"))
+ const [studentSnap,resultSnap,examSnap,attendanceSnap,periodSnap,teacherSnap]=await Promise.all([
+  getDocs(collection(db,"students")),getDocs(collection(db,"results")),getDocs(collection(db,"exams")),getDocs(collection(db,"attendance")),getDocs(collection(db,"evaluationPeriods")),getDocs(collection(db,"teacherEvaluationReports"))
  ]);
  students=studentSnap.docs.map(d=>({firebaseId:d.id,...d.data()}));
  results=resultSnap.docs.map(d=>({id:d.id,...d.data()}));
  exams=examSnap.docs.map(d=>({id:d.id,...d.data()}));
  attendance=attendanceSnap.docs.map(d=>({id:d.id,...d.data()}));
  periods=periodSnap.docs.map(d=>({id:d.id,...d.data()}));
+ teacherReports=teacherSnap.docs.map(d=>({id:d.id,...d.data()}));
 }
 async function ensureCurrentMonth(){
  const month=monthParts();
@@ -93,14 +94,27 @@ function calcAttendance(student){
 function makeEvaluation(student,old={}){
  const academic=calcAcademic(student),att=calcAttendance(student);
  const assigned=subjectsOf(student);
- const teacherScores=old.teacherScores||{};
+ const reports=teacherReports.filter(r=>r.periodId===activePeriod.id&&r.studentFirebaseId===student.firebaseId);
+ const subjectFinals=[];
+ const teacherBreakdown={};
  const required=assigned.length?assigned:["General"];
- const entered=required.filter(s=>teacherScores[s]!==undefined&&teacherScores[s]!==null&&teacherScores[s]!=="");
- const teacherPercent=entered.length===required.length?entered.reduce((sum,s)=>sum+clamp(teacherScores[s],0,100),0)/required.length:null;
+ for(const subject of required){
+  const subjectReports=reports.filter(r=>String(r.subject||"").toLowerCase()===String(subject).toLowerCase());
+  const monthly=subjectReports.filter(r=>r.reportType==="monthly").sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))[0];
+  const daily=subjectReports.filter(r=>r.reportType==="daily"&&Number.isFinite(Number(r.totalScore)));
+  if(!monthly)continue;
+  const monthlyScore=clamp(monthly.totalScore,0,100);
+  const dailyAverage=daily.length?daily.reduce((sum,r)=>sum+clamp(r.totalScore,0,100),0)/daily.length:null;
+  const finalScore=dailyAverage===null?monthlyScore:monthlyScore*.70+dailyAverage*.30;
+  subjectFinals.push(finalScore);
+  teacherBreakdown[subject]={monthly:monthlyScore,dailyAverage,dailyCount:daily.length,finalScore};
+ }
+ const teacherPercent=subjectFinals.length===required.length?subjectFinals.reduce((a,b)=>a+b,0)/required.length:null;
  const teacherScore=teacherPercent===null?null:teacherPercent*.30;
+ const teacherScores=Object.fromEntries(Object.entries(teacherBreakdown).map(([subject,data])=>[subject,data.finalScore]));
  const developmentScore=clamp(old.developmentScore??0,0,10);
  const total=academic.complete&&att.complete&&teacherScore!==null?academic.score+att.score+teacherScore+developmentScore:null;
- return {...old,id:old.id||activePeriod.id+"_"+student.firebaseId,periodId:activePeriod.id,studentFirebaseId:student.firebaseId,studentId:student.studentId||"",studentName:student.studentName||"",studentClass:student.studentClass||"",group:student.group||"",subjects:assigned,academic,attendance:att,teacherScores,teacherPercent,teacherScore,developmentScore,developmentNote:old.developmentNote||"",totalScore:total,complete:total!==null,updatedAt:new Date().toISOString()};
+ return {...old,id:old.id||activePeriod.id+"_"+student.firebaseId,periodId:activePeriod.id,studentFirebaseId:student.firebaseId,studentId:student.studentId||"",studentName:student.studentName||"",studentClass:student.studentClass||"",group:student.group||"",subjects:assigned,academic,attendance:att,teacherScores,teacherBreakdown,teacherPercent,teacherScore,developmentScore,developmentNote:old.developmentNote||"",totalScore:total,complete:total!==null,updatedAt:new Date().toISOString()};
 }
 async function loadEvaluations(){
  const snap=await getDocs(query(collection(db,"studentEvaluations"),where("periodId","==",activePeriod.id)));
