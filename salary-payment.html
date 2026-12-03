@@ -462,8 +462,7 @@ document.getElementById(
 );
 
 const classEarnings =
-classesTaken *
-selectedTeacher.perClassRate;
+isSelectedTeacher() ? classesTaken * Number(selectedTeacher.perClassRate || 0) : 0;
 
 const netSalary =
 selectedTeacher.fixedSalary
@@ -583,8 +582,7 @@ document.getElementById(
 );
 
 const classEarnings =
-classesTaken *
-selectedTeacher.perClassRate;
+isSelectedTeacher() ? classesTaken * Number(selectedTeacher.perClassRate || 0) : 0;
 
 const netSalary =
 selectedTeacher.fixedSalary
@@ -622,7 +620,7 @@ selectedTeacher.designation,
 month,
 year,
 
-classesTaken,
+classesTaken: isSelectedTeacher() ? classesTaken : 0,
 
 fixedSalary:
 selectedTeacher.fixedSalary,
