@@ -10,7 +10,7 @@ const clamp = (value,min,max) => Math.min(max,Math.max(min,n(value)));
 const fmt = value => Number(value || 0).toFixed(2).replace(/\.00$/,"");
 let students=[], results=[], exams=[], attendance=[], teacherReports=[], evaluations=[], periods=[], activePeriod=null, selectedEval=null, modal=null;
 
-function adminUnlocked(){ return sessionStorage.getItem("milestoneAdminSegmentUnlocked")==="yes"; }
+function staffCanManageEvaluations(){ return localStorage.getItem("loggedIn")==="true"; }
 function isActive(student){ return !formerStatuses.includes(String(student.status || "Active").trim()); }
 function subjectsOf(student){ return [...new Set((Array.isArray(student.subjects)?student.subjects:[]).map(x=>String(x||"").trim()).filter(Boolean))]; }
 function inPeriod(value,period){ const date=String(value||"").slice(0,10); return !!date && date>=period.startDate && date<=period.endDate; }
@@ -20,7 +20,7 @@ function monthParts(date=new Date()){
  return {key:year+"-"+month,start:year+"-"+month+"-01",end:year+"-"+month+"-"+String(new Date(Number(year),Number(month),0).getDate()).padStart(2,"0"),label:new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",month:"long",year:"numeric"}).format(date)};
 }
 function setGate(){
- const allowed=adminUnlocked();
+ const allowed=staffCanManageEvaluations();
  $("gateNotice").classList.toggle("hidden",allowed);
  $("calculateBtn").disabled=!allowed;
  if(!allowed) $("calcMessage").textContent="Unlock the Admin Segment in this browser to enter or edit teacher scores.";
@@ -164,7 +164,7 @@ function openStudent(index){
  modal.show();
 }
 async function saveStudentScore(){
- if(!selectedEval||!adminUnlocked())return;
+ if(!selectedEval||!staffCanManageEvaluations())return;
  const dev=$("developmentInput").value;
  if(dev===""||!Number.isFinite(Number(dev))||Number(dev)<0||Number(dev)>10){alert("Development score must be between 0 and 10.");return;}
  selectedEval.developmentScore=Number(dev);
@@ -176,12 +176,12 @@ async function saveStudentScore(){
  modal.hide();renderAll();
 }
 async function refreshScores(){
- if(!adminUnlocked())return;
+ if(!staffCanManageEvaluations())return;
  $("calculateBtn").disabled=true;$("calcMessage").textContent="Refreshing and saving scores…";
  try{
   await loadSourceData();await ensureCurrentMonth();await loadEvaluations();
  }catch(error){console.error(error);$("calcMessage").textContent="Could not refresh scores. Check the database connection and try again.";}
- finally{$("calculateBtn").disabled=!adminUnlocked();}
+ finally{$("calculateBtn").disabled=!staffCanManageEvaluations();}
 }
 $("periodSelect").addEventListener("change",async event=>{
  const found=periods.find(p=>p.id===event.target.value);if(!found)return;
