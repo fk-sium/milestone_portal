@@ -83,6 +83,7 @@ export function calculateStudentBalance(student, transactions = [], asOf = new D
 
     const paymentsByPeriod = new Map();
     transactions.forEach(fee => {
+        if (fee.feeType === "Admission Fee") return;
         const period = getFeePeriodIndex(fee.month, fee.year);
         if (period < admissionPeriod || period > currentPeriod) return;
         const paid = Number(fee.paidAmount ?? fee.amount ?? 0);
