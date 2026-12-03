@@ -494,3 +494,50 @@ button:focus-visible {
     background-color: #dce5f1 !important;
     color: #172235 !important;
 }
+
+
+/* Exam workflow pages: Add Exam, Mark Entry and Generate Result */
+[data-theme="dark"] .page-title,
+[data-theme="dark"] .subject-title {
+    color: var(--text) !important;
+}
+[data-theme="dark"] .subject-row,
+[data-theme="dark"] .subject-card,
+[data-theme="dark"] .info-box {
+    background: var(--surface-soft) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+[data-theme="dark"] #searchResults {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-hover);
+    overflow: hidden;
+}
+[data-theme="dark"] #searchResults .search-item,
+[data-theme="dark"] .search-item {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+[data-theme="dark"] #searchResults .search-item:hover,
+[data-theme="dark"] .search-item:hover {
+    background: var(--surface-soft) !important;
+    color: var(--text) !important;
+}
+[data-theme="dark"] .badge-subject {
+    background: #315f9b !important;
+    color: #fff !important;
+}
+[data-theme="dark"] .table-light,
+[data-theme="dark"] .table-light > th,
+[data-theme="dark"] .table-light > td {
+    --bs-table-bg: var(--table-head) !important;
+    background: var(--table-head) !important;
+    color: var(--text) !important;
+}
+[data-theme="dark"] .page-title.text-primary,
+[data-theme="dark"] h2.text-primary {
+    color: #a9c9ff !important;
+}
