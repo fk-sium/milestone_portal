@@ -332,7 +332,7 @@ Due Report
 
 </li>
 
-<!-- EXAM MANAGEMENT -->
+<li class="nav-item"><a class="nav-link" href="student-evaluation.html">Student Evaluation</a></li>\n\n<!-- EXAM MANAGEMENT -->
 
 <li class="nav-item dropdown">
 
