@@ -360,3 +360,137 @@ button:focus-visible {
 [data-theme="dark"] .stat .fs-4 {
     color: var(--text) !important;
 }
+
+
+/* =========================================================
+   PORTAL-WIDE DARK MODE: shared component contrast fixes
+   ========================================================= */
+[data-theme="dark"] {
+    color-scheme: dark;
+}
+[data-theme="dark"] body,
+[data-theme="dark"] main,
+[data-theme="dark"] .container,
+[data-theme="dark"] .container-fluid {
+    color: var(--text);
+}
+[data-theme="dark"] label,
+[data-theme="dark"] legend,
+[data-theme="dark"] .form-check-label,
+[data-theme="dark"] .form-text,
+[data-theme="dark"] small,
+[data-theme="dark"] figcaption {
+    color: var(--muted);
+}
+[data-theme="dark"] .list-group-item,
+[data-theme="dark"] .accordion-item,
+[data-theme="dark"] .accordion-button,
+[data-theme="dark"] .offcanvas,
+[data-theme="dark"] .popover,
+[data-theme="dark"] .toast,
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .pagination .page-link {
+    background-color: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+[data-theme="dark"] .accordion-button:not(.collapsed) {
+    background-color: var(--surface-soft) !important;
+    color: var(--text) !important;
+    box-shadow: none;
+}
+[data-theme="dark"] .accordion-button::after {
+    filter: invert(1) grayscale(1);
+}
+[data-theme="dark"] .list-group-item-action:hover,
+[data-theme="dark"] .list-group-item-action:focus,
+[data-theme="dark"] .page-link:hover {
+    background-color: var(--surface-soft) !important;
+    color: var(--text) !important;
+}
+[data-theme="dark"] .form-control:disabled,
+[data-theme="dark"] .form-control[readonly],
+[data-theme="dark"] .form-select:disabled {
+    background-color: #243247 !important;
+    color: #b9c6d8 !important;
+    opacity: 1;
+}
+[data-theme="dark"] select option,
+[data-theme="dark"] optgroup {
+    background: var(--card);
+    color: var(--text);
+}
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+[data-theme="dark"] .table,
+[data-theme="dark"] .table-responsive,
+[data-theme="dark"] .table > :not(caption) > * > * {
+    --bs-table-bg: var(--card);
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    color: var(--text);
+    border-color: var(--border);
+}
+[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > *,
+[data-theme="dark"] .table-striped-columns > :not(caption) > tr > :nth-child(odd) {
+    --bs-table-bg-type: var(--surface-soft);
+    color: var(--text);
+}
+[data-theme="dark"] .nav-tabs {
+    border-color: var(--border);
+}
+[data-theme="dark"] .nav-tabs .nav-link {
+    color: var(--muted);
+}
+[data-theme="dark"] .nav-tabs .nav-link.active,
+[data-theme="dark"] .nav-tabs .nav-item.show .nav-link {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) var(--border) var(--card) !important;
+}
+[data-theme="dark"] .progress {
+    background-color: #2b3a4f;
+}
+[data-theme="dark"] .text-body,
+[data-theme="dark"] .link-dark {
+    color: var(--text) !important;
+}
+[data-theme="dark"] .text-secondary {
+    color: #b7c4d6 !important;
+}
+[data-theme="dark"] .bg-body,
+[data-theme="dark"] .bg-body-tertiary,
+[data-theme="dark"] .bg-secondary-subtle,
+[data-theme="dark"] .bg-primary-subtle,
+[data-theme="dark"] .bg-info-subtle,
+[data-theme="dark"] .bg-warning-subtle,
+[data-theme="dark"] .bg-success-subtle,
+[data-theme="dark"] .bg-danger-subtle {
+    background-color: var(--surface-soft) !important;
+    color: var(--text) !important;
+}
+[data-theme="dark"] .shadow,
+[data-theme="dark"] .shadow-sm,
+[data-theme="dark"] .shadow-lg {
+    box-shadow: var(--shadow-card) !important;
+}
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-top,
+[data-theme="dark"] .border-end,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-start {
+    border-color: var(--border) !important;
+}
+[data-theme="dark"] .text-white {
+    color: #fff !important;
+}
+/* Keep semantic Bootstrap badges and buttons readable. */
+[data-theme="dark"] .badge.bg-light,
+[data-theme="dark"] .badge.text-dark {
+    background-color: #dce5f1 !important;
+    color: #172235 !important;
+}
