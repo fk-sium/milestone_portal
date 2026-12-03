@@ -77,6 +77,10 @@ class="form-control">
 Select Exam
 </option>
 
+<option value="__ALL_EXAMS__">
+All Exams
+</option>
+
 </select>
 
 </div>
@@ -409,13 +413,12 @@ return;
 
 let filteredResults =
 results.filter(result =>
-
-result.examName === examName
-&& (() => {
-const student = studentsById[result.studentId] || {};
-const status = String(student.status || "").toLowerCase();
-return !["left","inactive","dropped","graduated"].includes(status);
-})()
+    (examName === "__ALL_EXAMS__" || result.examName === examName)
+    && (() => {
+        const student = studentsById[result.studentId] || {};
+        const status = String(student.status || "").toLowerCase();
+        return !["left","inactive","dropped","graduated"].includes(status);
+    })()
 );
 
 if(selectedClass){
