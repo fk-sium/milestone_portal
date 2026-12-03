@@ -15,7 +15,7 @@
  <div><div class="section-kicker">Milestone • Student development</div><h2 class="mb-1">Student Evaluation Centre</h2><p class="mb-0 text-secondary">A complete view of academic performance, attendance and development.</p></div>
  <div class="d-flex gap-2"><a href="teacher-evaluation-entry.html" class="btn btn-primary">Enter Teacher Reports</a><a href="dashboard.html" class="btn btn-outline-secondary">← Dashboard</a></div>
 </header>
-<div id="gateNotice" class="alert alert-warning hidden">The Admin Segment must be unlocked in this browser before managing evaluations. <a href="admin-segment.html" class="alert-link">Open Admin Segment</a>, unlock it, then return here.</div>
+<div id="gateNotice" class="alert alert-warning hidden">Please log in to the Milestone Portal with your existing staff login to manage evaluations.</div>
 <section class="eval-card p-3 p-lg-4 mb-4">
  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Automatic monthly evaluation</h5><p class="muted-note mb-0">A new evaluation is created and saved automatically every month. No manual period setup is needed.</p></div><span id="periodStatus" class="badge text-bg-secondary">Loading current month…</span></div>
  <div class="row g-2 mb-3">
@@ -48,7 +48,7 @@
  </div>
  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Score</th><th>Academic</th><th>Attendance</th><th>Teacher</th><th>Development</th></tr></thead><tbody id="rankingRows"><tr><td colspan="8" class="text-center text-secondary py-4">Evaluation data is loading.</td></tr></tbody></table></div>
 </section>
-<div class="alert alert-info small">Scoring note: each calendar month is evaluated separately. Exams within the month currently receive equal weight. Academic scores use recorded results only; attendance counts recorded attendance sessions in that month. Admin access uses the portal's existing browser-level Admin Segment lock, not server-side role permissions.</div>
+<div class="alert alert-info small">Scoring note: each calendar month is evaluated separately. Exams within the month currently receive equal weight. Academic scores use recorded results only; attendance counts recorded attendance sessions in that month. Evaluation access uses the portal's existing staff login. No additional role or account is required.</div>
 </main>
 <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Student evaluation details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="studentModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="saveStudentScore" class="btn btn-primary">Save evaluation</button></div></div></div></div>
 <script type="module" src="js/student-evaluation.js"></script>
