@@ -137,7 +137,7 @@ function renderEvaluationTable(){
  if(!list.length){body.innerHTML='<tr><td colspan="8" class="text-center text-secondary py-4">No active students found.</td></tr>';return;}
  body.innerHTML=list.map(e=>{
   const idx=evaluations.indexOf(e);
-  return '<tr><td><strong>'+esc(e.studentName)+'</strong><div class="small text-secondary">'+esc(e.studentId)+' · '+esc(classNames[e.studentClass]||e.studentClass)+'</div></td><td>'+(e.academic.complete?fmt(e.academic.score):'<span class="text-warning">Pending</span>')+'</td><td>'+(e.attendance.complete?fmt(e.attendance.score):'<span class="text-warning">Pending</span>')+'</td><td>'+(e.teacherScore===null?'<span class="text-warning">Not entered</span>':fmt(e.teacherScore))+'</td><td>'+fmt(e.developmentScore)+'</td><td class="score-pill">'+(e.totalScore===null?"—":fmt(e.totalScore))+'</td><td><span class="badge '+(e.complete?'text-bg-success':'text-bg-warning')+'">'+(e.complete?'Complete':'Incomplete')+'</span></td><td><a class="btn btn-sm btn-outline-primary" href="teacher-evaluation-entry.html">Teacher reports</a></td></tr>';
+  return '<tr><td><strong>'+esc(e.studentName)+'</strong><div class="small text-secondary">'+esc(e.studentId)+' · '+esc(classNames[e.studentClass]||e.studentClass)+'</div></td><td>'+(e.academic.complete?fmt(e.academic.score):'<span class="text-warning">Pending</span>')+'</td><td>'+(e.attendance.complete?fmt(e.attendance.score):'<span class="text-warning">Pending</span>')+'</td><td>'+(e.teacherScore===null?'<span class="text-warning">Not entered</span>':fmt(e.teacherScore))+'</td><td>'+fmt(e.developmentScore)+'</td><td class="score-pill">'+(e.totalScore===null?"—":fmt(e.totalScore))+'</td><td><span class="badge '+(e.complete?'text-bg-success':'text-bg-warning')+'">'+(e.complete?'Complete':'Incomplete')+'</span></td><td><button class="btn btn-sm btn-outline-primary edit-score" data-index="'+idx+'">Edit development</button> <a class="btn btn-sm btn-outline-secondary" href="teacher-evaluation-entry.html">Teacher reports</a></td></tr>';
  }).join("");
  const complete=evaluations.filter(e=>e.complete).length;
  $("reviewSummary").textContent=complete+" of "+evaluations.length+" students currently have complete scores. All records are saved automatically.";
@@ -159,21 +159,19 @@ function renderRankings(){
 }
 function openStudent(index){
  selectedEval=evaluations[index];if(!selectedEval)return;
- const list=selectedEval.subjects.length?selectedEval.subjects:["General"];
- $("studentModalBody").innerHTML='<div class="mb-3"><strong>'+esc(selectedEval.studentName)+'</strong> · '+esc(selectedEval.studentId)+' · '+esc(classNames[selectedEval.studentClass]||selectedEval.studentClass)+'</div><div class="alert alert-light border small">Academic: '+(selectedEval.academic.complete?fmt(selectedEval.academic.percent)+'% from '+selectedEval.academic.examCount+' exam(s)':esc(selectedEval.academic.reason||"Pending"))+'<br>Attendance: '+(selectedEval.attendance.complete?fmt(selectedEval.attendance.percent)+'% ('+selectedEval.attendance.present+'/'+selectedEval.attendance.sessions+' sessions)':"No attendance record for this month")+'</div><h6>Subject-wise teacher evaluation</h6><p class="small text-secondary">Enter a score from 0 to 100 for each assigned subject. The average becomes 30 points.</p><div class="row g-3">'+list.map(s=>'<div class="col-md-6"><label class="form-label">'+esc(s)+' (%)</label><input class="form-control teacher-score-input" data-subject="'+esc(s)+'" type="number" min="0" max="100" step="0.01" value="'+esc(selectedEval.teacherScores?.[s]??"")+'" placeholder="0–100"></div>').join("")+'</div><div class="mt-3"><label class="form-label">Development score (out of 10)</label><input id="developmentInput" class="form-control" type="number" min="0" max="10" step="0.5" value="'+esc(selectedEval.developmentScore)+'"><label class="form-label mt-3">Development note / reason</label><textarea id="developmentNote" class="form-control" rows="2" maxlength="500">'+esc(selectedEval.developmentNote)+'</textarea></div>';
+ $("studentModalBody").innerHTML='<div class="mb-3"><strong>'+esc(selectedEval.studentName)+'</strong> · '+esc(selectedEval.studentId)+' · '+esc(classNames[selectedEval.studentClass]||selectedEval.studentClass)+'</div><div class="alert alert-light border small">Academic: '+(selectedEval.academic.complete?fmt(selectedEval.academic.percent)+'% from '+selectedEval.academic.examCount+' exam(s)':esc(selectedEval.academic.reason||"Pending"))+'<br>Attendance: '+(selectedEval.attendance.complete?fmt(selectedEval.attendance.percent)+'% ('+selectedEval.attendance.present+'/'+selectedEval.attendance.sessions+' sessions)':"No attendance record for this month")+'<br>Teacher contribution: '+(selectedEval.teacherScore===null?"Pending":fmt(selectedEval.teacherScore)+"/30")+'</div><h6>Additional Development</h6><p class="small text-secondary">Admin-assigned development points, out of 10.</p><label class="form-label">Development score (0–10)</label><input id="developmentInput" class="form-control" type="number" min="0" max="10" step="0.5" value="'+esc(selectedEval.developmentScore)+'"><label class="form-label mt-3">Development note / reason</label><textarea id="developmentNote" class="form-control" rows="2" maxlength="500">'+esc(selectedEval.developmentNote)+'</textarea>';
+ $("saveStudentScore").textContent="Save development";
  modal.show();
 }
 async function saveStudentScore(){
  if(!selectedEval||!adminUnlocked())return;
- const scores={};document.querySelectorAll(".teacher-score-input").forEach(input=>{if(input.value.trim()!=="")scores[input.dataset.subject]=clamp(input.value,0,100);});
- const required=selectedEval.subjects.length?selectedEval.subjects:["General"];
- if(required.some(s=>scores[s]===undefined)){alert("Please enter a score for every assigned subject.");return;}
- const dev=$("developmentInput").value;if(dev===""||Number(dev)<0||Number(dev)>10){alert("Development score must be between 0 and 10.");return;}
- selectedEval.teacherScores=scores;selectedEval.developmentScore=Number(dev);selectedEval.developmentNote=$("developmentNote").value.trim();
- const avg=required.reduce((sum,s)=>sum+scores[s],0)/required.length;
- selectedEval.teacherPercent=avg;selectedEval.teacherScore=avg*.30;
- selectedEval.totalScore=selectedEval.academic.complete&&selectedEval.attendance.complete?selectedEval.academic.score+selectedEval.attendance.score+selectedEval.teacherScore+selectedEval.developmentScore:null;
- selectedEval.complete=selectedEval.totalScore!==null;selectedEval.updatedAt=new Date().toISOString();selectedEval.updatedBy="Admin";
+ const dev=$("developmentInput").value;
+ if(dev===""||!Number.isFinite(Number(dev))||Number(dev)<0||Number(dev)>10){alert("Development score must be between 0 and 10.");return;}
+ selectedEval.developmentScore=Number(dev);
+ selectedEval.developmentNote=$("developmentNote").value.trim();
+ selectedEval.totalScore=selectedEval.academic.complete&&selectedEval.attendance.complete&&selectedEval.teacherScore!==null?selectedEval.academic.score+selectedEval.attendance.score+selectedEval.teacherScore+selectedEval.developmentScore:null;
+ selectedEval.complete=selectedEval.totalScore!==null;
+ selectedEval.updatedAt=new Date().toISOString();selectedEval.updatedBy="Admin";
  await setDoc(doc(db,"studentEvaluations",selectedEval.id),selectedEval);
  modal.hide();renderAll();
 }
