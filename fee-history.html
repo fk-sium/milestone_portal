@@ -151,7 +151,7 @@ class="alert alert-success">
 <tr>
 
 <th>Receipt No</th>
-<th>Month</th>
+<th>Fee Type / Period</th>
 <th>Paid Amount</th>
 <th>Current Due</th>
 <th>Status</th>
@@ -441,7 +441,7 @@ ${fee.receiptNo || "-"}
 
 <td>
 
-${fee.month || "-"} ${fee.year || ""}
+${fee.feeType || ((fee.month || "-") + " " + (fee.year || ""))}
 
 </td>
 
@@ -561,6 +561,15 @@ Total Paid:
 
 ${totalPaid} BDT
 
+</strong>
+
+</div>
+
+<div class="col-md-4">
+
+Admission Fee Outstanding:
+<strong class="text-danger">
+${student.admissionFeeTrackingStatus === "tracked" ? Number(student.admissionFeeDue || 0) + " BDT" : "Not tracked"}
 </strong>
 
 </div>
