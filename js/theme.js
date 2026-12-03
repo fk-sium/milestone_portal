@@ -24,7 +24,7 @@ document.getElementById(
 if(!toggle) return;
 
 const currentTheme =
-localStorage.getItem("theme") || "light";
+document.documentElement.getAttribute("data-theme") || localStorage.getItem("theme") || "dark";
 
 updateButton(currentTheme);
 
