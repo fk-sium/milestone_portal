@@ -479,7 +479,7 @@ alert("Please select a group for this class.");
 return;
 }
 
-await loadSuggestedSubjects();
+// Preserve the subject rows entered by the user.
 
 const examDate =
 document
@@ -596,22 +596,12 @@ doc.data();
 
 let subjectHtml = "";
 
-if(exam.subjects){
-
-exam.subjects.forEach(sub => {
-
-subjectHtml += `
-
-<span class="badge bg-primary badge-subject">
-
-${sub.subject}
-
-</span>
-
-`;
-
-});
-
+if (Array.isArray(exam.subjects)) {
+    exam.subjects.forEach(sub => {
+        const subjectName = typeof sub === "string" ? sub : (sub && (sub.subject || sub.name || sub.subjectName) || "");
+        if (!String(subjectName).trim()) return;
+        subjectHtml += `<span class="badge bg-primary badge-subject">${String(subjectName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`;
+    });
 }
 
 html += `
