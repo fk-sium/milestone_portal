@@ -37,10 +37,10 @@
   <div class="col-md-6 d-flex align-items-end"><div id="calcMessage" class="muted-note" aria-live="polite">Evaluation data will load automatically.</div></div>
  </div>
  <div class="table-responsive mt-3"><table class="table table-hover align-middle"><thead><tr><th>Student</th><th>Academic /30</th><th>Attendance /30</th><th>Teacher /30</th><th>Development /10</th><th>Total /100</th><th>Review</th><th>Action</th></tr></thead><tbody id="evaluationRows"><tr><td colspan="8" class="text-center text-secondary py-4">No evaluation calculated yet.</td></tr></tbody></table></div>
- <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span id="reviewSummary" class="muted-note">Draft evaluations are not published.</span><button id="publishBtn" class="btn btn-success" disabled>Rankings update automatically</button></div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span id="reviewSummary" class="muted-note">Evaluation records and rankings are saved automatically.</span></div>
 </section>
 <section class="eval-card p-3 p-lg-4 mb-4">
- <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Rankings</h5><p class="muted-note mb-0">Rankings are calculated automatically from saved evaluation data.</p></div><span id="publishedBadge" class="badge text-bg-secondary">Not published</span></div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h5 class="mb-1">Rankings</h5><p class="muted-note mb-0">Rankings are calculated automatically from saved evaluation data.</p></div><span id="publishedBadge" class="badge text-bg-success">Live ranking</span></div>
  <div class="row g-2 mb-3">
   <div class="col-md-4"><label class="form-label" for="rankingType">Ranking category</label><select id="rankingType" class="form-select"><option value="overall">Overall ranking</option><option value="academic">Academic ranking</option><option value="attendance">Attendance ranking</option><option value="teacher">Teacher evaluation ranking</option></select></div>
   <div class="col-md-4"><label class="form-label" for="rankingScope">Ranking scope</label><select id="rankingScope" class="form-select"><option value="all">All active students</option><option value="class">Selected class</option></select></div>
