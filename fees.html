@@ -361,14 +361,15 @@ function updatePaymentAmounts() {
     const previousDue = previousBalance.currentDue;
 
     const monthlyFee = getApplicableMonthlyFee(currentStudent, selectedPeriod);
-    const totalPayable = previousDue + monthlyFee;
+    const grossPayable = previousDue + monthlyFee;
     const alreadyPaid = monthFees.reduce((sum, fee) =>
         sum + Number(fee.paidAmount || fee.amount || 0), 0
     );
-    const remainingDue = Math.max(totalPayable - alreadyPaid, 0);
+    // Show only the outstanding balance for the selected month, including any previous due.
+    const remainingDue = Math.max(grossPayable - alreadyPaid, 0);
 
     document.getElementById("previousDue").value = previousDue;
-    document.getElementById("totalPayable").value = totalPayable;
+    document.getElementById("totalPayable").value = remainingDue;
     document.getElementById("paidAmount").value = remainingDue;
 }
 
@@ -661,11 +662,8 @@ if (!Number.isFinite(paidAmount) || paidAmount <= 0) {
     return;
 }
 
-const alreadyPaid = currentStudentFees
-    .filter(fee => fee.month === month && String(fee.year) === String(year))
-    .reduce((sum, fee) => sum + Number(fee.paidAmount || fee.amount || 0), 0);
-
-const remainingBeforePayment = Math.max(totalPayable - alreadyPaid, 0);
+// totalPayable already represents the remaining balance after prior payments.
+const remainingBeforePayment = Math.max(totalPayable, 0);
 
 if (paidAmount > remainingBeforePayment) {
     alert("Payment cannot exceed the remaining balance of " + remainingBeforePayment + " BDT.");
