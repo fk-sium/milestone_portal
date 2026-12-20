@@ -301,7 +301,7 @@ setInterval(updateBangladeshDateTime, 1000);
 // Shared copyright footer for every authenticated portal segment.
 document.body.insertAdjacentHTML("beforeend", `
 <footer class="site-footer" role="contentinfo">
-  © FSB Innovation 2026 (FK Sium). All rights reserved.
+  © FSB Innovation 2026 (<a href="https://www.facebook.com/fk.sium.1/" target="_blank" rel="noopener noreferrer">FK Sium</a>). All rights reserved.
 </footer>
 `);
 
